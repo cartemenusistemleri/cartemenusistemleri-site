@@ -1975,12 +1975,29 @@
       '<button class="btn ana buyuk-btn" data-act="pd-kaydet">' + (pHoca ? 'Öğrencime gönder' : 'Programı kaydet') + IK.tik.replace('<svg', '<svg style="fill:none;stroke:currentColor;stroke-width:2.6"') + '</button>' +
       '<button class="metin-btn" data-act="pd-vazgec" style="align-self:center;color:var(--ikincil)">Değişiklikleri at</button>';
   }
+  // antrenman sırasında "Hareket ekle": program düzenlemedeki menünün aynısı, eklenen yalnızca bugünkü antrenmana girer
+  let pSeansMod = false;
+  function pdSeansGun() {
+    const s = S.seans; if (!s) return null;
+    const pg = S.program && S.program.gunler.find((x) => x.id === s.gunId);
+    return { ad: (pg && pg.ad) || s.ad || 'Antrenman', hareketler: seansHareket(s), ortam: pg && pg.ortam };
+  }
+  const pdHedefGun = () => (pSeansMod ? pdSeansGun() : ptaslak && ptaslak.gunler[pSecGun]);
+  function ekranSeansEkle() {
+    const g = pdSeansGun(); if (!g) { location.hash = '#/antrenman'; return ''; }
+    if (!pSeansMod) pFiltreSifirla();
+    pSeansMod = true; pSecGun = -1;
+    return pdEkleGovde(g, '#/antrenman', 'Bugünkü antrenman · hareket ekle', '<a class="btn ana pd-bitti" href="#/antrenman">Antrenmana dön' + IK.ok + '</a>');
+  }
   function ekranProgramEkle(gi) {
     const pr = ptaslakAl(); const g = pr.gunler[gi];
     if (!g) { location.hash = '#/program'; return ''; }
-    if (pSecGun !== gi) pFiltreSifirla();
-    pSecGun = gi;
-    return ust(geri('#/program'), '<span class="alt">' + esc(g.ad) + ' · hareket ekle</span>') +
+    if (pSecGun !== gi || pSeansMod) pFiltreSifirla();
+    pSecGun = gi; pSeansMod = false;
+    return pdEkleGovde(g, '#/program', esc(g.ad) + ' · hareket ekle', '<a class="btn ana pd-bitti" href="#/program">' + (g.hareketler.length ? 'Bitti · ' + esc(g.ad) + ' · ' + g.hareketler.length + ' hareket' : 'Geri dön') + IK.tik.replace('<svg', '<svg style="fill:none;stroke:currentColor;stroke-width:2.6"') + '</a>');
+  }
+  function pdEkleGovde(g, geriH, altYazi, bitti) {
+    return ust(geri(geriH), '<span class="alt">' + altYazi + '</span>') +
       '<h1 class="baslik">Hareket seç<span class="nokta">.</span></h1>' +
       '<label class="t alan"><span>Ara</span><input id="pdAra" type="search" value="' + esc(pAra) + '" placeholder="Lateral, itiş, kablo, kelebek…" autocomplete="off" style="font-size:20px"></label>' +
       '<div class="pd-filtre">' +
@@ -1988,8 +2005,7 @@
       '<div class="yatay" role="group" aria-label="Ekipman">' + PEKIP.map((b) => '<button class="hap" data-act="pd-filtre" data-tur="ekip" data-deger="' + b[0] + '" aria-pressed="' + (pEkip === b[0]) + '">' + b[1] + '</button>').join('') + '</div>' +
       '<div class="yatay" role="group" aria-label="Bölge">' + '<button class="hap" data-act="pd-filtre" data-tur="bolge" data-deger="" aria-pressed="' + (!pBolge) + '">Tüm bölgeler</button>' + PBOLGE.map((b) => '<button class="hap" data-act="pd-filtre" data-tur="bolge" data-deger="' + b[0] + '" aria-pressed="' + (pBolge === b[0]) + '">' + b[1] + '</button>').join('') + '</div>' +
       '</div>' +
-      '<div id="pdListe">' + (!pAra && !pBolge ? pdKategoriler(g) : pdListe(g)) + '</div>' +
-      '<a class="btn ana pd-bitti" href="#/program">' + (g.hareketler.length ? 'Bitti · ' + esc(g.ad) + ' · ' + g.hareketler.length + ' hareket' : 'Geri dön') + IK.tik.replace('<svg', '<svg style="fill:none;stroke:currentColor;stroke-width:2.6"') + '</a>';
+      '<div id="pdListe">' + (!pAra && !pBolge ? pdKategoriler(g) : pdListe(g)) + '</div>' + bitti;
   }
   function pdKategoriler(g) {
     const PP = pProfil() || {}; const yer = pYer && K.ORTAM[pYer] ? K.ORTAM[pYer].ekipman : null;
@@ -4627,7 +4643,7 @@
     else if (!parca.length) { html = ekranBugun(); sekme = 'bugun'; }
     else if (parca[0] === 'kurulum') html = ekranKurulum();
     else if (parca[0] === 'plan') { html = ekranPlan(); sekme = 'profil'; }
-    else if (parca[0] === 'program') { html = parca[1] === 'ekle' ? ekranProgramEkle(+parca[2] || 0) : ekranProgramDuzen(); sekme = 'antrenman'; }
+    else if (parca[0] === 'program') { html = parca[1] === 'ekle' ? (parca[2] === 'seans' ? ekranSeansEkle() : ekranProgramEkle(+parca[2] || 0)) : ekranProgramDuzen(); sekme = 'antrenman'; }
     else if (parca[0] === 'antrenman') { html = ekranAntrenman(); sekme = 'antrenman'; }
     else if (parca[0] === 'beslenme') { html = ekranBeslenme(); sekme = 'beslenme'; }
     else if (parca[0] === 'ekle') { html = ekranEkle(parca[1] || 'foto'); sekme = 'beslenme'; }
@@ -5176,6 +5192,7 @@
       document.querySelectorAll('.pd-filtre .yatay').forEach((r, i) => { r.scrollLeft = t === 'hepsi' ? 0 : yx[i] || 0; });
     },
     'pd-ekle'(el) {
+      if (pSeansMod) { if (!S.seans) return; location.hash = '#/antrenman'; EYLEM['od-ekle-sec'](el); return; }
       const x = M.ozelHareket(pProfil(), el.dataset.id); if (!x) return;
       const g = ptaslak.gunler[pSecGun]; g.hareketler.push(x); pdAcik.add(pSecGun);
       if (!g.hareketler.some((y) => y.isinma && y !== x) && x.blok === 'ana' && K.HAREKET[x.id].artis > 0 && g.hareketler.filter((y) => y.id === x.id).length === 1) x.isinma = true;
@@ -5330,7 +5347,7 @@
     async 'bk-paylas'() { if (!S.sonSeans) return; try { await gorselPaylas(bitisKarti(S.sonSeans, bkTema()), 'comeback-antrenman.png', 'COMEBACK. antrenmanım'); } catch (e) { toast('Görsel hazırlanamadı.'); } },
     'kas-sec'(el) { kasSec = kasSec === el.dataset.g ? null : el.dataset.g; rekorAcik = false; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
     'rekor-ac'() { rekorAcik = !rekorAcik; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
-    'od-ekle-ac'() { odEkle = !odEkle; odAra = ''; render(); if (odEkle) { const i = document.getElementById('odAra'); if (i) { i.focus({ preventScroll: true }); i.scrollIntoView({ block: 'center', behavior: azHareket ? 'auto' : 'smooth' }); } } },
+    'od-ekle-ac'() { odMenu = false; odEkle = false; location.hash = '#/program/ekle/seans'; },
     'od-ekle-sec'(el) {
       const s = S.seans; if (!s) return; const hl = seansHareket(s); if (!s.hareketler) s.hareketler = JSON.parse(JSON.stringify(hl));
       const yeni = M.ozelHareket(S.profil, el.dataset.id); if (!yeni) return;
@@ -5718,7 +5735,7 @@
     if (el.dataset && el.dataset.in === 'degis-kalici') { degisKalici = el.checked; return; }
     if (el.id === 'pdAra') {
       pAra = el.value; const yer = document.getElementById('pdListe');
-      if (yer && ptaslak && ptaslak.gunler[pSecGun]) yer.innerHTML = !pAra && !pBolge ? pdKategoriler(ptaslak.gunler[pSecGun]) : pdListe(ptaslak.gunler[pSecGun]);
+      const hg = pdHedefGun(); if (yer && hg) yer.innerHTML = !pAra && !pBolge ? pdKategoriler(hg) : pdListe(hg);
       return;
     }
     if (el.dataset && el.dataset.pd && ptaslak) {
