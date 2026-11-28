@@ -95,8 +95,10 @@ const temizle = (p) => p.evaluate(() => { const k = document.getElementById('kap
     await p.click('.od-sayfa [data-act="iptal"]'); await bekle(p, 200); const sonra = await p.evaluate(() => document.querySelector('.od-sayfa').scrollTop);
     Math.abs(once - sonra) < 2 ? tamam(boy + ' · Kaydetmeden çık yerinde kalıyor') : hata(boy + ' · menü başa kaydı');
     const n0 = await p.evaluate(() => document.querySelectorAll('.od-n').length);
-    await p.click('[data-act="od-ekle-ac"]'); await bekle(p, 400); await p.fill('#odAra', 'curl'); await bekle(p, 150);
-    await p.click('[data-act="od-ekle-sec"]'); await bekle(p, 500);
+    await p.click('[data-act="od-ekle-ac"]'); await bekle(p, 500);
+    (await p.$('#pdAra')) && (await p.evaluate(() => location.hash)) === '#/program/ekle/seans' ? tamam(boy + ' · Hareket ekle program menüsünü açıyor') : hata(boy + ' · Hareket ekle menüsü açılmadı');
+    await p.fill('#pdAra', 'curl'); await bekle(p, 200);
+    await p.click('.pd-sec[data-act="pd-ekle"]'); await bekle(p, 700);
     (await p.evaluate(() => document.querySelectorAll('.od-n').length)) === n0 + 1 ? tamam(boy + ' · antrenmana hareket eklendi') : hata(boy + ' · hareket eklenemedi');
     p.hatalar.length ? hata(boy + ' · JS hatası: ' + p.hatalar.join(' | ')) : tamam(boy + ' · hata yok'); await p.context().close();
   }
