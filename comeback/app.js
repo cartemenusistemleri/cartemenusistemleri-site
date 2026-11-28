@@ -1456,12 +1456,18 @@
   function akisMini() {
     if (!hesap) return '';
     if (!sos.akis && !sos.yuk.akis && !sos.miniDenendi) { sos.miniDenendi = true; sosYukle('akis'); }
-    const x = (sos.akis || []).find((y) => !y.benim);
+    const L = (sos.akis || []).filter((y) => !y.benim);
+    // bu hafta antrenman yapan arkadaşlar (en çok 3 yüz)
+    const hb = haftaBasi().getTime(); const kisi = [];
+    L.forEach((y) => { if (y.tur === 'antrenman' && y.zaman >= hb && !kisi.some((k) => k.kid === y.kid)) kisi.push(y); });
+    const x = L[0];
     const rozet = (okunmamis ? '<span class="gk-rozet num" aria-label="' + okunmamis + ' okunmamış mesaj">' + okunmamis + '</span>' : '') + (sos.istek ? '<span class="gk-rozet limon num" aria-label="' + sos.istek + ' arkadaşlık isteği">' + sos.istek + '</span>' : '');
-    const alt = x ? esc(x.ad.split(' ')[0]) + ' ' + (x.tur === 'antrenman' ? esc((x.veri && x.veri.ad) || 'antrenmanını') + ' bitirdi' : x.tur === 'yazi' ? 'bir şey yazdı' : 'kart paylaştı') + ' · ' + zamanOnce(x.zaman) : 'Akış, Keşfet, etkinlikler ve mesajlar.';
+    const yazi = kisi.length ? kisi.length + ' arkadaşın bu hafta çalıştı' : x ? esc(x.ad.split(' ')[0]) + ' ' + (x.tur === 'antrenman' ? esc((x.veri && x.veri.ad) || 'antrenmanını') + ' bitirdi' : x.tur === 'yazi' ? 'bir şey yazdı' : 'kart paylaştı') : 'Arkadaşlarını ekle, birbirinizi görün.';
+    const yuzler = kisi.length ? '<span class="gc-yuz" aria-hidden="true">' + kisi.slice(0, 3).map((k) => avatar(k.ad, k.fid, k.fv, '')).join('') + '</span>' : '';
     return '<a class="t genis grind-kart" href="#/g" aria-label="COMEBACK. Grind\'ı aç">' +
+      '<span class="gc-isik" aria-hidden="true"></span>' +
       '<span class="gc-ust"><span class="grind-logo gc-logo" aria-hidden="true"><span class="gl-yi">COME<br>BACK<i>.</i></span><span class="gl-cz"></span><span class="gl-ad">Grind</span></span>' + (rozet ? '<span class="gc-rozet">' + rozet + '</span>' : '') + '</span>' +
-      '<span class="gc-alt"><span class="ik">' + alt + '</span><span class="gc-ok" aria-hidden="true">' + IK.ok + '</span></span></a>';
+      '<span class="gc-alt"><span class="gc-sol">' + yuzler + '<span class="ik">' + yazi + '</span></span><span class="gc-ok" aria-hidden="true">' + IK.ok + '</span></span></a>';
   }
   /* ---------- etkinlikler: koşu, halı saha, basket; açan açar, isteyen katılır ---------- */
   const etZaman = (z) => { const d = new Date(z); const bugun = tarihKey(); const yarin = tarihKey(new Date(Date.now() + 864e5)); const k = tarihKey(d); const gun = k === bugun ? 'Bugün' : k === yarin ? 'Yarın' : GUN_KISA[(d.getDay() + 6) % 7] + ' ' + d.getDate() + ' ' + AYLAR[d.getMonth()].slice(0, 3); return gun + ' · ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
