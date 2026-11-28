@@ -101,6 +101,8 @@ function hesapSilAdimlari(db, id) {
     db.prepare('DELETE FROM arkadas WHERE a = ? OR b = ?').bind(id, id),
     db.prepare('DELETE FROM yorum WHERE kullanici_id = ? OR gonderi_id IN (SELECT id FROM gonderi WHERE kullanici_id = ?)').bind(id, id),
     db.prepare('DELETE FROM dm WHERE a = ? OR b = ?').bind(id, id),
+    db.prepare('DELETE FROM rapor WHERE eden = ? OR hedef_kullanici = ?').bind(id, id),
+    db.prepare('DELETE FROM ceza WHERE kullanici_id = ?').bind(id),
     db.prepare('DELETE FROM saygi WHERE kullanici_id = ? OR gonderi_id IN (SELECT id FROM gonderi WHERE kullanici_id = ?)').bind(id, id),
     db.prepare('DELETE FROM gonderi_gorsel WHERE gonderi_id IN (SELECT id FROM gonderi WHERE kullanici_id = ?)').bind(id),
     db.prepare('DELETE FROM gonderi WHERE kullanici_id = ?').bind(id),
@@ -142,6 +144,20 @@ const bugunTR = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 1
 const gunEkle = (t, n) => new Date(Date.parse(t + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const gunFark = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
 const jsonOku = (s, v) => { try { const o = JSON.parse(s); return o == null ? v : o; } catch (e) { return v; } };
+// isim, kullanıcı adı ve biyografi süzgeci: küfür, hakaret ve taklit (resmi hesap gibi görünme) engellenir
+const KUFUR = /(amk|orospu|siktir|sikerim|sikeyim|sikic|sikis|sikik|sikim|yarrak|yarak|ibne|pezevenk|kahpe|gavat|amina|amcik|anani|surtuk|kaltak|serefsiz|yavsak|got(u|un|veren))/;
+const KUFUR_KELIME = /(^|[^a-zçğıöşü])(sik|siki|aq|amk|oç|piç|göt)([^a-zçğıöşü]|$)/;
+const TAKLIT = /(comeback|admin|yonetic|yonetim|destek|resmi|official|moderat|anthropic)/;
+const sade = (v) => String(v || '').toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/[0@4]/g, (c) => ({ 0: 'o', '@': 'a', 4: 'a' }[c])).replace(/[1!]/g, 'i').replace(/3/g, 'e').replace(/\$/g, 's');
+function isimHata(v, kadiMi) {
+  const s = sade(v); const bitisik = s.replace(/[^a-z]/g, ''); const ham = String(v || '').toLocaleLowerCase('tr');
+  // kullanıcı adı tek parça: bitişik ara; isim ve biyografide kelime sınırına bak ("adam kaçtı" yanlışlıkla takılmasın)
+  if ((kadiMi ? KUFUR.test(bitisik) : s.split(/[^a-z]+/).some((w) => KUFUR.test(w))) || KUFUR_KELIME.test(ham)) return 'Bu ifade kullanılamaz.';
+  if (kadiMi && TAKLIT.test(bitisik)) return 'Resmi hesap gibi görünen adlar kullanılamaz.';
+  if (!kadiMi && /comeback|admin|yonetici|moderator/.test(bitisik)) return 'Resmi hesap gibi görünen adlar kullanılamaz.';
+  return '';
+}
+const ILETISIM_H = /((\+?90|0)?[\s.-]?5\d{2}[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}|\bTR\s?\d{2}(\s?\d{4}){5}\s?\d{2}\b|[^\s@]+@[^\s@]+\.[a-z]{2,})/i;
 let uyelikHazir = false;
 async function uyelikTablo(db) {
   if (uyelikHazir) return;
@@ -153,6 +169,8 @@ async function uyelikTablo(db) {
   // açık profil (23 Kasım): biyografi, ilgi alanları, öne çıkan rozet, unvan (kurucu/ekip; koç rolden gelir)
   // Grind (29 Kasım): yorum ve arkadaş mesajı tabloları hesap silmeden önce de var olsun (topluluk da kurar)
   await db.prepare('CREATE TABLE IF NOT EXISTS yorum (id INTEGER PRIMARY KEY AUTOINCREMENT, gonderi_id INTEGER NOT NULL, kullanici_id TEXT NOT NULL, metin TEXT NOT NULL, zaman INTEGER NOT NULL, gizli INTEGER NOT NULL DEFAULT 0)').run();
+  await db.prepare('CREATE TABLE IF NOT EXISTS rapor (id INTEGER PRIMARY KEY AUTOINCREMENT, tur TEXT NOT NULL, eden TEXT NOT NULL, hedef_kullanici TEXT NOT NULL, neden TEXT, kanit TEXT, zaman INTEGER NOT NULL, durum TEXT NOT NULL DEFAULT \'acik\')').run();
+  await db.prepare('CREATE TABLE IF NOT EXISTS ceza (id INTEGER PRIMARY KEY AUTOINCREMENT, kullanici_id TEXT NOT NULL, tur TEXT NOT NULL, bitis INTEGER, neden TEXT, zaman INTEGER NOT NULL, goruldu INTEGER NOT NULL DEFAULT 0)').run();
   await db.prepare('CREATE TABLE IF NOT EXISTS dm (a TEXT NOT NULL, b TEXT NOT NULL, gonderen_id TEXT NOT NULL, metin TEXT NOT NULL, zaman INTEGER NOT NULL, okundu INTEGER NOT NULL DEFAULT 0)').run();
   await db.prepare('CREATE TABLE IF NOT EXISTS eposta_degis (token_hash TEXT PRIMARY KEY, kullanici_id TEXT NOT NULL, yeni TEXT NOT NULL, bitis INTEGER NOT NULL, olusturma INTEGER NOT NULL)').run();
   for (const kol of ['bio TEXT', 'ilgi TEXT', 'vitrin TEXT', 'unvan TEXT', 'acik TEXT', 'kosul_onay INTEGER']) { try { await db.prepare('ALTER TABLE kullanicilar ADD COLUMN ' + kol).run(); } catch (e) { /* zaten var */ } }
@@ -251,6 +269,7 @@ async function onRequestIc(ctx, R) {
     if (yol === 'basvuru' && m === 'POST') {
       const g = await govde(req); if (!g) return hata('Geçersiz istek.', 400);
       const ad = String(g.ad || '').trim().replace(/[<>]/g, '').slice(0, 40);
+      if (isimHata(ad, false)) return hata('Bu isim kullanılamaz. Gerçek adını yaz.', 400);
       const eposta = String(g.eposta || '').trim().toLowerCase();
       const sifre = String(g.sifre || '');
       const kisa = (v, n) => String(v || '').trim().replace(/[<>]/g, '').slice(0, n);
@@ -293,6 +312,7 @@ async function onRequestIc(ctx, R) {
     if (yol === 'kayit' && m === 'POST') {
       const g = await govde(req); if (!g) return hata('Geçersiz istek.', 400);
       const ad = String(g.ad || '').trim().replace(/[<>]/g, '').slice(0, 40);
+      if (isimHata(ad, false)) return hata('Bu isim kullanılamaz. Gerçek adını yaz.', 400);
       const eposta = String(g.eposta || '').trim().toLowerCase();
       const sifre = String(g.sifre || '');
       if (ad.length < 2) return hata('Adını yaz.', 400);
@@ -621,7 +641,8 @@ async function onRequestIc(ctx, R) {
       const g = await govde(req); if (!g) return hata('Geçersiz istek.', 400);
       const ad = String(g.ad || '').trim().replace(/^@/, '').toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c');
       if (!/^[a-z0-9_.]{3,20}$/.test(ad) || /^[._]|[._]$/.test(ad)) return hata('Kullanıcı adı 3–20 karakter olmalı; harf, rakam, nokta ve alt çizgi kullanabilirsin.', 400);
-      if (['admin', 'comeback', 'destek', 'yonetim', 'hoca', 'koc', 'resmi', 'official'].indexOf(ad) >= 0) return hata('Bu kullanıcı adı ayrılmış, başka bir tane dene.', 409);
+      if (['admin', 'comeback', 'destek', 'yonetim', 'hoca', 'koc', 'resmi', 'official', 'grind', 'mod'].indexOf(ad) >= 0) return hata('Bu kullanıcı adı ayrılmış, başka bir tane dene.', 409);
+      if (isimHata(ad, true) && kim.rol !== 'admin') return hata(isimHata(ad, true), 400);
       if (!(await sinir(db, R, 'kadi:' + kim.id, 5, 3600))) return hata('Çok fazla deneme. Biraz sonra tekrar dene.', 429);
       const var_ = await db.prepare('SELECT id FROM kullanicilar WHERE kullanici_adi = ? AND id != ?').bind(ad, kim.id).first();
       if (var_) return hata('Bu kullanıcı adı alınmış.', 409);
@@ -696,6 +717,8 @@ async function onRequestIc(ctx, R) {
       if (!(await sinir(db, R, 'profilacik:' + kim.id, 40, 3600))) return hata('Çok sık değiştirdin. Biraz sonra tekrar dene.', 429);
       const g = await govde(req); if (!g) return hata('Geçersiz istek.', 400);
       const bio = String(g.bio || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 160);
+      if (bio && isimHata(bio, false)) return hata('Biyografide uygunsuz ifade var.', 400);
+      if (bio && ILETISIM_H.test(bio)) return hata('Biyografiye telefon, IBAN ya da e-posta yazma; kendini korumak için.', 400);
       const ILGI = ['fitness', 'kalistenik', 'crossfit', 'kosu', 'yuruyus', 'bisiklet', 'yuzme', 'futbol', 'basketbol', 'voleybol', 'tenis', 'padel', 'boks', 'kickboks', 'dovus', 'yoga', 'pilates', 'hiit', 'tirmanis', 'kayak'];
       const ilgi = (Array.isArray(g.ilgi) ? g.ilgi : []).map(String).filter((x, i, a) => ILGI.indexOf(x) >= 0 && a.indexOf(x) === i).slice(0, 6);
       const vitrin = /^[a-z0-9_]{1,24}$/.test(String(g.vitrin || '')) ? String(g.vitrin) : '';

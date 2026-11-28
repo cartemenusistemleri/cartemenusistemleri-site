@@ -415,6 +415,7 @@
       '<div class="pf-isim">' + avatar(k.ad, k.fid, k.fv, 'buyuk') + '<h1 class="pf-ad">' + esc(k.ad.split(' ')[0]) + '<i class="isim-nk" aria-hidden="true"></i></h1>' + (k.un ? unvanSvg(k.un, 30) : '') + (vt ? rozetGorsel(vt, true, 32, true) : '') + '</div>' +
       (k.bio ? '<p class="pf-bio">' + esc(k.bio) + '</p>' : '') +
       (ilgi.length ? '<div class="pf-cipler">' + ilgi.map((i) => { const d = ILGI.find((y) => y[0] === i); return '<span class="pf-cip r' + d[2] + '">' + esc(d[1]) + '</span>'; }).join('') + '</div>' : '') + '</section>' +
+      (!k.ben && hesap ? '<button class="metin-btn kucuk-metin genis kisi-sik" data-act="sik-ac" data-tur="profil" data-id="' + esc(k.id) + '" data-ad="' + esc(k.ad) + '">Profili şikâyet et</button>' : '') +
       (k.kapali ? '<div class="t genis"><b>Bu profil gizli.</b><span class="ik">Arkadaş olunca paylaşımlarını görürsün.</span></div>' : '') +
       '<div class="genis kisi-ark">' + (k.ark === 'tamam' ? '<a class="btn ana" href="#/mesaj/' + encodeURIComponent(k.id) + '">Mesaj gönder</a>' : '') + (k.ark === 'tamam' ? '<button class="btn cerceve" data-act="ark" data-is="sil" data-id="' + esc(k.id) + '" data-onayli="1">Arkadaşsınız ✓</button>' : k.ark === 'giden' ? '<button class="btn cerceve" data-act="ark" data-is="sil" data-id="' + esc(k.id) + '">İstek gitti · geri al</button>' : k.ark === 'gelen' ? '<button class="btn ana" data-act="ark" data-is="kabul" data-id="' + esc(k.id) + '">İsteğini kabul et</button>' : '<button class="btn ana" data-act="ark" data-is="ekle" data-id="' + esc(k.id) + '">Arkadaş ekle</button>') + '<span class="ik num">' + (k.arkSayi || 0) + ' arkadaş</span></div>' +
       '<div class="t genis pf-sayi num"><div><b>' + (o.antr || 0) + '</b><span>antrenman</span></div><div><b>' + (o.seri || 0) + '</b><span>hafta seri</span></div><div><b>' + (o.rekor || 0) + '</b><span>rekor</span></div></div>' +
@@ -569,11 +570,13 @@
   async function yonetimYukle() {
     if (yon.yukleniyor) return; yon.yukleniyor = true;
     try {
-      const [o, b, g, h, hc, dm, sk] = await Promise.all(['ozet', 'bekleme', 'gorusler', 'hatalar', 'hocalar', 'demo'].map((x) => istek('yonetim/' + x)).concat([tistek('sikayetler')]));
-      yon.veri = o.ok ? { ozet: o.j, bekleme: b.j.liste || [], gorusler: g.j.liste || [], hatalar: h.j.liste || [], hocalar: hc.j.liste || [], demo: (dm.j && dm.j.liste) || [], sikayet: sk.j.liste || [] } : { hata: o.j.hata || 'Yüklenemedi.' };
+      const [o, b, g, h, hc, dm, sk, rp] = await Promise.all(['ozet', 'bekleme', 'gorusler', 'hatalar', 'hocalar', 'demo'].map((x) => istek('yonetim/' + x)).concat([tistek('sikayetler'), tistek('raporlar')]));
+      yon.veri = o.ok ? { ozet: o.j, bekleme: b.j.liste || [], gorusler: g.j.liste || [], hatalar: h.j.liste || [], hocalar: hc.j.liste || [], demo: (dm.j && dm.j.liste) || [], sikayet: sk.j.liste || [], rapor: (rp.j && rp.j.liste) || [] } : { hata: o.j.hata || 'Yüklenemedi.' };
     } catch (e) { yon.veri = { hata: 'Bağlantı kurulamadı.' }; }
     yon.yukleniyor = false; if (location.hash.indexOf('#/yonetim') === 0) render();
   }
+  // ceza düğmeleri: uyarı → 7 gün → kalıcı (sıra yöneticinin elinde; önceki ceza sayısı satırda yazar)
+  const yonCeza = (kid, icerik, rapor) => [['uyari', 'Uyar'], ['uzak', '7 gün'], ['kalici', 'Kalıcı']].map((c) => '<button class="btn cerceve kucuk yon-ceza" data-act="yon-karar" data-k="' + esc(kid) + '" data-ceza="' + c[0] + '"' + (rapor ? ' data-rapor="' + rapor + '"' : '') + (icerik ? ' data-tur="' + icerik.tur + '" data-id="' + icerik.id + '"' : '') + '>' + c[1] + '</button>').join('');
   function ekranYonetim() {
     if (!hesap || hesap.rol !== 'admin') { location.hash = '#/'; return ''; }
     const V = yon.veri;
@@ -584,13 +587,21 @@
     const kutu = (k, n, ek) => '<div class="t' + (ek ? ' ' + ek : '') + '"><span class="k">' + k + '</span><span class="dev num" style="font-size:40px">' + n + '</span></div>';
     const DUR = { bekliyor: 'Bekliyor', onayli: 'Onaylı', reddedildi: 'Reddedildi' };
     const HED = { yag: 'Kilo vermek', kas: 'Kas', guc: 'Güç', spor: 'Spor', donus: 'Geri dönüş' };
-    const sekmeler = [['bekleme', 'Bekleme listesi · ' + o.bekleyen], ['gorusler', 'Görüşler · ' + V.gorusler.length], ['hatalar', 'Hatalar · ' + V.hatalar.length], ['hocalar', 'Hocalar · ' + V.hocalar.length], ['sikayet', 'Şikâyetler · ' + V.sikayet.length], ['demo', 'Demo hesap · ' + (V.demo || []).length]];
+    const sekmeler = [['bekleme', 'Bekleme listesi · ' + o.bekleyen], ['gorusler', 'Görüşler · ' + V.gorusler.length], ['hatalar', 'Hatalar · ' + V.hatalar.length], ['hocalar', 'Hocalar · ' + V.hocalar.length], ['sikayet', 'Şikâyetler · ' + V.sikayet.length], ['rapor', 'Profil ve mesaj · ' + V.rapor.length], ['demo', 'Demo hesap · ' + (V.demo || []).length]];
     let govde = '';
     if (yon.sekme === 'bekleme') govde = V.bekleme.length ? V.bekleme.map((x) => '<div class="yon-satir"><div class="yigin"><b>' + esc(x.ad || '—') + '</b><span class="ik">' + esc(x.eposta) + '</span><span class="ik">' + [HED[x.hedef] || x.hedef, x.kaynak, tarih(x.zaman)].filter(Boolean).map(esc).join(' · ') + (x.kayitli === 2 ? ' · <b>profil hazır, onay bekliyor</b>' : x.kayitli ? ' · <b>hesap açtı</b>' : '') + '</span></div><div class="yon-is"><span class="etiket">' + DUR[x.durum] + '</span>' +
       (x.durum !== 'onayli' ? '<button class="btn ana kucuk" data-act="yon-onay" data-eposta="' + esc(x.eposta) + '" data-durum="onayli">Onayla</button>' : '') +
       (x.durum === 'bekliyor' ? '<button class="btn cerceve kucuk" data-act="yon-onay" data-eposta="' + esc(x.eposta) + '" data-durum="reddedildi">Reddet</button>' : '') + '</div></div>').join('') : '<p class="ik">Henüz başvuru yok.</p>';
     else if (yon.sekme === 'gorusler') govde = V.gorusler.length ? V.gorusler.map((x) => '<div class="yon-satir"><div class="yigin"><span class="ik">' + esc([x.tur, x.ad || 'isimsiz', x.ekran, tarih(x.zaman)].filter(Boolean).join(' · ')) + '</span><span style="white-space:pre-wrap;line-height:1.5">' + esc(x.metin) + '</span></div></div>').join('') : '<p class="ik">Henüz görüş yok.</p>';
-    else if (yon.sekme === 'sikayet') govde = V.sikayet.length ? V.sikayet.map((x) => '<div class="yon-satir"><div class="yigin"><span class="ik">' + (x.tur === 'konu' ? 'Konu' : 'Cevap') + ' · ' + x.adet + ' şikâyet' + (x.gizli ? ' · şu an gizli' : '') + '</span><span style="line-height:1.45;word-break:break-word">' + esc(x.metin || '(silinmiş)') + '</span></div><div class="yon-is"><button class="btn cerceve kucuk" data-act="yon-mod" data-tur="' + x.tur + '" data-id="' + x.hedef_id + '" data-gizli="1">Gizle</button><button class="btn ana kucuk" data-act="yon-mod" data-tur="' + x.tur + '" data-id="' + x.hedef_id + '" data-gizli="0">Sorun yok</button></div></div>').join('') : '<p class="ik">Açık şikâyet yok.</p>';
+    else if (yon.sekme === 'sikayet') govde = V.sikayet.length ? V.sikayet.map((x) => '<div class="yon-satir yon-dikey"><div class="yigin"><span class="ik">' + ({ konu: 'Forum konusu', cevap: 'Forum cevabı', gonderi: 'Paylaşım', yorum: 'Yorum' }[x.tur] || x.tur) + ' · ' + x.adet + ' şikâyet' + (x.gizli ? ' · şu an gizli' : '') + (x.sahipAd ? ' · ' + esc(x.sahipAd) : '') + (x.cezaSay ? ' · daha önce ' + x.cezaSay + ' ceza' : '') + '</span><span style="line-height:1.45;word-break:break-word">' + esc(x.metin || '(silinmiş)') + '</span>' + (x.nedenler ? '<span class="ik">Neden: ' + esc(x.nedenler) + '</span>' : '') + '</div>' +
+      '<div class="yon-is"><button class="btn cerceve kucuk" data-act="yon-mod" data-tur="' + x.tur + '" data-id="' + x.hedef_id + '" data-gizli="1">Gizle</button><button class="btn ana kucuk" data-act="yon-mod" data-tur="' + x.tur + '" data-id="' + x.hedef_id + '" data-gizli="0">Sorun yok</button>' +
+      (x.sahip ? yonCeza(x.sahip, { tur: x.tur, id: x.hedef_id }) : '') + '</div></div>').join('') : '<p class="ik">Açık şikâyet yok.</p>';
+    else if (yon.sekme === 'rapor') govde = V.rapor.length ? V.rapor.map((x) => '<div class="yon-satir yon-dikey"><div class="yigin" style="gap:6px"><span class="ik">' + (x.tur === 'mesaj' ? 'Mesaj' : 'Profil') + ' · hedef ' + esc(x.hedefAd) + ' · şikâyet eden ' + esc(x.eden) + ' · ' + zamanOnce(x.zaman) + (x.cezaSay ? ' · daha önce ' + x.cezaSay + ' ceza' : '') + '</span><span class="ik">Neden: ' + esc(x.neden || '—') + '</span>' +
+      (x.tur === 'mesaj' && Array.isArray(x.kanit) ? '<div class="yon-kanit">' + x.kanit.map((m) => '<div class="' + (m.k === 'hedef' ? 'h' : 'e') + (m.s ? ' s' : '') + '"><b>' + (m.k === 'hedef' ? esc(x.hedefAd) : esc(x.eden)) + '</b> ' + esc(m.m) + '</div>').join('') + '</div>' : '') +
+      (x.tur === 'profil' && x.kanit ? '<div class="yon-kanit"><div>Kullanıcı adı: <b>' + esc(x.kanit.kadi || '—') + '</b></div><div>İsim: <b>' + esc(x.kanit.ad || '—') + '</b></div><div>Biyografi: ' + esc(x.kanit.bio || '—') + '</div>' + (x.kanit.foto ? '<img src="/api/comeback/topluluk/foto/' + encodeURIComponent(x.hedef) + '?v=' + x.kanit.foto + '" alt="Profil resmi" style="width:64px;height:64px;border-radius:50%;object-fit:cover">' : '') + '</div>' : '') + '</div>' +
+      '<div class="yon-is"><button class="btn ana kucuk" data-act="yon-karar" data-rapor="' + x.id + '">Sorun yok</button>' +
+      (x.tur === 'profil' ? ['kadi', 'Adı sıfırla', 'foto', 'Resmi kaldır', 'bio', 'Biyografiyi sil', 'ad', 'İsmi gizle'].reduce((a, v, i, arr) => (i % 2 ? a : a + '<button class="btn cerceve kucuk" data-act="yon-karar" data-rapor="' + x.id + '" data-k="' + esc(x.hedef) + '" data-duzelt="' + v + '">' + arr[i + 1] + '</button>'), '') : '') +
+      yonCeza(x.hedef, null, x.id) + (x.cezaSay ? '<button class="btn cerceve kucuk" data-act="yon-ceza-kaldir" data-k="' + esc(x.hedef) + '">Cezayı kaldır</button>' : '') + '</div></div>').join('') : '<p class="ik">Açık profil ya da mesaj şikâyeti yok.</p>';
     else if (yon.sekme === 'demo') govde = '<p class="ik" style="padding:10px 0 0;line-height:1.5">Google Play / App Store incelemesi ya da yardım aldığın geliştiriciler için. Bekleme listesine takılmaz; ilk girişte örnek program, antrenman, öğün ve takviye verisiyle dolar. Şifreyi sen belirle ve yalnızca ilgili kişiyle paylaş.</p>' +
       '<form data-form="demo" class="izgara" novalidate style="grid-template-columns:1fr;gap:8px;padding:10px 0"><label class="mini"><span>E-posta</span><input name="eposta" type="email" autocomplete="off" placeholder="demo@comeback.com.tr" required></label><label class="mini"><span>Görünen ad</span><input name="ad" maxlength="40" placeholder="Demo Kullanıcı"></label><label class="mini"><span>Şifre · en az 8 karakter</span><input name="sifre" type="text" autocomplete="new-password" minlength="8"></label>' +
       '<div class="haplar"><button class="btn ana kucuk" type="submit" name="tus" value="kaydet">Aç / şifreyi güncelle</button><button class="btn cerceve kucuk" type="submit" name="tus" value="sifirla">Verisini sıfırla</button><button class="btn cerceve kucuk" type="submit" name="tus" value="sil" style="color:var(--hata)">Sil</button></div></form>' +
@@ -1094,6 +1105,34 @@
       '<div class="gn-alt">' + (x.benim ? '<span class="gn-saygi-say">' + (x.saygi ? x.saygi + ' kişi saygı gösterdi · yalnız sen görürsün' : '') + '</span>' : '<button class="gn-saygi" data-act="gn-saygi" data-id="' + x.id + '" aria-pressed="' + !!x.sen + '">Saygı<span class="nokta">.</span></button>') +
       (grindAktif ? '<a class="gn-yorum" href="#/g/gonderi/' + x.id + '" aria-label="Yorumlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18l-1 3 3.6-1.6A8.5 8.5 0 1 0 4 12.5c0 2 .7 3.9 1 5.5z"/></svg>Yorum</a>' : '') + '</div></article>';
   }
+  /* ---------- denetim: şikâyet çekmecesi, ceza bildirimi ---------- */
+  // biz mesajları okumayız; yalnızca şikâyet edilen mesaj ve öncesindeki en çok 10 mesaj yönetime gider
+  let sikSayfa = null; // { tur: 'mesaj'|'profil', id, mid, ad }
+  const SIK_NEDEN = { mesaj: [['taciz', 'Taciz ya da zorbalık'], ['uygunsuz', 'Uygunsuz içerik'], ['dolandirici', 'Spam ya da dolandırıcılık'], ['diger', 'Başka bir şey']],
+    profil: [['kadi', 'Kullanıcı adı uygunsuz'], ['ad', 'İsim uygunsuz ya da sahte'], ['foto', 'Profil resmi uygunsuz'], ['bio', 'Biyografi uygunsuz'], ['davranis', 'Rahatsız edici davranış']] };
+  let sikSec = '';
+  function sikayetCekmece() {
+    const S0 = sikSayfa; if (!S0) return '';
+    const L = SIK_NEDEN[S0.tur];
+    return '<div class="od-perde" data-act="sik-kapat" aria-hidden="true"></div><div class="od-sayfa sik-sayfa" role="dialog" aria-modal="true" aria-label="Şikâyet et"><span class="od-tutamak" aria-hidden="true"></span>' +
+      '<h2 class="sik-bas">' + (S0.tur === 'mesaj' ? 'Mesajı şikâyet et' : 'Profili şikâyet et') + '<span class="nokta">.</span></h2>' +
+      '<p class="ik">' + (S0.tur === 'mesaj' ? 'Yazışmalarınızı okumayız. Yalnızca bu mesaj ve öncesindeki en çok 10 mesaj, incelemek için yönetime gider. ' + esc(S0.ad || 'Karşı taraf') + ' şikâyet ettiğini görmez.' : esc(S0.ad || 'Bu kişi') + ' şikâyet ettiğini görmez. Profilin şu anki hâli incelemeye gider.') + '</p>' +
+      '<div class="sik-liste" role="radiogroup">' + L.map((x) => '<button class="sik-sec" role="radio" data-act="sik-sec" data-deger="' + x[0] + '" aria-checked="' + (sikSec === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
+      '<button class="btn ana buyuk-btn" data-act="sik-gonder"' + (sikSec ? '' : ' disabled') + '>Şikâyet et</button>' +
+      '<button class="btn cerceve" data-act="sik-gonder" data-engel="1"' + (sikSec ? '' : ' disabled') + '>Şikâyet et ve engelle</button>' +
+      '<button class="metin-btn" data-act="sik-kapat" style="align-self:center;color:var(--ikincil)">Vazgeç</button></div>';
+  }
+  // kullanıcıya ceza ve uyarı: üst bildirim yok, sayfanın başında sakin bir kart
+  let cezaDurum = null;
+  function cezaKart() {
+    if (!hesap || !cezaDurum) return '';
+    const a = cezaDurum.aktif; const y = (cezaDurum.yeni || [])[0];
+    const tarih = (t) => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+    if (a) return '<div class="t ceza-kart"><b>' + (a.tur === 'kalici' ? 'Toplulukta paylaşım yapamazsın.' : tarih(a.bitis) + ' tarihine kadar toplulukta paylaşım yapamazsın.') + '</b><span class="ik">Neden: ' + esc(a.neden || 'Topluluk kurallarına aykırı içerik.') + ' Antrenmanların ve programın etkilenmez. Yanlışlık olduğunu düşünüyorsan Görüş bildir\'den yaz.</span>' + (y ? '<button class="btn cerceve kucuk" data-act="ceza-tamam">Anladım</button>' : '') + '</div>';
+    if (y && y.tur === 'uyari') return '<div class="t ceza-kart"><b>Topluluk kuralları için bir uyarı aldın.</b><span class="ik">Neden: ' + esc(y.neden || 'Topluluk kurallarına aykırı içerik.') + ' Tekrarlanırsa 7 gün paylaşım yapamazsın.</span><button class="btn cerceve kucuk" data-act="ceza-tamam">Anladım</button></div>';
+    return '';
+  }
+  function cezaYukle() { if (!hesap || cezaDurum) return; cezaDurum = {}; tistek('ceza').then((r) => { if (r.ok) { cezaDurum = r.j; if ((r.j.aktif || (r.j.yeni || []).length) && (!location.hash || location.hash === '#/' || location.hash.indexOf('#/g') === 0)) render(); } }).catch(() => { cezaDurum = null; }); }
   const GR_BOLUM = {
     akis: [['akis', 'Akış', '#/g'], ['grup', 'Grup', '#/topluluk/grup']],
     kesfet: [['kesfet', 'Keşfet', '#/g/kesfet'], ['makale', 'Makaleler', '#/g/makaleler'], ['forum', 'Forum', '#/topluluk/forum'], ['rehber', 'Rehber', '#/topluluk/rehber']],
@@ -1521,7 +1560,7 @@
   }
   function mesajAkis() {
     const L = tp.mesaj.liste; const sonBen = L.map((x) => x.ben).lastIndexOf(true);
-    return L.length ? L.map((x, i) => '<div class="koc-balon ' + (x.ben ? 'ben' : 'koc') + '">' + esc(x.metin).replace(/\n/g, '<br>').replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">bağlantıyı aç</a>') + '<span class="mesaj-zaman">' + zamanOnce(x.zaman) + (x.ben && i === sonBen ? (x.okundu ? ' · Görüldü' : ' · Gönderildi') : '') + '</span></div>').join('') : bosEkran('Henüz mesaj yok', 'İlk mesajı sen yaz. Sorun, ağrın, sorduğun her şey burada kalır.');
+    return L.length ? L.map((x, i) => '<div class="koc-balon ' + (x.ben ? 'ben' : 'koc') + '"' + (x.ben ? '' : ' data-mid="' + x.id + '"') + '>' + esc(x.metin).replace(/\n/g, '<br>').replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">bağlantıyı aç</a>') + '<span class="mesaj-zaman">' + zamanOnce(x.zaman) + (x.ben && i === sonBen ? (x.okundu ? ' · Görüldü' : ' · Gönderildi') : '') + '</span></div>').join('') : bosEkran('Henüz mesaj yok', 'İlk mesajı sen yaz. Sorun, ağrın, sorduğun her şey burada kalır.');
   }
   // açık yazışmayı 5 sn'de bir sessizce yeniler; yazılan metne dokunmaz
   let mesajZaman = null;
@@ -1548,9 +1587,10 @@
     if (tp.mesaj.hata) return ust(geri('#/mesajlar')) + '<div class="t"><span>' + esc(tp.mesaj.hata) + '</span></div>';
     const k = tp.mesaj.karsi;
     if (!mesajZaman) mesajIzle();
-    return ust(geri('#/mesajlar'), k.hoca || k.arkadas ? '' : '<a class="btn cerceve kucuk" href="#/hoca/' + encodeURIComponent(id) + '" style="min-height:40px">Öğrenci sayfası</a>') +
-      '<div class="mesaj-ust">' + avatar(k.ad, k.id || id, k.foto, 'orta') + '<div class="yigin" style="min-width:0"><h1 class="baslik" style="padding:0;margin:0">' + esc(k.ad) + '<span class="nokta">.</span></h1><span class="ik">' + (k.hoca ? 'Hocan' : 'Öğrencin') + '</span></div></div>' +
-      '<p class="ik" style="padding:0 4px">' + (k.hoca ? 'Form videosu için videonu Drive ya da Instagram bağlantısı olarak gönderebilirsin.' : 'Öğrencinin programına ve antrenmanlarına "Öğrenci sayfası"ndan bakabilirsin.') + '</p>' +
+    const sikBtn = '<button class="ikon-btn" data-act="sik-ac" data-tur="mesaj" data-id="' + esc(id) + '" data-ad="' + esc(k.ad) + '" aria-label="Şikâyet et ya da engelle"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg></button>';
+    return ust(geri('#/mesajlar'), '<span class="satir" style="gap:8px">' + (k.hoca || k.arkadas ? '' : '<a class="btn cerceve kucuk" href="#/hoca/' + encodeURIComponent(id) + '" style="min-height:40px">Öğrenci sayfası</a>') + sikBtn + '</span>') +
+      '<div class="mesaj-ust">' + avatar(k.ad, k.id || id, k.foto, 'orta') + '<div class="yigin" style="min-width:0"><h1 class="baslik" style="padding:0;margin:0">' + esc(k.ad) + '<span class="nokta">.</span></h1><span class="ik">' + (k.hoca ? 'Hocan' : k.arkadas ? 'Arkadaşın' : 'Öğrencin') + '</span></div></div>' +
+      (k.arkadas ? '' : '<p class="ik" style="padding:0 4px">' + (k.hoca ? 'Form videosu için videonu Drive ya da Instagram bağlantısı olarak gönderebilirsin.' : 'Öğrencinin programına ve antrenmanlarına "Öğrenci sayfası"ndan bakabilirsin.') + '</p>') +
       '<div class="koc-akis" id="kocAkis" aria-live="polite">' + mesajAkis() + '</div>' +
       '<form data-form="tp-mesaj" class="koc-yaz" novalidate><label class="gizli" for="kocMetin">Mesajın</label><textarea id="kocMetin" name="metin" rows="1" maxlength="2000" placeholder="Mesaj yaz"></textarea><button class="btn ana" type="submit" aria-label="Gönder">' + IK.ok + '</button></form>';
   }
@@ -4199,7 +4239,7 @@
     const govde = L.hata ? '<div class="t genis"><span>' + esc(L.hata) + '</span></div>'
       : !L.length ? '<div class="t genis" style="gap:8px"><b style="font-size:17px">Henüz yazışman yok</b><span class="ik" style="line-height:1.5">' + (hocaMi() ? 'Öğrencilerin sana kodunla bağlandığında burada yazışabilirsin. Kodunu Hoca panelinde bulursun.' : 'Bir hocaya bağlandığında burada onunla yazışırsın. Hocandan aldığın kodu Menü\'deki "Hocam" kutusuna yaz.') + '</span>' + (hocaMi() ? '<a class="btn siyah" href="#/hoca" style="align-self:flex-start;min-height:44px">Hoca paneline git</a>' : '<a class="btn siyah" href="#/profil" style="align-self:flex-start;min-height:44px">Hoca koduyla bağlan</a>') + '</div>'
       : '<div class="mn-kutu genis">' + L.map((x) => '<a class="mn-satir mk-satir' + (x.yeni ? ' yeni' : '') + '" href="#/mesaj/' + encodeURIComponent(x.id) + '">' + avatar(x.ad, x.id, x.foto, 'orta') +
-        '<span class="mn-yazi"><b>' + esc(x.ad) + '<small>' + (x.hoca ? 'Hocan' : 'Öğrencin') + '</small></b><span>' + (x.son ? (x.benden ? 'Sen: ' : '') + esc(x.son) : 'Henüz mesaj yok, ilk mesajı sen yaz.') + '</span></span>' +
+        '<span class="mn-yazi"><b>' + esc(x.ad) + '<small>' + (x.hoca ? 'Hocan' : x.arkadas ? 'Arkadaşın' : 'Öğrencin') + '</small></b><span>' + (x.son ? (x.benden ? 'Sen: ' : '') + esc(x.son) : 'Henüz mesaj yok, ilk mesajı sen yaz.') + '</span></span>' +
         '<span class="mk-sag">' + (x.zaman ? '<span class="num">' + zamanOnce(x.zaman) + '</span>' : '') + (x.yeni ? '<i class="num" aria-label="' + x.yeni + ' okunmamış mesaj">' + x.yeni + '</i>' : '') + '</span></a>').join('') + '</div>';
     return ust(geri('#/profil')) +
       '<h1 class="baslik">Mesajlar<span class="nokta">.</span></h1>' +
@@ -4896,6 +4936,12 @@
       app.querySelectorAll('.ust .alt').forEach((x) => { if (x.textContent === 'Topluluk') x.remove(); });
       if (bAd) app.querySelectorAll('h1.baslik').forEach((h) => { if (h.textContent === 'Topluluk.' && h.firstChild) h.firstChild.textContent = bAd; });
     }
+    if (hesap) cezaYukle();
+    if ((!parca.length || grindAktif) && hesap) {
+      const ek = cezaKart() + (grindAktif && !hesap.kadi ? '<a class="t ceza-kart kobalt-k" href="#/profilim"><b>Kullanıcı adını seç.</b><span class="ik">Toplulukta seni bununla bulurlar.</span></a>' : '');
+      const u = app.querySelector('.ust'); if (ek && u) u.insertAdjacentHTML('afterend', ek);
+    }
+    if (sikSayfa) app.insertAdjacentHTML('beforeend', sikayetCekmece());
     if (grindAktif !== navGrind) {
       nav.innerHTML = grindAktif ? GR_NAV : navAna; nav.classList.toggle('grind-nav', grindAktif); document.body.classList.toggle('grind', grindAktif);
       if (navGrind !== null && !azHareket) { app.classList.remove('grind-gir', 'grind-cik'); void app.offsetWidth; app.classList.add(grindAktif ? 'grind-gir' : 'grind-cik'); setTimeout(() => app.classList.remove('grind-gir', 'grind-cik'), 700); }
@@ -5304,6 +5350,16 @@
       toast('Çıkış yapıldı.'); git('#/');
     },
     'bekleme-hedef'(el) { beklemeHedef = el.getAttribute('aria-pressed') === 'true' ? '' : el.dataset.deger; el.parentNode.querySelectorAll('.hap').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.deger === beklemeHedef))); },
+    async 'yon-karar'(el) {
+      const d = el.dataset;
+      if (d.ceza === 'kalici' && !confirm('Bu kişi toplulukta kalıcı olarak paylaşım yapamayacak. Emin misin?')) return;
+      const neden = d.ceza ? (prompt('Kullanıcının göreceği neden (kısa):', 'Topluluk kurallarına aykırı içerik.') || '') : '';
+      if (d.ceza && !neden) return;
+      if (d.tur && d.id && d.ceza) await tistek('moderasyon', 'POST', { tur: d.tur, id: +d.id, gizli: true });
+      const r = await tistek('karar', 'POST', { rapor: d.rapor ? +d.rapor : 0, kullanici: d.k || '', duzelt: d.duzelt || '', ceza: d.ceza || '', neden });
+      toast(r.ok ? 'Kaydedildi.' : (r.j.hata || 'Olmadı. Bir daha dene.')); yon.veri = null; render();
+    },
+    async 'yon-ceza-kaldir'(el) { const r = await tistek('ceza-kaldir', 'POST', { kullanici: el.dataset.k }); toast(r.ok ? 'Ceza kaldırıldı.' : 'Olmadı.'); yon.veri = null; render(); },
     async 'yon-mod'(el) { const r = await tistek('moderasyon', 'POST', { tur: el.dataset.tur, id: +el.dataset.id, gizli: el.dataset.gizli === '1' }); toast(r.ok ? 'Kaydedildi.' : 'Olmadı. Bir daha dene.'); yon.veri = null; render(); },
     async 'yon-rol'(el) { const r = await istek('yonetim/rol', 'POST', { eposta: el.dataset.eposta, rol: el.dataset.rol }); toast(r.ok ? 'Güncellendi.' : (r.j.hata || 'Olmadı. Bir daha dene.')); yon.veri = null; render(); },
     'yon-sekme'(el) { yon.sekme = el.dataset.deger; render(); },
@@ -5569,6 +5625,21 @@
     async 'bk-paylas'() { if (!S.sonSeans) return; try { await gorselPaylas(bitisKarti(S.sonSeans, bkTema()), 'comeback-antrenman.png', 'COMEBACK. antrenmanım'); } catch (e) { toast('Görsel hazırlanamadı.'); } },
     'kas-sec'(el) { kasSec = kasSec === el.dataset.g ? null : el.dataset.g; rekorAcik = false; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
     'rekor-ac'() { rekorAcik = !rekorAcik; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
+    'sik-ac'(el) { sikSayfa = { tur: el.dataset.tur, id: el.dataset.id, mid: +el.dataset.mid || 0, ad: el.dataset.ad || '' }; sikSec = ''; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
+    'sik-kapat'() { sikSayfa = null; sikSec = ''; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
+    'sik-sec'(el) { sikSec = el.dataset.deger; document.querySelectorAll('.sik-sec').forEach((b) => b.setAttribute('aria-checked', String(b === el))); document.querySelectorAll('[data-act="sik-gonder"]').forEach((b) => { b.disabled = false; }); },
+    async 'sik-gonder'(el) {
+      const S0 = sikSayfa; if (!S0 || !sikSec) return; const engel = el.dataset.engel === '1';
+      document.querySelectorAll('[data-act="sik-gonder"]').forEach((b) => { b.disabled = true; });
+      const r = S0.tur === 'mesaj' ? await tistek('mesaj/' + encodeURIComponent(S0.id) + '/sikayet', 'POST', { id: S0.mid, neden: sikSec, engelle: engel })
+        : await tistek('profil-sikayet', 'POST', { id: S0.id, alan: sikSec });
+      if (!r.ok) { toast(r.j.hata || 'Gönderilemedi.'); document.querySelectorAll('[data-act="sik-gonder"]').forEach((b) => { b.disabled = false; }); return; }
+      if (engel && S0.tur === 'profil') await tistek('engel', 'POST', { kullanici: S0.id });
+      sikSayfa = null; sikSec = '';
+      toast(engel ? 'Şikâyetin bize ulaştı ve kişiyi engelledin.' : 'Şikâyetin bize ulaştı. İnceleyeceğiz.');
+      if (engel) { mk.liste = null; sos.akis = null; sos.kesfet = null; location.hash = S0.tur === 'mesaj' ? (grindIzin() ? '#/g/mesajlar' : '#/mesajlar') : '#/g'; } else render();
+    },
+    async 'ceza-tamam'() { await tistek('ceza/goruldu', 'POST'); if (cezaDurum) cezaDurum.yeni = []; render(); },
     'gr-yazi-gor'(el) { grYaziGor = el.dataset.deger; document.querySelectorAll('[data-act="gr-yazi-gor"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.deger === grYaziGor))); },
     async 'gr-yorum-sil'(el) { if (!grDetay || !grDetay.g) return; const r = await tistek('gonderi/' + grDetay.g.id + '/yorum/' + el.dataset.y + '/sil', 'POST'); if (!r.ok) { toast(r.j.hata || 'Silinemedi.'); return; } grDetay.yorum = grDetay.yorum.filter((y) => String(y.yid) !== el.dataset.y); grYorum = null; render(); },
     async 'gr-yorum-sikayet'(el) { if (!grDetay || !grDetay.g) return; const r = await tistek('gonderi/' + grDetay.g.id + '/yorum/' + el.dataset.y + '/sikayet', 'POST', { neden: 'uygunsuz' }); toast(r.ok ? 'Şikâyetin bize ulaştı. Teşekkürler.' : (r.j.hata || 'Gönderilemedi.')); },
@@ -5990,6 +6061,14 @@
       document.querySelectorAll('[data-act="por-hizli"]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.g === taslak.secilenG)));
     }
   });
+  // mesajda uzun bas (ya da sağ tık) → şikâyet çekmecesi
+  (function mesajUzunBas() {
+    let zm = null;
+    const ac = (b) => { const h = location.hash.match(/^#\/mesaj\/(.+)$/); if (!h || !tp.mesaj) return; sikSayfa = { tur: 'mesaj', id: decodeURIComponent(h[1]), mid: +b.dataset.mid || 0, ad: (tp.mesaj.karsi || {}).ad || '' }; sikSec = ''; const sY = window.scrollY; render(); window.scrollTo(0, sY); };
+    document.addEventListener('touchstart', (e) => { const b = e.target.closest && e.target.closest('.koc-balon[data-mid]'); if (!b) return; clearTimeout(zm); zm = setTimeout(() => ac(b), 550); }, { passive: true });
+    ['touchend', 'touchmove', 'touchcancel'].forEach((t) => document.addEventListener(t, () => clearTimeout(zm), { passive: true }));
+    document.addEventListener('contextmenu', (e) => { const b = e.target.closest && e.target.closest('.koc-balon[data-mid]'); if (b) { e.preventDefault(); ac(b); } });
+  })();
   document.addEventListener('change', (e) => {
     if (e.target.dataset && e.target.dataset.actChange && EYLEM[e.target.dataset.actChange]) { EYLEM[e.target.dataset.actChange](e.target); return; }
     if (e.target.classList && e.target.classList.contains('od-adim-in') && S.seans) { const sY = window.scrollY; render(); window.scrollTo(0, sY); return; }

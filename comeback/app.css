@@ -2546,3 +2546,22 @@ body.grind .nav{animation:grNav .45s cubic-bezier(.2,.8,.2,1) both}
 .gr-yazi-kutu .hap.kucuk{min-height:34px;padding:0 12px;font-size:13.5px}
 .et-sehir select{width:100%;min-height:48px;border-radius:16px;border:0;background:var(--kutu);color:inherit;font:inherit;font-size:16px;font-weight:600;padding:0 14px}
 .kisi-ark .btn.ana{flex:1}
+/* denetim (v75): şikâyet çekmecesi, ceza kartı, yönetim kanıtı */
+.sik-sayfa{gap:12px}
+.sik-bas{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0}
+.sik-liste{display:flex;flex-direction:column;gap:8px}
+.sik-sec{min-height:50px;border-radius:14px;border:0;background:var(--kutu);color:var(--murekkep);font:inherit;font-size:16px;font-weight:600;text-align:left;padding:0 16px;cursor:pointer;box-shadow:inset 0 0 0 2px transparent;transition:box-shadow .2s,background .2s}
+.sik-sec[aria-checked="true"]{box-shadow:inset 0 0 0 2px var(--kobalt);color:var(--kobalt)}
+.sik-sayfa .btn[disabled]{opacity:.45}
+.ceza-kart{gap:6px;border:1.5px solid color-mix(in srgb,var(--murekkep) 18%,transparent);text-decoration:none;color:inherit}
+.ceza-kart .ik{line-height:1.5}
+.ceza-kart .btn{align-self:flex-start;margin-top:4px}
+.ceza-kart.kobalt-k{border-color:var(--kobalt)}
+.ceza-kart.kobalt-k b{color:var(--kobalt)}
+.kisi-sik{color:var(--ikincil);justify-self:start;padding:4px}
+.yon-kanit{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:12px;background:var(--zemin);font-size:13.5px;line-height:1.45}
+.yon-kanit .h{color:var(--murekkep)}
+.yon-kanit .e{color:var(--ikincil)}
+.yon-kanit .s{background:color-mix(in srgb,var(--kobalt) 12%,transparent);border-radius:8px;padding:2px 6px}
+.yon-is{flex-wrap:wrap}
+.yon-dikey{flex-direction:column;align-items:stretch;gap:10px}.yon-dikey .yon-is{justify-content:flex-start;gap:6px}
