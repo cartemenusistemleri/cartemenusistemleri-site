@@ -99,6 +99,8 @@ function hesapSilAdimlari(db, id) {
     db.prepare('DELETE FROM etkinlik_katilim WHERE kullanici_id = ? OR etkinlik_id IN (SELECT id FROM etkinlik WHERE kullanici_id = ?)').bind(id, id),
     db.prepare('DELETE FROM etkinlik WHERE kullanici_id = ?').bind(id),
     db.prepare('DELETE FROM arkadas WHERE a = ? OR b = ?').bind(id, id),
+    db.prepare('DELETE FROM yorum WHERE kullanici_id = ? OR gonderi_id IN (SELECT id FROM gonderi WHERE kullanici_id = ?)').bind(id, id),
+    db.prepare('DELETE FROM dm WHERE a = ? OR b = ?').bind(id, id),
     db.prepare('DELETE FROM saygi WHERE kullanici_id = ? OR gonderi_id IN (SELECT id FROM gonderi WHERE kullanici_id = ?)').bind(id, id),
     db.prepare('DELETE FROM gonderi_gorsel WHERE gonderi_id IN (SELECT id FROM gonderi WHERE kullanici_id = ?)').bind(id),
     db.prepare('DELETE FROM gonderi WHERE kullanici_id = ?').bind(id),
@@ -149,6 +151,9 @@ async function uyelikTablo(db) {
   await db.prepare('CREATE TABLE IF NOT EXISTS etkinlik_katilim (etkinlik_id TEXT NOT NULL, kullanici_id TEXT NOT NULL, zaman INTEGER NOT NULL, PRIMARY KEY (etkinlik_id, kullanici_id))').run();
   await db.prepare('CREATE TABLE IF NOT EXISTS antrenman_gecmis (kullanici_id TEXT NOT NULL, tarih TEXT NOT NULL, json TEXT NOT NULL, zaman INTEGER NOT NULL, PRIMARY KEY (kullanici_id, tarih))').run();
   // açık profil (23 Kasım): biyografi, ilgi alanları, öne çıkan rozet, unvan (kurucu/ekip; koç rolden gelir)
+  // Grind (29 Kasım): yorum ve arkadaş mesajı tabloları hesap silmeden önce de var olsun (topluluk da kurar)
+  await db.prepare('CREATE TABLE IF NOT EXISTS yorum (id INTEGER PRIMARY KEY AUTOINCREMENT, gonderi_id INTEGER NOT NULL, kullanici_id TEXT NOT NULL, metin TEXT NOT NULL, zaman INTEGER NOT NULL, gizli INTEGER NOT NULL DEFAULT 0)').run();
+  await db.prepare('CREATE TABLE IF NOT EXISTS dm (a TEXT NOT NULL, b TEXT NOT NULL, gonderen_id TEXT NOT NULL, metin TEXT NOT NULL, zaman INTEGER NOT NULL, okundu INTEGER NOT NULL DEFAULT 0)').run();
   await db.prepare('CREATE TABLE IF NOT EXISTS eposta_degis (token_hash TEXT PRIMARY KEY, kullanici_id TEXT NOT NULL, yeni TEXT NOT NULL, bitis INTEGER NOT NULL, olusturma INTEGER NOT NULL)').run();
   for (const kol of ['bio TEXT', 'ilgi TEXT', 'vitrin TEXT', 'unvan TEXT', 'acik TEXT', 'kosul_onay INTEGER']) { try { await db.prepare('ALTER TABLE kullanicilar ADD COLUMN ' + kol).run(); } catch (e) { /* zaten var */ } }
   uyelikHazir = true;
