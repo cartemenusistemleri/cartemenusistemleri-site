@@ -1252,8 +1252,8 @@
         : '<p class="gr-bos">Antrenman kartlarını ve yazılarını paylaştıkça burada birikir.</p>';
     }
     return ust(grindLogo, sag) +
-      (kadi ? '<h1 class="gr-kadi">@' + esc(kadi) + '</h1>' : '') +
-      grProfilUst(Object.assign({}, k, { gizli: grGizli != null ? grGizli : k.gizli }), true) +
+      '<section class="isik-kapak gr-kapak"><span class="isik" aria-hidden="true"></span>' + (kadi ? '<h1 class="gr-kadi">@' + esc(kadi) + '</h1>' : '') +
+      grProfilUst(Object.assign({}, k, { gizli: grGizli != null ? grGizli : k.gizli }), true) + '</section>' +
       '<div class="satir" style="gap:8px"><a class="btn cerceve kucuk" href="#/profilim" style="flex:1">Profili düzenle</a><a class="btn cerceve kucuk" href="#/kisi/' + encodeURIComponent(id) + '/onizle" style="flex:1">Önizle</a></div>' +
       '<div class="gr-sekme" role="tablist">' + Object.keys(GR_SEK_IK).map((x) => '<a href="#/g/profil/' + x + '" role="tab" aria-selected="' + (grProfAlt === x) + '" aria-label="' + { paylasim: 'Paylaşımlar', kayitli: 'Kaydedilenler', yorum: 'Yorumlarım' }[x] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + GR_SEK_IK[x] + '</svg></a>').join('') + '</div>' +
       govde;
@@ -1965,11 +1965,13 @@
     const hap = (grup, deger, ad, secili) => '<button type="button" class="hap" data-act="fb" data-grup="' + grup + '" data-deger="' + esc(deger) + '" aria-pressed="' + secili + '">' + esc(ad) + '</button>';
     const soz = b.rekor ? (b.rekor === 1 ? 'Bir yeni rekor. Dün yapamadığını bugün yaptın.' : b.rekor + ' yeni rekor. Dün yapamadığını bugün yaptın.') : b.kisa ? 'Zor bir günde bile geldin. En önemli antrenman buydu.' : b.donus ? 'Uzun bir aradan sonra geri döndün. En zor set buydu.' : 'Kimse görmese de bu setler sayıldı.';
     return ust('', '<span class="alt">Antrenman bitti</span>') +
+      '<section class="isik-kapak bitti-kapak"><span class="isik" aria-hidden="true"></span>' +
+      '<span class="k">' + esc(b.ad) + '</span>' +
       '<h1 class="baslik">Bugün de geldin<span class="nokta">.</span></h1>' +
       '<p class="bitti-soz">' + soz + '</p>' +
+      '<div class="bk-sayi num"><div><b>' + b.set + '</b><span>set</span></div><div><b>' + sayi(b.hacim) + '</b><span>kg</span></div><div><b>' + b.dk + '</b><span>dk</span></div>' + (b.rekor ? '<div class="rekor"><b>' + b.rekor + '</b><span>rekor</span></div>' : '') + '</div></section>' +
       '<div class="izgara">' +
-      '<div class="t kobalt h130"><span class="k">' + esc(b.ad) + '</span><span class="orta num">' + b.set + ' set</span><span class="k num">' + sayi(b.hacim) + ' kg · ' + b.dk + ' dk' + (b.rekor ? ' · ' + b.rekor + ' rekor' : '') + '</span></div>' +
-      '<div class="t koyu h130"><span class="k">Nasıl geçti?</span><b style="font-size:17px;line-height:1.35">Söyle, programını buna göre ayarlayalım</b><span class="ik" style="color:var(--koyu-ikincil)">30 saniye sürer</span></div>' +
+      '<div class="t koyu genis"><span class="k">Nasıl geçti?</span><b style="font-size:17px;line-height:1.35">Söyle, programını buna göre ayarlayalım</b><span class="ik" style="color:var(--koyu-ikincil)">30 saniye sürer</span></div>' +
       (b.jam && jamV && jamV.uyeler ? jamTablo(jamV.uyeler) + '<button class="metin-btn genis" data-act="jam-yenile">Sıralamayı yenile</button>' : '') +
       '<div class="t genis fb-kutu"><span class="k">Zorluk</span><div class="haplar">' + ZORLUK.map((z, i) => hap('zor', i + 1, z, t.zor === i + 1)).join('') + '</div></div>' +
       (b.kaslar.length ? '<div class="t genis fb-kutu"><span class="k">Hangi kasları iyi hissettin?</span><div class="haplar">' + b.kaslar.map((g) => hap('iyi', g, g, t.iyi.indexOf(g) >= 0)).join('') + '</div></div>' : '') +
