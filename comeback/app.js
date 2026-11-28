@@ -1145,7 +1145,7 @@
      Kendi logosu, kendi alt çubuğu (Akış · Keşfet · Etkinlik · Mesajlar · Profil). Önizleme: yalnızca yöneticiye açık. */
   let grindAktif = false;
   const GR_AD = { akis: 'Akış', kesfet: 'Keşfet', etkinlik: 'Etkinlik' };
-  const grindIzin = () => !!hesap && (hesap.rol === 'admin' || !!(S.ayar && S.ayar.grind));
+  const grindIzin = () => !!hesap; // 29 Kasım: herkese açıldı
   const grindLogo = '<a class="grind-logo" href="#/" aria-label="COMEBACK. Grind, ana uygulamaya dön"><span class="gl-yi" aria-hidden="true">COME<br>BACK<i>.</i></span><span class="gl-cz" aria-hidden="true"></span><span class="gl-ad" aria-hidden="true">Grind</span></a>';
   const GR_NAV = '<span class="nav-pil" aria-hidden="true"></span>' + [
     ['#/g', 'g-akis', 'Akış', '<path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/>'],
@@ -1452,13 +1452,16 @@
     return l.length ? '<div class="yigin" style="gap:2px">' + l.map((x) => '<div class="ark-satir"><span class="gn-kisi">' + avatar(x.ad, x.fid, x.fv, 'orta') + '<b>' + esc(x.ad) + '</b></span><button class="btn ana kucuk" data-act="gr-ekle" data-id="' + esc(x.id) + '">Ekle</button></div>').join('') + '</div>' : '<span class="ik">Eklenecek arkadaşın yok. <a href="#/arkadas">Arkadaş ekle</a></span>';
   }
   // ana sayfadaki küçük akış kutusu: son paylaşılan, yoksa arkadaş ekle
+  // ana sayfanın altında Grind girişi: kendi logosuyla, son hareket ve okunmamışlar
   function akisMini() {
     if (!hesap) return '';
     if (!sos.akis && !sos.yuk.akis && !sos.miniDenendi) { sos.miniDenendi = true; sosYukle('akis'); }
     const x = (sos.akis || []).find((y) => !y.benim);
-    return '<a class="t genis akis-mini" href="#/topluluk"><span class="k">Akış' + (sos.istek ? ' · ' + sos.istek + ' istek' : '') + '</span>' +
-      (x ? '<b class="koc-mini-b">' + esc(x.ad.split(' ')[0]) + (x.tur === 'antrenman' ? ' ' + esc((x.veri && x.veri.ad) || 'antrenmanını') + ' bitirdi' : ' kart paylaştı') + '</b><span class="ik">' + zamanOnce(x.zaman) + (x.saygi ? ' · ' + x.saygi + ' saygı' : '') + '</span>'
-        : '<b class="koc-mini-b">Arkadaşların ne yapıyor?</b><span class="ik">Ekle, antrenmanlarınız birbirinize düşsün.</span>') + '</a>';
+    const rozet = (okunmamis ? '<span class="gk-rozet num" aria-label="' + okunmamis + ' okunmamış mesaj">' + okunmamis + '</span>' : '') + (sos.istek ? '<span class="gk-rozet limon num" aria-label="' + sos.istek + ' arkadaşlık isteği">' + sos.istek + '</span>' : '');
+    const alt = x ? esc(x.ad.split(' ')[0]) + ' ' + (x.tur === 'antrenman' ? esc((x.veri && x.veri.ad) || 'antrenmanını') + ' bitirdi' : x.tur === 'yazi' ? 'bir şey yazdı' : 'kart paylaştı') + ' · ' + zamanOnce(x.zaman) : 'Akış, Keşfet, etkinlikler ve mesajlar.';
+    return '<a class="t genis grind-kart" href="#/g" aria-label="COMEBACK. Grind\'ı aç">' +
+      '<span class="gc-ust"><span class="grind-logo gc-logo" aria-hidden="true"><span class="gl-yi">COME<br>BACK<i>.</i></span><span class="gl-cz"></span><span class="gl-ad">Grind</span></span>' + (rozet ? '<span class="gc-rozet">' + rozet + '</span>' : '') + '</span>' +
+      '<span class="gc-alt"><span class="ik">' + alt + '</span><span class="gc-ok" aria-hidden="true">' + IK.ok + '</span></span></a>';
   }
   /* ---------- etkinlikler: koşu, halı saha, basket; açan açar, isteyen katılır ---------- */
   const etZaman = (z) => { const d = new Date(z); const bugun = tarihKey(); const yarin = tarihKey(new Date(Date.now() + 864e5)); const k = tarihKey(d); const gun = k === bugun ? 'Bugün' : k === yarin ? 'Yarın' : GUN_KISA[(d.getDay() + 6) % 7] + ' ' + d.getDate() + ' ' + AYLAR[d.getMonth()].slice(0, 3); return gun + ' · ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
@@ -2366,8 +2369,8 @@
       tartiKutu() + besKutu(tp, h, kalan) +
       '<a class="t koyu h150 seri-kutu" href="#/ilerleme">' + seriKart('Hafta serisi') + '</a>' +
       '<a class="t h150 koc-mini" href="#/koc"><span class="k">' + (S.kocSec ? 'Koç ' + esc(S.kocSec.ad) : 'Koç') + '</span><b class="koc-mini-b">Bir yerin mi ağrıyor?</b><span class="ik">Sor, programına göre cevaplasın.</span></a>' +
-      akisMini() +
       hocaAnaKutu() +
+      akisMini() +
       ekleKutu(false) +
       '</div>';
   }
@@ -4449,7 +4452,7 @@
     ]);
     if (kat === 'topluluk') return mGrup('', [
       hesap ? mSatir('#/mesajlar', 'mesaj', 'Mesajlar', okunmamis ? okunmamis + ' okunmamış mesaj' : (hocaMi() ? 'Öğrencilerinle yazış' : 'Hocanla yazış'), okunmamis ? 'kobalt' : '', okunmamis) : '',
-      hesap ? (grindIzin() ? mSatir('#/g', 'topluluk', 'COMEBACK. Grind', 'Akış, Keşfet, etkinlik, mesajlar, profil · önizleme', 'kobalt') : mSatir('#/topluluk', 'topluluk', 'Akış ve gruplar', 'Arkadaşların, Keşfet, grup, etkinlik, forum')) : '',
+      hesap ? (grindIzin() ? mSatir('#/g', 'topluluk', 'COMEBACK. Grind', 'Akış, Keşfet, etkinlik, mesajlar, profil', 'kobalt') : mSatir('#/topluluk', 'topluluk', 'Akış ve gruplar', 'Arkadaşların, Keşfet, grup, etkinlik, forum')) : '',
       hesap ? mSatir('#/arkadas', 'kisi', 'Arkadaşlar', sos.istek ? sos.istek + ' yeni istek' : 'Ekle, istekleri gör', sos.istek ? 'limon' : '', sos.istek) : '',
       hocaMi() ? mSatir('#/hoca', 'ogrenci', 'Hoca paneli', 'Öğrencilerin, programlar, antrenmanlar') : '',
       mSatir('#/topluluk/rehber', 'plan', 'Rehber', 'Her kas grubu için kısa yazılar'),
@@ -4977,7 +4980,7 @@
   let sonRota = null; let gecZaman; let pilIlk = false; let sekmeKardes = false;
   const navAna = nav.innerHTML; let navGrind = null;
   // aynı ekranın sekmeleri (Akış/Keşfet/Grup…, Fotoğraf/Ara/Elle): arasında geçerken sayfa başa atlamaz
-  const sekmeGrup = (h) => { h = (h || '').split('?')[0]; if (/^#\/topluluk(\/(kesfet|grup|etkinlik|forum|meydan|rehber))?$/.test(h)) return 'topluluk'; if (/^#\/ekle\/(foto|ara|elle)$/.test(h)) return 'ekle'; return ''; };
+  const sekmeGrup = (h) => { h = (h || '').split('?')[0]; if (/^#\/topluluk(\/(kesfet|grup|etkinlik|forum|meydan|rehber))?$/.test(h) || /^#\/g(\/(kesfet|makaleler|etkinlik))?$/.test(h)) return 'topluluk'; if (/^#\/ekle\/(foto|ara|elle)$/.test(h)) return 'ekle'; return ''; };
   const sistemAzHareket = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let azHareket = sistemAzHareket || !!(S.ayar && S.ayar.anim === 'az');
   document.body.classList.toggle('az-hareket', azHareket && !sistemAzHareket);

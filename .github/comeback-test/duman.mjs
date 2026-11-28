@@ -63,12 +63,14 @@ const temizle = (p) => p.evaluate(() => { const k = document.getElementById('kap
     (await p.$('.uc-kap.acik')) ? hata('üç nokta menüsü dışarı dokununca kapanmadı') : tamam('üç nokta menüsü kapandı');
     await p.click('[data-act="ak-ac"]'); await bekle(p, 500);
     (await p.$('.ak-liste.acik')) ? tamam('günün hareketleri açıldı') : hata('günün hareketleri açılmadı');
-    await p.evaluate(() => { location.hash = '#/topluluk'; }); await bekle(p, 1300);
+    await p.evaluate(() => { location.hash = '#/g/kesfet'; }); await bekle(p, 1300);
+    (await p.$$('#nav.grind-nav a[data-tab]')).length === 5 && (await p.$('#app .grind-logo')) ? tamam('Grind açılıyor: logo ve 5 sekme') : hata('Grind kabuğu yok');
     await p.evaluate(() => { const y = document.querySelector('#app .yatay'); y.scrollLeft = y.scrollWidth; }); await bekle(p, 100);
     const once = await p.evaluate(() => { const y = document.querySelector('#app .yatay'); return { sol: y.scrollLeft, ust: y.getBoundingClientRect().top }; });
-    await p.click('#app .yatay a[href="#/topluluk/meydan"]'); await bekle(p, 600);
+    await p.click('#app .yatay a[href="#/topluluk/rehber"]'); await bekle(p, 600);
     const sonra = await p.evaluate(() => { const y = document.querySelector('#app .yatay'); return { sol: y.scrollLeft, ust: y.getBoundingClientRect().top }; });
-    sonra.sol > 0 && Math.abs(sonra.ust - once.ust) < 3 ? tamam('topluluk sekmesinde yer korunuyor') : hata('topluluk sekmesi başa atıyor (' + JSON.stringify([once, sonra]) + ')');
+    const gorunur = await p.evaluate(() => { const a = document.querySelector('#app .yatay a[aria-pressed="true"]'); if (!a) return false; const r = a.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; });
+    gorunur && Math.abs(sonra.ust - once.ust) < 3 ? tamam('topluluk sekmesinde yer korunuyor') : hata('topluluk sekmesi başa atıyor (' + JSON.stringify([once, sonra]) + ')');
     await p.evaluate(() => { location.hash = '#/bgecmis'; }); await bekle(p, 400);
     (await p.$('.gc-satir')) ? tamam('beslenme geçmişi dolu') : hata('beslenme geçmişi boş');
     p.hatalar.length ? hata('gezinme JS hatası: ' + p.hatalar.join(' | ')) : tamam('hata yok'); await p.context().close(); }
