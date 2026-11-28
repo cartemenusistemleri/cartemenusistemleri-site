@@ -1090,8 +1090,110 @@
       govde + (x.metin ? '<p class="gn-metin">' + esc(x.metin) + '</p>' : '') +
       '<div class="gn-alt">' + (x.benim ? '<span class="gn-saygi-say">' + (x.saygi ? x.saygi + ' saygı' : '') + '</span>' : '<button class="gn-saygi" data-act="gn-saygi" data-id="' + x.id + '" aria-pressed="' + !!x.sen + '">Saygı<span class="nokta">.</span>' + (x.saygi ? '<span class="num"> ' + x.saygi + '</span>' : '') + '</button>') + '</div></article>';
   }
-  const sosSekme = (aktif) => '<div class="yatay">' + [['akis', 'Akış', '#/topluluk'], ['kesfet', 'Keşfet', '#/topluluk/kesfet'], ['grup', 'Grup', '#/topluluk/grup'], ['etkinlik', 'Etkinlik', '#/topluluk/etkinlik'], ['forum', 'Forum', '#/topluluk/forum'], ['meydan', 'Meydan okuma', '#/topluluk/meydan'], ['rehber', 'Rehber', '#/topluluk/rehber']].map((x) => '<a class="hap" href="' + x[2] + '" aria-pressed="' + (aktif === x[0]) + '" style="text-decoration:none">' + x[1] + '</a>').join('') + '</div>';
-  const sosBas = (aktif) => ust(logo, '<a class="ust-ik" href="#/arkadas" aria-label="Arkadaşlar' + (sos.istek ? ', ' + sos.istek + ' yeni istek' : '') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M3 19c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2M16 5.5a3 3 0 010 5.6M18 14.2c1.6.6 2.7 2.2 3 4.8"/></svg>' + (sos.istek ? '<span class="ust-ik-say num">' + sos.istek + '</span>' : '') + '</a>') + '<h1 class="baslik">Topluluk<span class="nokta">.</span></h1>' + sosSekme(aktif);
+  const GR_BOLUM = {
+    akis: [['akis', 'Akış', '#/g'], ['grup', 'Grup', '#/topluluk/grup']],
+    kesfet: [['kesfet', 'Keşfet', '#/g/kesfet'], ['makale', 'Makaleler', '#/g/makaleler'], ['forum', 'Forum', '#/topluluk/forum'], ['rehber', 'Rehber', '#/topluluk/rehber']],
+    etkinlik: [['etkinlik', 'Etkinlikler', '#/g/etkinlik'], ['meydan', 'Meydan okuma', '#/topluluk/meydan']]
+  };
+  const grBolumBul = (aktif) => Object.keys(GR_BOLUM).find((b) => GR_BOLUM[b].some((x) => x[0] === aktif)) || 'akis';
+  const sosSekme = (aktif) => grindAktif ? '<div class="yatay gr-alt">' + GR_BOLUM[grBolumBul(aktif)].map((x) => '<a class="hap" href="' + x[2] + '" aria-pressed="' + (aktif === x[0]) + '" style="text-decoration:none">' + x[1] + '</a>').join('') + '</div>' : '<div class="yatay">' + [['akis', 'Akış', '#/topluluk'], ['kesfet', 'Keşfet', '#/topluluk/kesfet'], ['grup', 'Grup', '#/topluluk/grup'], ['etkinlik', 'Etkinlik', '#/topluluk/etkinlik'], ['forum', 'Forum', '#/topluluk/forum'], ['meydan', 'Meydan okuma', '#/topluluk/meydan'], ['rehber', 'Rehber', '#/topluluk/rehber']].map((x) => '<a class="hap" href="' + x[2] + '" aria-pressed="' + (aktif === x[0]) + '" style="text-decoration:none">' + x[1] + '</a>').join('') + '</div>';
+  const sosBas = (aktif) => ust(logo, '<a class="ust-ik" href="#/arkadas" aria-label="Arkadaşlar' + (sos.istek ? ', ' + sos.istek + ' yeni istek' : '') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M3 19c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2M16 5.5a3 3 0 010 5.6M18 14.2c1.6.6 2.7 2.2 3 4.8"/></svg>' + (sos.istek ? '<span class="ust-ik-say num">' + sos.istek + '</span>' : '') + '</a>') + '<h1 class="baslik">' + (grindAktif ? GR_AD[grBolumBul(aktif)] : 'Topluluk') + '<span class="nokta">.</span></h1>' + sosSekme(aktif);
+  /* ---------- COMEBACK. Grind: topluluk ayrı bir uygulama gibi açılır ----------
+     Kendi logosu, kendi alt çubuğu (Akış · Keşfet · Etkinlik · Mesajlar · Profil). Önizleme: yalnızca yöneticiye açık. */
+  let grindAktif = false;
+  const GR_AD = { akis: 'Akış', kesfet: 'Keşfet', etkinlik: 'Etkinlik' };
+  const grindIzin = () => !!hesap && (hesap.rol === 'admin' || !!(S.ayar && S.ayar.grind));
+  const grindLogo = '<a class="grind-logo" href="#/" aria-label="COMEBACK. Grind, ana uygulamaya dön"><span class="gl-yi" aria-hidden="true">COME<br>BACK<i>.</i></span><span class="gl-cz" aria-hidden="true"></span><span class="gl-ad" aria-hidden="true">Grind</span></a>';
+  const GR_NAV = '<span class="nav-pil" aria-hidden="true"></span>' + [
+    ['#/g', 'g-akis', 'Akış', '<path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/>'],
+    ['#/g/kesfet', 'g-kesfet', 'Keşfet', '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>'],
+    ['#/g/etkinlik', 'g-etkinlik', 'Etkinlik', '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
+    ['#/g/mesajlar', 'g-mesaj', 'Mesajlar', '<path d="M5 18l-1 3 3.6-1.6A8.5 8.5 0 1 0 4 12.5c0 2 .7 3.9 1 5.5z"/>'],
+    ['#/g/profil', 'g-profil', 'Profil', '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.9-3.9 3.8-6 7.5-6s6.6 2.1 7.5 6"/>']
+  ].map((x) => '<a href="' + x[0] + '" data-tab="' + x[1] + '" aria-label="' + x[2] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + x[3] + '</svg><span class="nav-ad">' + x[2] + '</span></a>').join('');
+  // bir rotanın Grind'daki sekmesi; Grind'a ait değilse boş
+  function grindSekme(parca) {
+    const a = parca[0], b = parca[1] || '';
+    if (a === 'g') return { '': 'g-akis', kesfet: 'g-kesfet', makaleler: 'g-kesfet', makale: 'g-kesfet', etkinlik: 'g-etkinlik', mesajlar: 'g-mesaj', profil: 'g-profil' }[b] || 'g-akis';
+    if (a === 'topluluk') return ['', 'grup'].indexOf(b) >= 0 ? 'g-akis' : ['etkinlik', 'etkinlik-yeni', 'meydan', 'meydan-yeni'].indexOf(b) >= 0 ? 'g-etkinlik' : 'g-kesfet';
+    if (a === 'mesaj' || a === 'mesajlar') return 'g-mesaj';
+    if (a === 'arkadas') return 'g-akis';
+    if (a === 'kisi') return 'g-profil';
+    return '';
+  }
+  // kaydedilenler: hesabın verisinde durur (hesapla eşitlenir, hesap silinince gider)
+  const kayitliMi = (tur, id) => (S.kayitli || []).some((x) => x.tur === tur && x.id === String(id));
+  function kayitliDegis(tur, id, baslik) {
+    if (!S.kayitli) S.kayitli = [];
+    const i = S.kayitli.findIndex((x) => x.tur === tur && x.id === String(id));
+    if (i >= 0) S.kayitli.splice(i, 1); else S.kayitli.unshift({ tur, id: String(id), baslik: String(baslik || '').slice(0, 120), t: Date.now() });
+    S.kayitli = S.kayitli.slice(0, 200); kaydet(); return i < 0;
+  }
+  const kaydetBtn = (tur, id, baslik) => '<button class="gr-kaydet" data-act="gr-kaydet" data-tur="' + tur + '" data-id="' + esc(String(id)) + '" data-baslik="' + esc(baslik) + '" aria-pressed="' + kayitliMi(tur, id) + '" aria-label="' + (kayitliMi(tur, id) ? 'Kaydedilenlerden çıkar' : 'Kaydet') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4.2L6 20z"/></svg></button>';
+  const makaleler = () => window.COMEBACK_MAKALE || [];
+  function makaleKart(m) {
+    return '<a class="t gr-mk" href="#/g/makale/' + m.id + '"><span class="k">' + esc(m.kat) + ' · ' + esc(m.sure) + '</span><b>' + esc(m.baslik) + '</b><span class="ik">' + esc(m.ozet) + '</span></a>';
+  }
+  function makaleSerit() {
+    const L = makaleler(); if (!L.length) return '';
+    return '<div class="gr-serit-bas"><span class="k">Makaleler</span><a class="metin-btn kucuk-metin" href="#/g/makaleler">Hepsi' + IK.ok + '</a></div><div class="yatay gr-serit">' + L.map(makaleKart).join('') + '</div>';
+  }
+  function ekranMakaleler() {
+    const L = makaleler(); const RB = window.COMEBACK_REHBER;
+    return ust(grindLogo) + '<h1 class="baslik">Keşfet<span class="nokta">.</span></h1>' + sosSekme('makale') +
+      '<div class="yigin" style="gap:12px">' + L.map(makaleKart).join('') + '</div>' +
+      (RB ? '<span class="k" style="padding:14px 4px 0">Kas rehberleri</span><div class="yigin" style="gap:12px">' + RB.R.map((y) => '<a class="t gr-mk" href="#/topluluk/rehber/' + y.id + '"><span class="k">Rehber · ' + esc(y.sure) + '</span><b>' + esc(y.ad) + '</b><span class="ik">' + esc(y.ozet) + '</span></a>').join('') + '</div>' : '');
+  }
+  function ekranMakale(id) {
+    const m = makaleler().find((x) => x.id === id);
+    if (!m) return ust(geri('#/g/makaleler')) + '<div class="t"><span>Makale bulunamadı.</span></div>';
+    return ust(geri('#/g/makaleler'), kaydetBtn('makale', m.id, m.baslik)) +
+      '<article class="rh-yazi"><span class="k" style="padding:0 4px">' + esc(m.kat) + ' · ' + esc(m.sure) + ' okuma</span>' +
+      '<h1 class="baslik">' + esc(m.baslik) + '<span class="nokta">.</span></h1>' +
+      '<p class="rh-ozet">' + esc(m.ozet) + '</p>' +
+      m.bolumler.map((b) => '<section class="t rh-bolum"><h2>' + esc(b[0]) + '</h2><p>' + esc(b[1]) + '</p></section>').join('') +
+      '<section class="t rh-bolum gr-kaynak"><h2>Kaynak</h2>' + m.kaynak.map((k) => '<a href="' + esc(k[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(k[0]) + ' ↗</a>').join('') + '<p class="ik">Bu yazı genel bilgi içindir; sağlık sorunun varsa bir uzmana danış.</p></section>' +
+      '</article>';
+  }
+  // Grind profili: takipçi yerine iş — antrenman, hafta serisi, bu hafta
+  let grProfAlt = 'paylasim'; let grYorum = null;
+  function ekranGrindProfil(alt) {
+    if (!hesap) { location.hash = '#/g'; return ''; }
+    if (alt) grProfAlt = alt;
+    const id = hesap.id; let k = kisiOnbellek[id];
+    if (k === undefined) { kisiOnbellek[id] = null; tistek('profil?id=' + encodeURIComponent(id)).then((r) => { kisiOnbellek[id] = r.ok && r.j.kisi ? r.j.kisi : false; if (location.hash.indexOf('#/g/profil') === 0) render(); }).catch(() => { kisiOnbellek[id] = false; }); }
+    k = k || {};
+    const o = k.ozet || {};
+    const yerel = Object.keys(S.gunluk || {}).filter((d) => S.gunluk[d] && S.gunluk[d].antrenman).length;
+    const b = haftaBasi(); const ad = (S.profil && S.profil.ad) || hesap.ad || '';
+    const sag = '<span class="satir" style="gap:8px"><a class="ust-ik" href="#/arkadas" aria-label="Arkadaşlar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M3 19c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2M16 5.5a3 3 0 010 5.6M18 14.2c1.6.6 2.7 2.2 3 4.8"/></svg></a><a class="ust-ik" href="#/ayar/topluluk" aria-label="Topluluk ayarları"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></a></span>';
+    const sek = [['paylasim', 'Paylaşımlar'], ['kayitli', 'Kaydedilenler'], ['yorum', 'Yorumlarım']];
+    let govde = '';
+    if (grProfAlt === 'kayitli') {
+      const L = S.kayitli || [];
+      govde = L.length ? '<div class="mn-kutu">' + L.map((x) => '<a class="mn-satir" href="' + (x.tur === 'makale' ? '#/g/makale/' + encodeURIComponent(x.id) : '#/topluluk/konu/' + encodeURIComponent(x.id)) + '"><span class="mn-yazi"><b>' + esc(x.baslik) + '</b><span>' + (x.tur === 'makale' ? 'Makale' : 'Forum') + ' · ' + zamanOnce(x.t) + '</span></span>' + IK.ok + '</a>').join('') + '</div>'
+        : bosEkran('Kaydettiğin bir şey yok', 'Makalelerde ve forum konularında sağ üstteki işaretle kaydet; hepsi burada toplanır.', '<a class="btn cerceve kucuk" href="#/g/makaleler">Makalelere bak</a>');
+    } else if (grProfAlt === 'yorum') {
+      if (!grYorum) { grYorum = { yuk: true }; tistek('yorumlarim').then((r) => { grYorum = r.ok ? r.j : { hata: (r.j && r.j.hata) || 'Yüklenemedi.' }; if (location.hash.indexOf('#/g/profil') === 0) render(); }).catch(() => { grYorum = { hata: 'Bağlantı yok.' }; }); }
+      const Y = grYorum;
+      govde = Y.yuk ? iskelet(2) : Y.hata ? '<div class="t"><span>' + esc(Y.hata) + '</span></div>'
+        : (Y.cevaplar || []).length || (Y.konular || []).length ? '<div class="mn-kutu">' + (Y.konular || []).map((x) => '<a class="mn-satir" href="#/topluluk/konu/' + x.id + '"><span class="mn-yazi"><b>' + esc(x.baslik) + '</b><span>Açtığın konu · ' + x.cevap + ' cevap · ' + zamanOnce(x.zaman) + '</span></span>' + IK.ok + '</a>').join('') +
+          (Y.cevaplar || []).map((x) => '<a class="mn-satir" href="#/topluluk/konu/' + x.konu + '"><span class="mn-yazi"><b>' + esc(x.metin) + '</b><span>' + esc(x.baslik) + ' · ' + zamanOnce(x.zaman) + '</span></span>' + IK.ok + '</a>').join('') + '</div>'
+        : bosEkran('Henüz yorumun yok', 'Forumda bir konuya cevap yazdığında burada görünür.', '<a class="btn cerceve kucuk" href="#/topluluk/forum">Foruma git</a>');
+    } else {
+      const G = k.gonderi || [];
+      govde = kisiOnbellek[id] === null ? iskelet(2) : G.length ? '<div class="yigin" style="gap:12px">' + G.map((x) => gonderiKart(Object.assign({}, x, { fid: k.fid, fv: k.fv, vt: k.vt, un: k.un, ad: k.ad, benim: true }))).join('') + '</div>'
+        : bosEkran('Henüz paylaşımın yok', 'Antrenmanı bitirince çıkan kartı paylaş; burada birikir.', '');
+    }
+    return ust(grindLogo, sag) +
+      '<section class="gr-prof">' + avatar(ad, k.fid || hesap.id, k.fv || hesap.foto, 'buyuk') +
+      '<div class="yigin" style="gap:2px;min-width:0"><h1 class="pf-ad">' + esc(ad.split(' ')[0]) + '<i class="isim-nk" aria-hidden="true"></i></h1>' + (hesap.kadi ? '<span class="ik">@' + esc(hesap.kadi) + '</span>' : '') + '</div></section>' +
+      (k.bio ? '<p class="pf-bio" style="padding:0 4px">' + esc(k.bio) + '</p>' : '') +
+      '<div class="t pf-sayi num gr-sayi"><div><b>' + Math.max(o.antr || 0, yerel) + '</b><span>antrenman</span></div><div><b>' + haftaSeri() + '</b><span>hafta seri</span></div><div><b>' + haftaYapilan(b) + '<small>/' + haftaHedefi(b) + '</small></b><span>bu hafta</span></div></div>' +
+      '<div class="satir" style="gap:8px"><a class="btn cerceve" href="#/profilim" style="flex:1">Profili düzenle</a><a class="btn cerceve" href="#/kisi/' + encodeURIComponent(id) + '/onizle" style="flex:1">Önizle</a></div>' +
+      '<div class="yatay gr-alt" role="tablist">' + sek.map((x) => '<a class="hap" href="#/g/profil/' + x[0] + '" role="tab" aria-selected="' + (grProfAlt === x[0]) + '" aria-pressed="' + (grProfAlt === x[0]) + '" style="text-decoration:none">' + x[1] + '</a>').join('') + '</div>' +
+      govde;
+  }
   // aşağı çekip yenile: akış, keşfet, gruplar, grup, arkadaşlar (sayfa en üstteyken); titreşim yok
   (function cekYenile() {
     let y0 = null, dy = 0, el = null;
@@ -1163,7 +1265,7 @@
     const bos = ne === 'akis'
       ? '<div class="t bos"><b>Akışın boş.</b><span class="ik">Arkadaşlarını ekle; bitirdikleri antrenmanlar burada görünsün. Senin antrenmanların da onlara düşer.</span><a class="btn ana" href="#/arkadas" style="align-self:flex-start;margin-top:6px">Arkadaş ekle</a></div>'
       : '<div class="t bos"><b>Keşfet daha boş.</b><span class="ik">Herkese açık paylaşılan kartlar burada çıkar. Bir antrenman kartını "Herkes" seçerek paylaşan ilk kişi sen ol.</span></div>';
-    return sosBas(ne) +
+    return sosBas(ne) + (grindAktif && ne === 'kesfet' ? makaleSerit() : '') +
       (ne === 'akis' && sos.istek ? '<a class="t limon gn-istek" href="#/arkadas"><b>' + sos.istek + ' arkadaşlık isteği</b><span class="ik">Bak, kabul et</span></a>' : '') +
       (ne === 'akis' ? '<div class="gn-gorunur ik">Antrenmanların ' + (akisAyar() === 'kapali' ? 'kimseye düşmüyor' : esc(GORUNUR.find((x) => x[0] === akisAyar())[1]).toLocaleLowerCase('tr') + ' görüyor') + ' · <a href="#/ayar/antrenman">Değiştir</a></div>' : '') +
       (!sos[ne] ? iskelet(3) : !l.length && sos[ne + 'Hata'] ? yuklenemedi(ne) : l.length ? l.map((x) => gonderiKart(x)).join('') + (sos[ne + 'Son'] ? '<button class="btn cerceve" data-act="gn-daha" data-ne="' + ne + '" style="align-self:center">Daha fazla</button>' : '') : bos);
@@ -1313,7 +1415,7 @@
       if (!tp.konu || tp.konuId !== id) { tp.konu = null; tpYukle('konu', id); return ust(geri('#/topluluk/forum')) + iskelet(3); }
       if (tp.konu.hata) return ust(geri('#/topluluk/forum')) + '<div class="t"><span>' + esc(tp.konu.hata) + '</span></div>';
       const k = tp.konu.konu;
-      return ust(geri('#/topluluk/forum'), '<span class="alt">' + esc((FKAT.find((x) => x[0] === k.kategori) || ['', ''])[1]) + '</span>') +
+      return ust(geri('#/topluluk/forum'), grindAktif ? kaydetBtn('konu', k.id, k.baslik) : '<span class="alt">' + esc((FKAT.find((x) => x[0] === k.kategori) || ['', ''])[1]) + '</span>') +
         '<article class="t" style="gap:10px">' + (k.gizli ? '<span class="etiket">Gizlendi (şikâyet)</span>' : '') + '<div class="satir" style="align-items:flex-start"><h1 style="font-size:26px;font-weight:900;letter-spacing:-.03em;line-height:1.1">' + esc(k.baslik) + '</h1><div class="tp-menu-kap">' + menuDugme('konu', k.id, k.yazarId, k.benim) + '</div></div><span class="ik"><a class="kisi-bag" href="#/kisi/' + encodeURIComponent(k.yazarId || '') + '">' + esc(k.yazar) + isimEk(k.yrz) + '</a> · ' + zamanOnce(k.zaman) + '</span><p style="white-space:pre-wrap;line-height:1.55">' + esc(k.metin) + '</p></article>' +
         tp.konu.cevaplar.map((c) => '<div class="t tp-cevap"><div class="satir"><span class="ik"><b style="color:var(--murekkep)"><a class="kisi-bag" href="#/kisi/' + encodeURIComponent(c.yazarId || '') + '">' + esc(c.yazar) + isimEk(c.yrz) + '</a></b> · ' + zamanOnce(c.zaman) + (c.gizli ? ' · gizli' : '') + '</span><div class="tp-menu-kap">' + menuDugme('cevap', c.id, c.yazarId, c.benim) + '</div></div><p style="white-space:pre-wrap;line-height:1.5">' + esc(c.metin) + '</p></div>').join('') +
         '<form data-form="tp-cevap" class="koc-yaz" novalidate><label class="gizli" for="tpCevap">Cevabın</label><textarea id="tpCevap" name="metin" rows="1" maxlength="3000" placeholder="Cevap yaz"></textarea><button class="btn ana" type="submit" aria-label="Gönder">' + IK.ok + '</button></form>';
@@ -4236,7 +4338,7 @@
     ]);
     if (kat === 'topluluk') return mGrup('', [
       hesap ? mSatir('#/mesajlar', 'mesaj', 'Mesajlar', okunmamis ? okunmamis + ' okunmamış mesaj' : (hocaMi() ? 'Öğrencilerinle yazış' : 'Hocanla yazış'), okunmamis ? 'kobalt' : '', okunmamis) : '',
-      hesap ? mSatir('#/topluluk', 'topluluk', 'Akış ve gruplar', 'Arkadaşların, Keşfet, grup, etkinlik, forum') : '',
+      hesap ? (grindIzin() ? mSatir('#/g', 'topluluk', 'COMEBACK. Grind', 'Akış, Keşfet, etkinlik, mesajlar, profil · önizleme', 'kobalt') : mSatir('#/topluluk', 'topluluk', 'Akış ve gruplar', 'Arkadaşların, Keşfet, grup, etkinlik, forum')) : '',
       hesap ? mSatir('#/arkadas', 'kisi', 'Arkadaşlar', sos.istek ? sos.istek + ' yeni istek' : 'Ekle, istekleri gör', sos.istek ? 'limon' : '', sos.istek) : '',
       hocaMi() ? mSatir('#/hoca', 'ogrenci', 'Hoca paneli', 'Öğrencilerin, programlar, antrenmanlar') : '',
       mSatir('#/topluluk/rehber', 'plan', 'Rehber', 'Her kas grubu için kısa yazılar'),
@@ -4627,6 +4729,8 @@
     const parca = yol.split('/').filter(Boolean);
     if (parca[0] !== 'hareket') hareketDonus = location.hash || '#/';
     let html = ''; let sekme = '';
+    const grSek = grindIzin() ? grindSekme(parca) : ''; grindAktif = !!grSek;
+    if (parca[0] === 'g' && !grSek) { location.hash = hesap ? '#/topluluk' : '#/'; return; }
     const acik = !!hesap || cevrimdisi; // hesapsız yalnızca karşılama, kayıt ve giriş
     if (parca[0] === 'kayit') html = ekranKayit();
     else if (parca[0] === 'bekleme') html = ekranBekleme();
@@ -4660,6 +4764,17 @@
     else if (parca[0] === 'gorus') { html = ekranGorus(); sekme = 'profil'; }
     else if (parca[0] === 'bildirim' && hesap) { html = ekranBildirim(); sekme = 'profil'; }
     else if (parca[0] === 'arkadas') { html = ekranArkadas(); sekme = 'profil'; }
+    else if (parca[0] === 'g') {
+      const b = parca[1] || '';
+      if (!b) html = ekranAkis('akis');
+      else if (b === 'kesfet') html = ekranAkis('kesfet');
+      else if (b === 'makaleler') html = ekranMakaleler();
+      else if (b === 'makale') html = ekranMakale(decodeURIComponent(parca[2] || ''));
+      else if (b === 'etkinlik') html = ekranEtkinlik(null, sosSekme('etkinlik'));
+      else if (b === 'mesajlar') { if (sonRota !== 'g/mesajlar') mk.liste = null; html = ekranMesajlar().replace(geri('#/profil'), grindLogo); }
+      else if (b === 'profil') { if (parca[2] === 'yorum' && sonRota !== parca.join('/')) grYorum = null; html = ekranGrindProfil(parca[2] || ''); }
+      else html = ekranAkis('akis');
+    }
     else if (parca[0] === 'topluluk') { html = ekranTopluluk(parca[1] || '', parca[2] ? decodeURIComponent(parca[2]) : null); sekme = 'profil'; }
     else if (parca[0] === 'mesajlar') { if (sonRota !== 'mesajlar') mk.liste = null; html = ekranMesajlar(); sekme = 'profil'; }
     else if (parca[0] === 'mesaj') { html = ekranMesaj(decodeURIComponent(parca[1] || '')); sekme = 'profil'; }
@@ -4699,6 +4814,20 @@
     document.body.classList.toggle('odak-tam', odakTam);
     nav.hidden = !menu || odakTam; app.classList.toggle('tam', !menu || odakTam);
     app.classList.toggle('dar', ['kurulum', 'ekle', 'porsiyon', 'kayit', 'giris', 'bekleme', 'sifre', 'eposta', 'veda'].indexOf(parca[0]) >= 0);
+    if (grindAktif) {
+      sekme = grSek;
+      // ekranların ortak logosu ve "Topluluk." başlığı Grind kimliğine döner
+      if (app.innerHTML.indexOf('class="logo logo-tek"') >= 0) app.querySelectorAll('a.logo.logo-tek').forEach((a) => { a.outerHTML = grindLogo; });
+      const bAd = { 'g-akis': 'Akış', 'g-kesfet': 'Keşfet', 'g-etkinlik': 'Etkinlik' }[grSek];
+      app.querySelectorAll('.ust .alt').forEach((x) => { if (x.textContent === 'Topluluk') x.remove(); });
+      if (bAd) app.querySelectorAll('h1.baslik').forEach((h) => { if (h.textContent === 'Topluluk.' && h.firstChild) h.firstChild.textContent = bAd; });
+    }
+    if (grindAktif !== navGrind) {
+      nav.innerHTML = grindAktif ? GR_NAV : navAna; nav.classList.toggle('grind-nav', grindAktif); document.body.classList.toggle('grind', grindAktif);
+      if (navGrind !== null && !azHareket) { app.classList.remove('grind-gir', 'grind-cik'); void app.offsetWidth; app.classList.add(grindAktif ? 'grind-gir' : 'grind-cik'); setTimeout(() => app.classList.remove('grind-gir', 'grind-cik'), 700); }
+      navGrind = grindAktif; navOnceki = null; pilIlk = false;
+      const pl = nav.querySelector('.nav-pil'); if (pl) pl.classList.remove('hazir');
+    }
     nav.querySelectorAll('a[data-tab]').forEach((a) => {
       if (a.dataset.tab === sekme) {
         // sekme değişince ikon kendi küçük hareketini yapar (ev zıplar, dambıl kalkar, halka dolar, çizgi çizilir)
@@ -4726,6 +4855,7 @@
     pilKonum(yeni && pilIlk);
   }
   let sonRota = null; let gecZaman; let pilIlk = false; let sekmeKardes = false;
+  const navAna = nav.innerHTML; let navGrind = null;
   // aynı ekranın sekmeleri (Akış/Keşfet/Grup…, Fotoğraf/Ara/Elle): arasında geçerken sayfa başa atlamaz
   const sekmeGrup = (h) => { h = (h || '').split('?')[0]; if (/^#\/topluluk(\/(kesfet|grup|etkinlik|forum|meydan|rehber))?$/.test(h)) return 'topluluk'; if (/^#\/ekle\/(foto|ara|elle)$/.test(h)) return 'ekle'; return ''; };
   const sistemAzHareket = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -5347,6 +5477,7 @@
     async 'bk-paylas'() { if (!S.sonSeans) return; try { await gorselPaylas(bitisKarti(S.sonSeans, bkTema()), 'comeback-antrenman.png', 'COMEBACK. antrenmanım'); } catch (e) { toast('Görsel hazırlanamadı.'); } },
     'kas-sec'(el) { kasSec = kasSec === el.dataset.g ? null : el.dataset.g; rekorAcik = false; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
     'rekor-ac'() { rekorAcik = !rekorAcik; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
+    'gr-kaydet'(el) { const yeni = kayitliDegis(el.dataset.tur, el.dataset.id, el.dataset.baslik); el.setAttribute('aria-pressed', yeni); el.setAttribute('aria-label', yeni ? 'Kaydedilenlerden çıkar' : 'Kaydet'); toast(yeni ? 'Kaydedildi. Profil → Kaydedilenler.' : 'Kaydedilenlerden çıkarıldı.'); },
     'od-ekle-ac'() { odMenu = false; odEkle = false; location.hash = '#/program/ekle/seans'; },
     'od-ekle-sec'(el) {
       const s = S.seans; if (!s) return; const hl = seansHareket(s); if (!s.hareketler) s.hareketler = JSON.parse(JSON.stringify(hl));

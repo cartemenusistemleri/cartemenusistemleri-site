@@ -553,6 +553,14 @@ async function onRequestIc(ctx, R) {
 
     /* ---------- forum ---------- */
     const engelliler = async () => ((await db.prepare('SELECT engellenen_id FROM engel WHERE kullanici_id = ?').bind(kim.id).all()).results || []).map((x) => x.engellenen_id);
+    // Grind profili → Yorumlarım: kendi açtığın konular ve yazdığın cevaplar
+    if (p[0] === 'yorumlarim' && m === 'GET') {
+      const [kn, cv] = await Promise.all([
+        db.prepare('SELECT id, baslik, zaman, cevap FROM konular WHERE kullanici_id = ? ORDER BY zaman DESC LIMIT 30').bind(kim.id).all(),
+        db.prepare('SELECT c.id, substr(c.metin, 1, 160) metin, c.zaman, c.konu_id, k.baslik FROM cevaplar c JOIN konular k ON k.id = c.konu_id WHERE c.kullanici_id = ? ORDER BY c.zaman DESC LIMIT 50').bind(kim.id).all()
+      ]);
+      return json({ konular: kn.results || [], cevaplar: (cv.results || []).map((x) => ({ id: x.id, metin: x.metin, zaman: x.zaman, konu: x.konu_id, baslik: x.baslik })) });
+    }
     if (p[0] === 'forum' && !p[1] && m === 'GET') {
       const kat = KATEGORI.includes(url.searchParams.get('kategori')) ? url.searchParams.get('kategori') : null;
       const sayfa = Math.max(0, parseInt(url.searchParams.get('sayfa') || '0', 10) || 0);

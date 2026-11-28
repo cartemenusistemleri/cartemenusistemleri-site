@@ -2471,3 +2471,36 @@ body.gece .kr-renk[aria-checked="true"] span{color:#F3F1EC}
 .hs-kart.secili::after{content:"";position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;background:var(--kobalt) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/14px no-repeat}
 .hs-kaydet{margin:16px 0 calc(120px + env(safe-area-inset-bottom))}
 .hs-kaydet[disabled]{opacity:.45}
+/* COMEBACK. Grind (v73) — topluluk ayrı uygulama gibi */
+.grind-logo{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--murekkep);min-height:44px}
+.grind-logo .gl-yi{font-weight:900;font-size:15px;line-height:.86;letter-spacing:-.045em}
+.grind-logo .gl-yi i{font-style:normal;color:var(--kobalt)}
+.grind-logo .gl-cz{width:2px;height:26px;border-radius:2px;background:currentColor;opacity:.9}
+.grind-logo .gl-ad{font-weight:800;font-size:19px;letter-spacing:-.035em;line-height:1}
+body.grind .nav.grind-nav a .nav-ad{font-size:10.5px}
+.gr-alt{margin:-2px 0 4px}
+.gr-serit-bas{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 0}
+.gr-serit-bas a{display:inline-flex;align-items:center;gap:2px;color:var(--kobalt);font-weight:600}
+.gr-serit-bas a svg{width:14px;height:14px}
+.gr-serit{gap:10px;padding-bottom:4px}
+.gr-serit .gr-mk{flex:0 0 76%;max-width:300px}
+.gr-mk{gap:6px;text-decoration:none;color:inherit}
+.gr-mk b{font-size:18px;letter-spacing:-.02em;line-height:1.2}
+.gr-mk .ik{line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gr-kaynak a{color:var(--kobalt);font-weight:600;line-height:1.45;word-break:break-word}
+.gr-kaydet{width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--kutu);color:var(--murekkep);cursor:pointer;transition:transform .2s var(--ease),color .2s}
+.gr-kaydet svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;transition:fill .2s}
+.gr-kaydet[aria-pressed="true"]{color:var(--kobalt)}
+.gr-kaydet[aria-pressed="true"] svg{fill:currentColor}
+.gr-kaydet:active{transform:scale(.9)}
+.gr-prof{display:flex;align-items:center;gap:14px;padding:6px 4px 2px}
+.gr-prof .pf-ad{font-size:28px}
+.gr-sayi small{font-size:.6em;opacity:.55;font-weight:700}
+/* ana uygulama ↔ Grind geçişi: yeni uygulama açılıyormuş gibi yukarı süzülür */
+#app.grind-gir{animation:grGir .5s cubic-bezier(.2,.8,.2,1) both}
+#app.grind-cik{animation:grCik .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grGir{from{opacity:0;transform:translateY(28px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes grCik{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+body.grind .nav{animation:grNav .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grNav{from{opacity:0;transform:translate(-50%,18px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){#app.grind-gir,#app.grind-cik,body.grind .nav{animation:none}}
