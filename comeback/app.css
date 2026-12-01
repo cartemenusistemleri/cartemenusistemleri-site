@@ -2660,3 +2660,9 @@ body.gece .isik-kapak,body.gece .grind-kart{box-shadow:inset 0 0 0 1px rgba(255,
 .blok-hafta small{font-size:.45em;opacity:.7;font-weight:800}
 .blok-serit.bitti{flex-direction:column;align-items:flex-start;gap:4px}
 .anlat>.btn{display:flex;width:100%;justify-content:center;margin:10px 0 6px}.anlat>.blok-sec+.ik,.anlat>.btn+.ik{display:block}
+/* v81: blok önizlemesi */
+.blok-onizle .satir{align-items:flex-start;gap:10px}
+.blok-liste{list-style:none;margin:10px 0 8px;padding:0;display:flex;flex-direction:column;gap:8px}
+.blok-liste li{display:flex;gap:12px;align-items:flex-start}
+.blok-no{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;background:#1E36E0}
+.blok-liste .k{color:var(--murekkep)}

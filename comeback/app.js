@@ -2253,6 +2253,13 @@
   }
 
   const pdAcik = new Set();
+  // taslaktaki bloğun hafta hafta önizlemesi (kaydetmeden önce görünsün)
+  function blokOnizleme(pr) {
+    const b = pr.blok; if (!b || !Array.isArray(b.haftalar) || !b.haftalar.length) return '';
+    return '<div class="t genis blok-onizle"><div class="satir"><span class="yigin" style="gap:2px"><span class="k">Blok · ' + b.hafta + ' hafta</span><b style="font-size:17px">' + esc(b.ad || pr.ad || 'Blok') + '</b></span><button type="button" class="metin-btn kucuk-metin" data-act="pd-blok-sil">Bloğu kaldır</button></div>' +
+      '<ol class="blok-liste">' + b.haftalar.map((w, i) => '<li><span class="blok-no num">' + (i + 1) + '</span><span class="yigin" style="gap:1px;min-width:0"><span class="k">' + (BLOK_ODAK[w.odak] || 'Hafta') + (w.set_fark ? ' · ' + (w.set_fark > 0 ? '+' : '') + w.set_fark + ' set' : '') + (w.rir ? ' · ' + esc(w.rir) : '') + '</span>' + (w.not ? '<span class="ik">' + esc(w.not) + '</span>' : '') + '</span></li>').join('') + '</ol>' +
+      '<span class="ik">' + (b.bas ? 'Blok ' + esc(b.bas.split('-').reverse().slice(0, 2).join('.')) + ' haftasında başladı.' : 'Kaydettiğin hafta 1. hafta sayılır.') + ' Kilolar her zamanki gibi kendiliğinden ilerler.</span></div>';
+  }
   function ekranProgramDuzen() {
     if (!S.profil && !pHoca) return ekranKarsilama();
     const pr = ptaslakAl();
@@ -2288,6 +2295,7 @@
       (pHoca ? '' : anlatKutu(pr)) +
       (pHoca ? '' : hisOneriKutu(30)) +
       '<label class="t genis alan"><span>Program adı</span><input data-pd="ad" value="' + esc(pr.ad) + '" maxlength="40" style="font-size:22px"></label>' +
+      (pHoca ? '' : blokOnizleme(pr)) +
       gunler +
       (pr.gunler.length < 7 ? '<button type="button" class="btn cerceve genis" data-act="pd-gunekle">' + IK.arti.replace('<svg', '<svg width="18" height="18" style="fill:none;stroke:currentColor;stroke-width:2.4"') + 'Gün ekle</button>' : '') +
       planHacim({ hacim: an.hacim, hacimHedef: an.hacimHedef }) +
@@ -5528,6 +5536,7 @@
     },
     'fb-gec'() { S.sonSeans = null; fbTaslak = null; kaydet(); git('#/'); },
     'pd-blok'(el) { pBlok = +el.dataset.deger || 0; const t = document.getElementById('pdAnlat'); if (t) pAnlat = t.value; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
+    'pd-blok-sil'() { const pr = ptaslakAl(); delete pr.blok; render(); },
     'pd-kur'() { const t = document.getElementById('pdAnlat'); if (t) pAnlat = t.value; programKur(); },
     'tk-al'(el) {
       const g = gun(); g.takviye = g.takviye || {}; const id = el.dataset.id; const t = (S.takviye || []).find((x) => x.id === id);
