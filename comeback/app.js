@@ -1105,6 +1105,22 @@
       '<div class="gn-alt">' + (x.benim ? '<span class="gn-saygi-say">' + (x.saygi ? x.saygi + ' kişi saygı gösterdi · yalnız sen görürsün' : '') + '</span>' : '<button class="gn-saygi" data-act="gn-saygi" data-id="' + x.id + '" aria-pressed="' + !!x.sen + '">Saygı<span class="nokta">.</span></button>') +
       (grindAktif ? '<a class="gn-yorum" href="#/g/gonderi/' + x.id + '" aria-label="Yorumlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18l-1 3 3.6-1.6A8.5 8.5 0 1 0 4 12.5c0 2 .7 3.9 1 5.5z"/></svg>Yorum</a>' : '') + '</div></article>';
   }
+  /* ---------- hareket notları: kalıcı, harekete özel (ör. "1. set geniş tutuş, 2. set dar") ---------- */
+  const hNot = (id) => ((S.hNot || {})[id] || '');
+  const IK_NOT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+  let hnSayfa = null;
+  function hnCekmece() {
+    const id = hnSayfa; if (!id) return '';
+    const ad = (D.HAREKET[id] || { ad: id }).ad; const v = hNot(id);
+    return '<div class="od-perde" data-act="hn-kapat" aria-hidden="true"></div><div class="od-sayfa hn-sayfa" role="dialog" aria-modal="true" aria-label="' + esc(ad) + ' notu"><span class="od-tutamak" aria-hidden="true"></span>' +
+      '<h2 class="sik-bas">' + esc(ad) + ' notu<span class="nokta">.</span></h2>' +
+      '<p class="ik">Bu harekete her geldiğinde görürsün. Tutuş, koltuk ayarı, makine numarası gibi.</p>' +
+      '<label class="gizli" for="hnMetin">Not</label><textarea id="hnMetin" class="hn-metin" maxlength="200" rows="3" placeholder="Ör. 1. set geniş tutuş, 2. set dar tutuş. Koltuk 4.">' + esc(v) + '</textarea>' +
+      '<button class="btn ana buyuk-btn" data-act="hn-kaydet" data-id="' + esc(id) + '">Kaydet</button>' +
+      (v ? '<button class="btn cerceve" data-act="hn-sil" data-id="' + esc(id) + '">Notu sil</button>' : '') +
+      '<button class="metin-btn" data-act="hn-kapat" style="align-self:center;color:var(--ikincil)">Vazgeç</button></div>';
+  }
+  const hnSatir = (id) => hNot(id) ? '<button class="hn-goster" data-act="hn-ac" data-id="' + esc(id) + '" aria-label="Notu düzenle">' + IK_NOT + '<span>' + esc(hNot(id)) + '</span></button>' : '';
   /* ---------- denetim: şikâyet çekmecesi, ceza bildirimi ---------- */
   // biz mesajları okumayız; yalnızca şikâyet edilen mesaj ve öncesindeki en çok 10 mesaj yönetime gider
   let sikSayfa = null; // { tur: 'mesaj'|'profil', id, mid, ad }
@@ -2500,6 +2516,7 @@
     const kontra = (h.kontra || []).filter(Boolean);
     return ust(geri(geriYol), '<span class="alt">' + esc(TIP_AD[h.tip] || 'Hareket') + '</span>') +
       '<h1 class="baslik">' + esc(h.ad) + '<span class="nokta">.</span></h1>' + (h.tr ? '<p class="ik hs-tr">' + esc(h.tr) + '</p>' : '') +
+      (hNot(id) ? hnSatir(id) : '<button class="metin-btn kucuk-metin hn-ekle" data-act="hn-ac" data-id="' + esc(id) + '">' + IK_NOT + 'Not ekle</button>') +
       '<div class="izgara hs">' + '<div class="genis hs-gorsel">' + gor + '</div>' +
       '<div class="t genis" style="gap:10px"><span class="k">Çalışan kaslar</span><div class="hs-kaslar">' + kas(h.birincil, 'ana') + kas(h.ikincil, '') + '</div>' +
         '<div class="hs-bilgi num"><div><span class="ik">Ekipman</span><b>' + esc(ek || 'Ekipman yok') + '</b></div><div><span class="ik">Seviye</span><b>' + (SEVIYE_AD[h.seviye] || '—') + '</b></div>' + (h.artis ? '<div><span class="ik">Kilo artışı</span><b>' + sayi(h.artis, 1) + ' kg</b></div>' : '') + '</div></div>' +
@@ -2807,8 +2824,9 @@
     else alt = '<div class="od-bos"><b>' + esc(hr.ad) + ' tamam<span class="nokta">.</span></b>' + sir0.replace('od-siradaki', 'od-siradaki buyuk') + '</div>';
     govde = '<section class="od-kart odak-kart" aria-label="' + esc(hr.ad) + '">' +
       '<div class="od-bas"><div class="od-ad-satir"><a class="od-ad" href="#/hareket/' + encodeURIComponent(x.id) + '">' + esc(hr.ad) + '</a>' +
-        (ipucu ? '<button class="od-soru" data-act="od-ipucu" aria-expanded="' + odIpucu + '" aria-label="Nasıl yapılır">?</button>' : '') + '</div>' +
-      '<span class="od-hedef num">' + ((x.ss && oi < hl.length - 1) || (oi > 0 && hl[oi - 1] && hl[oi - 1].ss) ? '<b class="od-ss">Süper set ' + (x.ss ? '1' : '2') + '/2</b> ' : '') + (+x.set || 0) + ' × ' + esc(x.tekrar) + (x.rir && takipSeviye() !== 'sade' ? ' · ' + esc(x.rir) : '') + (S.rekor[x.id] ? ' · rekor ' + sayi(S.rekor[x.id].kg, 1) + '×' + S.rekor[x.id].tekrar : '') + '</span></div>' +
+        (ipucu ? '<button class="od-soru" data-act="od-ipucu" aria-expanded="' + odIpucu + '" aria-label="Nasıl yapılır">?</button>' : '') +
+        (hNot(x.id) ? '' : '<button class="od-soru od-not-btn" data-act="hn-ac" data-id="' + esc(x.id) + '" aria-label="Not ekle">' + IK_NOT + '</button>') + '</div>' +
+      '<span class="od-hedef num">' + ((x.ss && oi < hl.length - 1) || (oi > 0 && hl[oi - 1] && hl[oi - 1].ss) ? '<b class="od-ss">Süper set ' + (x.ss ? '1' : '2') + '/2</b> ' : '') + (+x.set || 0) + ' × ' + esc(x.tekrar) + (x.rir && takipSeviye() !== 'sade' ? ' · ' + esc(x.rir) : '') + (S.rekor[x.id] ? ' · rekor ' + sayi(S.rekor[x.id].kg, 1) + '×' + S.rekor[x.id].tekrar : '') + '</span>' + hnSatir(x.id) + '</div>' +
       (odIpucu && ipucu ? '<p class="od-ipucu">' + ipucu + '</p>' : artir ? '<p class="od-ipucu">Geçen sefer ' + sayi(sonKg, 1) + ' kg ile hedefi tuttun. Hazırsan <b>' + sayi(oner, 1) + ' kg</b> dene.</p>' : '') +
       '<div class="od-orta' + (giris ? ' od-orta-giris' : '') + (odOnceki && odOnceki !== odSonSec && odOnceki.split(':')[0] === k ? ' od-gecis' : '') + '">' + (giris ? odakGiris(x, k, l, sec, aktifIdx, once) : (hareketGorsel(x.id) || (atlandi ? '' : odakOrta(x, l, sec, once)))) + '</div>' +
       (atlandi ? '' : odakSetler(l, k, sec, aktifIdx)) +
@@ -4953,6 +4971,7 @@
       const u = app.querySelector('.ust'); if (ek && u) u.insertAdjacentHTML('afterend', ek);
     }
     if (sikSayfa) app.insertAdjacentHTML('beforeend', sikayetCekmece());
+    if (hnSayfa) { const odk = app.querySelector('.od'); (odk || app).insertAdjacentHTML('beforeend', hnCekmece()); }
     if (grindAktif !== navGrind) {
       nav.innerHTML = grindAktif ? GR_NAV : navAna; nav.classList.toggle('grind-nav', grindAktif); document.body.classList.toggle('grind', grindAktif);
       if (navGrind !== null && !azHareket) { app.classList.remove('grind-gir', 'grind-cik'); void app.offsetWidth; app.classList.add(grindAktif ? 'grind-gir' : 'grind-cik'); setTimeout(() => app.classList.remove('grind-gir', 'grind-cik'), 700); }
@@ -5636,6 +5655,10 @@
     async 'bk-paylas'() { if (!S.sonSeans) return; try { await gorselPaylas(bitisKarti(S.sonSeans, bkTema()), 'comeback-antrenman.png', 'COMEBACK. antrenmanım'); } catch (e) { toast('Görsel hazırlanamadı.'); } },
     'kas-sec'(el) { kasSec = kasSec === el.dataset.g ? null : el.dataset.g; rekorAcik = false; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
     'rekor-ac'() { rekorAcik = !rekorAcik; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
+    'hn-ac'(el) { hnSayfa = el.dataset.id; const sY = window.scrollY; render(); window.scrollTo(0, sY); setTimeout(() => { const t = document.getElementById('hnMetin'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 80); },
+    'hn-kapat'() { hnSayfa = null; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
+    'hn-kaydet'(el) { const t = document.getElementById('hnMetin'); const v = String(t ? t.value : '').replace(/[<>]/g, '').trim().slice(0, 200); if (!S.hNot) S.hNot = {}; if (v) S.hNot[el.dataset.id] = v; else delete S.hNot[el.dataset.id]; kaydet(true); hnSayfa = null; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
+    'hn-sil'(el) { if (S.hNot) delete S.hNot[el.dataset.id]; kaydet(true); hnSayfa = null; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
     'sik-ac'(el) { sikSayfa = { tur: el.dataset.tur, id: el.dataset.id, mid: +el.dataset.mid || 0, ad: el.dataset.ad || '' }; sikSec = ''; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
     'sik-kapat'() { sikSayfa = null; sikSec = ''; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
     'sik-sec'(el) { sikSec = el.dataset.deger; document.querySelectorAll('.sik-sec').forEach((b) => b.setAttribute('aria-checked', String(b === el))); document.querySelectorAll('[data-act="sik-gonder"]').forEach((b) => { b.disabled = false; }); },
