@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Batu.</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" id="tcm" content="#F4F1EA">
+<script>try{var t=localStorage.getItem("takvim-tema")||localStorage.getItem("grind-tema");if(t==="film"){document.documentElement.dataset.theme="film";document.getElementById("tcm").content="#0B0B0B"}}catch(e){}</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Batu.">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/ben/manifest.json?v=1">
+<link rel="apple-touch-icon" href="/ben/apple-touch-icon.png?v=1">
+<link rel="icon" type="image/png" href="/ben/icon-192.png?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Geist:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Batu. — Grind., Faith. ve Takvim.'i tek ikonda toplayan kabuk.
+   Üstte üç logo; dokununca uygulama değişir, hepsi arka planda açık kalır (eşitleme sürer). */
+:root{color-scheme:light;--bg:#F4F1EA;--line:#E2DDD2;--idle:#BDB7AB;--ink:#1A1A1A;--ink3:#6B6760;--brand:#B3121F;--e:cubic-bezier(.23,1,.32,1)}
+:root[data-theme=film]{color-scheme:dark;--bg:#0B0B0B;--line:#262626;--idle:#4A4845;--ink:#F2F0EC;--ink3:#9C9993;--brand:#D0142C}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{font-family:"Geist",system-ui,sans-serif;color:var(--ink);transition:background-color .35s ease}
+.bar{position:fixed;top:0;left:0;right:0;z-index:5;padding-top:env(safe-area-inset-top);background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.tabs{position:relative;display:grid;grid-template-columns:repeat(3,1fr);max-width:520px;margin:0 auto;height:52px}
+.tabs button{border:0;background:none;font:400 23px/1 "Libre Caslon Display",Georgia,serif;letter-spacing:.01em;color:var(--idle);cursor:pointer;transition:color .3s ease,transform .16s var(--e);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.tabs button:active{transform:scale(.97)}
+.tabs button[aria-current=page]{color:var(--brand)}
+.tabs button:focus{outline:none}
+.tabs button:focus-visible{outline:2px solid var(--ink);outline-offset:-6px;border-radius:10px}
+.ln{position:absolute;bottom:-1px;left:0;width:calc(100%/3);height:2px;display:flex;justify-content:center;transition:transform .5s var(--e)}
+.ln i{width:34px;height:2px;border-radius:2px;background:var(--brand)}
+.st{position:fixed;left:0;right:0;bottom:0;top:calc(53px + env(safe-area-inset-top))}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg);opacity:0;visibility:hidden;transform:translateX(var(--from,0));transition:opacity .28s ease,transform .45s var(--e),visibility 0s linear .45s}
+iframe.on{opacity:1;visibility:visible;transform:none;transition:opacity .28s ease,transform .45s var(--e),visibility 0s}
+@media(prefers-reduced-motion:reduce){iframe,iframe.on,.ln{transition:none}}
+</style>
+</head>
+<body>
+<header class="bar"><nav class="tabs" id="tabs" aria-label="Uygulamalar">
+  <button data-a="grind">Grind.</button><button data-a="faith">Faith.</button><button data-a="takvim">Takvim.</button>
+  <span class="ln" id="ln" aria-hidden="true"><i></i></span>
+</nav></header>
+<main class="st" id="st"></main>
+<script>
+(function(){
+  var APPS=['grind','faith','takvim'],cur=null,st=document.getElementById('st'),tabs=document.getElementById('tabs');
+  var frames={};
+  function frame(a){if(frames[a])return frames[a];var f=document.createElement('iframe');f.title=a;f.src='/'+a+'/';f.setAttribute('allow','notifications; clipboard-write');st.appendChild(f);frames[a]=f;return f}
+  function show(a,push){if(APPS.indexOf(a)<0)a='takvim';if(a===cur)return;var prev=cur;cur=a;
+    var f=frame(a),dir=prev?(APPS.indexOf(a)>APPS.indexOf(prev)?1:-1):0;
+    f.style.setProperty('--from',(dir*24)+'px');f.getBoundingClientRect();
+    APPS.forEach(function(k){if(frames[k])frames[k].classList.toggle('on',k===a)});
+    tabs.querySelectorAll('button').forEach(function(b){b.dataset.a===a?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
+    document.getElementById('ln').style.transform='translateX('+(APPS.indexOf(a)*100)+'%)';
+    document.title=a==='grind'?'Grind.':a==='faith'?'Faith.':'Takvim.';
+    try{localStorage.setItem('ben-son',a)}catch(e){}
+    if(push!==false){try{history.replaceState(null,'','#'+a)}catch(e){}}
+    try{f.contentWindow&&f.contentWindow.dispatchEvent(new Event('visibilitychange'))}catch(e){}}
+  tabs.addEventListener('click',function(e){var b=e.target.closest('button[data-a]');if(b)show(b.dataset.a)});
+  /* üst çubukta yana kaydırınca uygulama değişir */
+  var sx=0,sy=0;tabs.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  tabs.addEventListener('touchend',function(e){var t=e.changedTouches[0],dx=t.clientX-sx;if(Math.abs(dx)>40&&Math.abs(t.clientY-sy)<40){var i=APPS.indexOf(cur)+(dx<0?1:-1);if(i>=0&&i<APPS.length)show(APPS[i])}},{passive:true});
+  /* uygulamaların içinden "Grind.'e geç" gibi istekler ve tema değişimi */
+  addEventListener('message',function(e){if(e.origin!==location.origin||!e.data)return;if(e.data.ben)show(e.data.ben);if(e.data.benTema)tema(e.data.benTema==='film')});
+  function tema(f){document.documentElement.dataset.theme=f?'film':'';document.getElementById('tcm').content=f?'#0B0B0B':'#F4F1EA'}
+  addEventListener('storage',function(e){if(e.key==='takvim-tema'||e.key==='grind-tema')tema(e.newValue==='film')});
+  addEventListener('hashchange',function(){show(location.hash.slice(1),false)});
+  var first=location.hash.slice(1);if(APPS.indexOf(first)<0){try{first=localStorage.getItem('ben-son')}catch(e){}}
+  show(APPS.indexOf(first)>=0?first:'takvim');
+  /* diğerlerini biraz sonra arka planda aç: geçiş anında olsun, veriler eşitlensin */
+  setTimeout(function(){APPS.forEach(frame)},1200);
+})();
+</script>
+</body>
+</html>
