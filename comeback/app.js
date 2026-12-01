@@ -1105,6 +1105,67 @@
       '<div class="gn-alt">' + (x.benim ? '<span class="gn-saygi-say">' + (x.saygi ? x.saygi + ' kişi saygı gösterdi · yalnız sen görürsün' : '') + '</span>' : '<button class="gn-saygi" data-act="gn-saygi" data-id="' + x.id + '" aria-pressed="' + !!x.sen + '">Saygı<span class="nokta">.</span></button>') +
       (grindAktif ? '<a class="gn-yorum" href="#/g/gonderi/' + x.id + '" aria-label="Yorumlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18l-1 3 3.6-1.6A8.5 8.5 0 1 0 4 12.5c0 2 .7 3.9 1 5.5z"/></svg>Yorum</a>' : '') + '</div></article>';
   }
+  /* ---------- kayıtlı antrenmanlar: kategori kategori; hazır rutinler + kullanıcının kendi hazırladıkları ---------- */
+  // S.antrKayit = [{ id, ad, kat, hareketler: [...], t }]. Hazırlar sabit; "Kopyala" ile kendi listene alınır.
+  const KA_KAT = ['Esneme', 'Mobilite', 'Karın', 'Kardiyo', 'Güç', 'Evde'];
+  const KA_HAZIR = [
+    ['h-esneme-tum', 'Esneme · tam vücut', 'Esneme', ['esn_cocuk', 'esn_kedi', 'esn_dunya', 'esn_guvercin', 'esn_arkabacak', 'esn_onbacak', 'esn_gogus', 'esn_lat', 'esn_omuz', 'esn_boyun']],
+    ['h-esneme-alt', 'Esneme · alt gövde', 'Esneme', ['esn_kalca_on', 'esn_onbacak', 'esn_arkabacak', 'esn_guvercin', 'esn_kelebek', 'esn_baldir']],
+    ['h-esneme-ust', 'Esneme · üst gövde', 'Esneme', ['esn_gogus', 'esn_lat', 'esn_omuz', 'esn_triceps', 'esn_boyun', 'esn_cocuk']],
+    ['h-mobilite', 'Sabah mobilitesi', 'Mobilite', ['esn_kedi', 'esn_dunya', 'esn_kalca_on', 'esn_kelebek', 'esn_cocuk']],
+    ['h-karin', 'Karın · 10 dk', 'Karın', ['plank', 'side_plank', 'deadbug']],
+    ['h-kardiyo', 'Kardiyo · 20 dk', 'Kardiyo', ['incline_walk']]
+  ];
+  function kaHazir() {
+    return KA_HAZIR.filter((x) => x[3].every((id) => K.HAREKET[id])).map((x) => ({ id: x[0], ad: x[1], kat: x[2], hazir: true, hareketler: x[3].map((id) => M.ozelHareket(S.profil || {}, id)).filter(Boolean) }));
+  }
+  const kaListe = () => (S.antrKayit || []).concat(kaHazir());
+  const kaBul = (id) => kaListe().find((x) => x.id === id);
+  const kaDk = (w) => Math.max(5, Math.round(w.hareketler.reduce((t, x) => t + (+x.set || 1) * (birimOf(x) === 'dk' ? (parseInt(x.tekrar, 10) || 10) * 60 + 30 : birimOf(x) === 'sn' ? (parseInt(x.tekrar, 10) || 30) + (x.dinlenme || 15) : 45 + (x.dinlenme || 75)), 0) / 60));
+  let kaKat = ''; let kaAcik = ''; let kaTaslak = null;
+  function kaKart(w) {
+    const acik = kaAcik === w.id;
+    return '<div class="t genis ka-kart' + (w.hazir ? ' hazir' : '') + '"><div class="satir" style="align-items:flex-start"><div class="yigin" style="gap:2px;min-width:0"><span class="k">' + esc(w.kat || 'Diğer') + (w.hazir ? ' · hazır' : '') + '</span><b class="ka-ad">' + esc(w.ad) + '</b><span class="ik num">' + w.hareketler.length + ' hareket · ~' + kaDk(w) + ' dk</span></div>' +
+      '<button class="uc-btn ka-uc" data-act="ka-uc" data-id="' + esc(w.id) + '" aria-expanded="' + acik + '" aria-label="Seçenekler"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button></div>' +
+      '<span class="ik ka-hl">' + w.hareketler.slice(0, 5).map((x) => esc((D.HAREKET[x.id] || { ad: x.id }).ad)).join(' · ') + (w.hareketler.length > 5 ? ' …' : '') + '</span>' +
+      (acik ? '<div class="haplar ka-is">' + (w.hazir ? '' : '<a class="hap" href="#/kayitli/duzen/' + encodeURIComponent(w.id) + '">Düzenle</a>') + '<button class="hap" data-act="ka-kopya" data-id="' + esc(w.id) + '">' + (w.hazir ? 'Kendi listeme al' : 'Kopyala') + '</button><button class="hap" data-act="ka-programa" data-id="' + esc(w.id) + '">Programıma gün olarak ekle</button>' + (w.hazir ? '' : '<button class="hap" data-act="ka-sil" data-id="' + esc(w.id) + '" style="color:var(--hata)">Sil</button>') + '</div>' : '') +
+      '<button class="btn ana" data-act="ka-basla" data-id="' + esc(w.id) + '">Başla' + IK.ok + '</button></div>';
+  }
+  function ekranKayitli() {
+    const L = kaListe(); const katlar = []; L.forEach((w) => { if (w.kat && katlar.indexOf(w.kat) < 0) katlar.push(w.kat); });
+    const ben = (S.antrKayit || []).length;
+    const goster = L.filter((w) => !kaKat || (kaKat === '__ben' ? !w.hazir : w.kat === kaKat));
+    return ust(geri('#/antrenman'), '<a class="btn ana kucuk" href="#/kayitli/duzen/yeni" style="min-height:40px">Yeni' + IK.ok + '</a>') +
+      '<h1 class="baslik">Kayıtlı antrenmanlar<span class="nokta">.</span></h1>' +
+      '<div class="yatay">' + [['', 'Tümü']].concat(ben ? [['__ben', 'Benim']] : []).concat(katlar.map((k) => [k, k])).map((x) => '<button class="hap" data-act="ka-kat" data-deger="' + esc(x[0]) + '" aria-pressed="' + (kaKat === x[0]) + '">' + esc(x[1]) + '</button>').join('') + '</div>' +
+      '<div class="izgara">' + (goster.length ? goster.map(kaKart).join('') : '<p class="gr-bos genis">Bu kategoride antrenman yok.</p>') + '</div>' +
+      (ben ? '' : '<p class="ik" style="padding:4px">Kendi antrenmanlarını hazırla ya da programındaki bir günü ⋯ menüsünden kaydet; burada kategori kategori durur.</p>');
+  }
+  function ekranKayitDuzen(id) {
+    if (!kaTaslak || kaTaslak.id !== (id === 'yeni' ? kaTaslak.id : id)) {
+      const w = id !== 'yeni' && (S.antrKayit || []).find((x) => x.id === id);
+      kaTaslak = w ? JSON.parse(JSON.stringify(w)) : { id: 'k-' + kimlik(), ad: '', kat: '', hareketler: [], yeni: true };
+    }
+    const T = kaTaslak; const katlar = KA_KAT.slice(); (S.antrKayit || []).forEach((w) => { if (w.kat && katlar.indexOf(w.kat) < 0) katlar.push(w.kat); });
+    return ust(geri('#/kayitli'), '<span class="alt">' + (T.yeni ? 'Yeni antrenman' : 'Düzenle') + '</span>') +
+      '<label class="t genis alan"><span>Adı</span><input id="kaAd" data-in="ka-ad" maxlength="40" value="' + esc(T.ad) + '" placeholder="Ör. Sırt + lat pulldown varyasyonları" style="font-size:18px"></label>' +
+      '<div class="t genis" style="gap:8px"><span class="k">Kategori</span><div class="haplar">' + katlar.map((k) => '<button class="hap" data-act="ka-tkat" data-deger="' + esc(k) + '" aria-pressed="' + (T.kat === k) + '">' + esc(k) + '</button>').join('') + '</div>' +
+        '<input id="kaKatYeni" data-in="ka-kat-yeni" maxlength="20" placeholder="Ya da yeni kategori yaz" value="' + (katlar.indexOf(T.kat) < 0 ? esc(T.kat) : '') + '" class="ka-kat-yeni"></div>' +
+      '<div class="t genis" style="gap:6px"><span class="k">Hareketler · ' + T.hareketler.length + '</span>' +
+        (T.hareketler.length ? T.hareketler.map((x, i) => '<div class="ka-hr"><span class="yigin" style="gap:1px;min-width:0"><b>' + esc((D.HAREKET[x.id] || { ad: x.id }).ad) + '</b><span class="ik num">' + x.set + ' × ' + esc(x.tekrar) + '</span></span><span class="satir" style="gap:4px">' +
+          '<button class="ikon-btn kucuk" data-act="ka-hr-set" data-i="' + i + '" data-d="-1" aria-label="Set azalt">−</button><button class="ikon-btn kucuk" data-act="ka-hr-set" data-i="' + i + '" data-d="1" aria-label="Set artır">+</button>' +
+          (i ? '<button class="ikon-btn kucuk" data-act="ka-hr-yukari" data-i="' + i + '" aria-label="Yukarı taşı">↑</button>' : '') + '<button class="ikon-btn kucuk" data-act="ka-hr-sil" data-i="' + i + '" aria-label="Çıkar">×</button></span></div>').join('') : '<span class="ik">Henüz hareket yok.</span>') +
+        '<a class="btn cerceve" href="#/program/ekle/kayit">Hareket ekle' + IK.ok + '</a></div>' +
+      '<button class="btn ana buyuk-btn genis" data-act="ka-kaydet">Kaydet' + IK.tik.replace('<svg', '<svg style="fill:none;stroke:currentColor;stroke-width:2.6"') + '</button>';
+  }
+  function kaBaslat(w) {
+    const setler = {}; const hl = JSON.parse(JSON.stringify(w.hareketler)); const ks = seansAnahtar({ hareketler: hl });
+    hl.forEach((x, xi) => { setler[ks[xi]] = setOlustur(x, ks[xi], 1); });
+    S.seans = { gunId: 'kayit:' + w.id, ad: w.ad, tarih: tarihKey(), baslangic: Date.now(), setler, hareketler: hl, atlanan: {}, donus: null, isindi: /^(Esneme|Mobilite)$/.test(w.kat || '') ? true : undefined };
+    sesHazirla(); seAcik = null; offAcik = false; kaydet(true); olay('kayitli_basla');
+    git('#/antrenman'); window.scrollTo(0, 0); geriSay({ ad: w.ad, hareketler: hl });
+  }
+
   /* ---------- hareket notları: kalıcı, harekete özel (ör. "1. set geniş tutuş, 2. set dar") ---------- */
   const hNot = (id) => ((S.hNot || {})[id] || '');
   const IK_NOT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
@@ -1703,7 +1764,7 @@
   const pProfil = () => (pHoca ? Object.assign({ hedef: 'kas', deneyim: 'orta', sakatlik: [] }, pHoca.profil) : S.profil);
   let ptaslak = null; let pSecGun = 0; let pAra = ''; let pBolge = ''; let pYer = ''; let pEkip = ''; let pYorumYuk = false; let pDonGun = null;
   const pFiltreSifirla = () => { pAra = ''; pBolge = ''; pYer = ''; pEkip = ''; };
-  const PBOLGE = [['gogus', 'Göğüs', ['yatay_itme', 'egimli_itme', 'dips']], ['sirt', 'Sırt', ['yatay_cekme', 'dikey_cekme', 'trapez']], ['omuz', 'Omuz', ['dikey_itme', 'yan_omuz', 'arka_omuz', 'rotator']], ['kol', 'Kol', ['biceps', 'triceps']], ['bacak', 'Bacak', ['diz', 'tek_bacak', 'quad_izo', 'hamstring_izo', 'adduktor', 'abduktor', 'baldir']], ['kalca', 'Kalça', ['kalca']], ['karin', 'Karın', ['core_anti_ext', 'core_anti_rot', 'core_lat', 'core_rot', 'tasima', 'kavrama', 'boyun']], ['kondisyon', 'Kondisyon', ['kardiyo', 'surat', 'ceviklik', 'plyo_dikey', 'plyo_inis', 'plyo_yatay', 'plyo_ust']]];
+  const PBOLGE = [['gogus', 'Göğüs', ['yatay_itme', 'egimli_itme', 'dips']], ['sirt', 'Sırt', ['yatay_cekme', 'dikey_cekme', 'trapez']], ['omuz', 'Omuz', ['dikey_itme', 'yan_omuz', 'arka_omuz', 'rotator']], ['kol', 'Kol', ['biceps', 'triceps']], ['bacak', 'Bacak', ['diz', 'tek_bacak', 'quad_izo', 'hamstring_izo', 'adduktor', 'abduktor', 'baldir']], ['kalca', 'Kalça', ['kalca']], ['karin', 'Karın', ['core_anti_ext', 'core_anti_rot', 'core_lat', 'core_rot', 'tasima', 'kavrama', 'boyun']], ['kondisyon', 'Kondisyon', ['kardiyo', 'surat', 'ceviklik', 'plyo_dikey', 'plyo_inis', 'plyo_yatay', 'plyo_ust']], ['esneme', 'Esneme', ['esneme']]];
   const PYER = [['', 'Her yer'], ['salon', 'Salon'], ['ev', 'Evde dambılla'], ['vucut', 'Ekipmansız'], ['dis', 'Dışarı / park']];
   const PEKIP = [['', 'Tüm ekipman'], ['makine', 'Makine'], ['kablo', 'Kablo'], ['dambil', 'Dambıl'], ['barbell', 'Barbell'], ['kettlebell', 'Kettlebell'], ['bant', 'Bant'], ['vucut', 'Vücut ağırlığı']];
   // aramada kalıba göre ek kelimeler: "itiş", "çekiş", "push", "fly" gibi yazınca da bulunsun
@@ -1904,17 +1965,31 @@
   const kisaKimlik = (t) => { let h = 0; const s0 = String(t || ''); for (let i = 0; i < s0.length; i++) h = (h * 31 + s0.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 
   /* ---------- anlat, yapay zekâ kursun ---------- */
-  let pAnlat = ''; let pAnlatYuk = false; let pAnlatOtomatik = false; let pAnlatNot = '';
+  let pAnlat = ''; let pAnlatYuk = false; let pAnlatOtomatik = false; let pAnlatNot = ''; let pBlok = 0;
+  // blok: 4-8 haftalık plan; her hafta set ve yedek tekrar hedefi değişir (antrenman başlarken uygulanır)
+  const BLOK_ODAK = { hacim: 'Hacim', yogunluk: 'Yoğunluk', hafif: 'Hafifletme', test: 'Test' };
+  function blokHafta() {
+    const b = S.program && S.program.blok; if (!b || !b.bas) return null;
+    const n = Math.floor((haftaBasi().getTime() - new Date(b.bas + 'T00:00:00').getTime()) / (7 * 864e5)) + 1;
+    return { n, toplam: b.hafta, w: n >= 1 && n <= b.hafta ? b.haftalar[n - 1] : null, b };
+  }
+  function blokSerit() {
+    const h = blokHafta(); if (!h) return '';
+    if (!h.w) return h.n > h.toplam ? '<a class="t genis blok-serit bitti" href="#/program"><span class="k">' + esc(h.b.ad || 'Blok') + '</span><b>Bloğun bitti. Yeni bir blok planla.</b></a>' : '';
+    return '<div class="t genis blok-serit"><span class="blok-hafta num">' + h.n + '<small>/' + h.toplam + '</small></span><span class="yigin" style="gap:2px;min-width:0"><span class="k">' + esc(h.b.ad || 'Blok') + ' · ' + (BLOK_ODAK[h.w.odak] || 'Hafta') + (h.w.set_fark ? ' · ' + (h.w.set_fark > 0 ? '+' : '') + h.w.set_fark + ' set' : '') + (h.w.rir ? ' · ' + esc(h.w.rir) : '') + '</span><b>' + esc(h.w.not || 'Bu haftanın planı hazır.') + '</b></span></div>';
+  }
   function anlatKutu(pr) {
     const bos = !pr.gunler.some((g) => g.hareketler.length);
     return '<details class="t genis anlat"' + (bos || pAnlatYuk || pAnlatNot ? ' open' : '') + '><summary><span class="yigin"><span class="k">Koçun kursun</span><b style="font-size:17px">Nasıl bir program istediğini anlat, biz kuralım</b></span></summary>' +
       (pAnlatNot ? '<div class="uyari" style="margin-top:10px">' + esc(pAnlatNot) + '</div>' + aiOy('kur', 'p' + kisaKimlik(pAnlatNot + pAnlat), pAnlat + ' → ' + pAnlatNot) : '') +
       '<label class="alan" style="margin-top:10px"><span class="gizli">İsteğin</span><textarea id="pdAnlat" data-in="pd-anlat" rows="4" maxlength="1200" placeholder="Ör. Haftada 4 gün, itiş-çekiş-bacak. Omuzlarım geri kalmış, onlara biraz daha ağırlık ver. Antrenman en fazla 1 saat sürsün, deadlift sevmiyorum.">' + esc(pAnlat) + '</textarea></label>' +
-      '<button class="btn ana" data-act="pd-kur"' + (pAnlatYuk ? ' disabled' : '') + '>' + (pAnlatYuk ? 'Programın kuruluyor…' : (bos ? 'Programımı kur' : 'Bu isteğe göre baştan kur')) + IK.ok + '</button>' +
+      '<div class="haplar blok-sec" role="radiogroup" aria-label="Süre">' + [[0, 'Tek hafta'], [4, 'Blok · 4 hafta'], [6, '6 hafta'], [8, '8 hafta']].map((x) => '<button type="button" class="hap" role="radio" data-act="pd-blok" data-deger="' + x[0] + '" aria-checked="' + (pBlok === x[0]) + '" aria-pressed="' + (pBlok === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
+      (pBlok ? '<span class="ik">Haftadan haftaya ilerler: önce hacim, sonra yoğunluk, sonda hafifletme. Rekorların, son ağırlıkların, hareket notların ve antrenman sonu hislerin koça kendiliğinden gider.</span>' : '') +
+      '<button class="btn ana" data-act="pd-kur"' + (pAnlatYuk ? ' disabled' : '') + '>' + (pAnlatYuk ? (pBlok ? 'Bloğun planlanıyor…' : 'Programın kuruluyor…') : pBlok ? pBlok + ' haftalık bloğumu planla' : (bos ? 'Programımı kur' : 'Bu isteğe göre baştan kur')) + IK.ok + '</button>' +
       '<span class="ik">Ortamına ve sakatlıklarına uygun hareketlerden kurar. Sonra istediğin gibi düzenleyip kaydedersin.' + (bos ? '' : ' Şu anki taslağın yerine geçer.') + '</span></details>';
   }
   async function programKur() {
-    const metin = (pAnlat || '').trim(); if (metin.length < 8) { toast('Nasıl bir program istediğini biraz anlat.'); const t = document.getElementById('pdAnlat'); if (t) t.focus(); return; }
+    const metin = (pAnlat || '').trim(); if (metin.length < 8 && !pBlok) { toast('Nasıl bir program istediğini biraz anlat.'); const t = document.getElementById('pdAnlat'); if (t) t.focus(); return; }
     if (!hesap) { toast('Bunun için giriş yap.'); return; }
     const p = pProfil() || {}; const ekip = K.ORTAM[p.ortam] ? K.ORTAM[p.ortam].ekipman : null; const sak = p.sakatlik || [];
     const bolgeAd = (h) => (PBOLGE.find((b) => b[2].indexOf(h.kalip) >= 0) || ['', 'Diğer'])[1];
@@ -1923,7 +1998,14 @@
     const profil = { cinsiyet: p.cinsiyet === 'k' ? 'kadın' : 'erkek', yas: p.yas, hedef: p.hedef, deneyim: p.deneyim, ortam: p.ortam, gun: p.gun, spor: p.spor, sakatlik: sak.map((b) => (K.SAKATLIK.find((x) => x[0] === b) || [b, b])[1]) };
     pAnlatYuk = true; pAnlatNot = ''; render();
     try {
-      const r = await fetch('/api/comeback/koc', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tur: 'kur', metin, profil, katalog }) });
+      const gecmis = pBlok ? {
+        rekor: Object.keys(S.rekor || {}).slice(0, 20).map((id) => [(D.HAREKET[id] || { ad: id }).ad, S.rekor[id].kg, S.rekor[id].tekrar]),
+        son: Object.keys(S.son || {}).slice(0, 20).map((id) => { const x = S.son[id] || {}; const st = (x.setler || []).reduce((a, b) => ((+b.kg || 0) > (+a.kg || 0) ? b : a), {}); return [(D.HAREKET[id] || { ad: id }).ad, st.kg, st.tekrar, x.tarih]; }),
+        notlar: Object.keys(S.hNot || {}).slice(0, 15).map((id) => [(D.HAREKET[id] || { ad: id }).ad, S.hNot[id]]),
+        hisler: hisler(42).slice(0, 10).map((h) => ({ ad: h.ad, zorluk: h.zorluk, agri: h.agri, not: h.not })),
+        haftalikAntrenman: Object.keys(S.gunluk || {}).filter((k) => S.gunluk[k].antrenman && k >= tarihKey(new Date(Date.now() - 28 * 864e5))).length + ' antrenman / son 4 hafta'
+      } : null;
+      const r = await fetch('/api/comeback/koc', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(pBlok ? { tur: 'blok', hafta: pBlok, metin, profil, gecmis, katalog } : { tur: 'kur', metin, profil, katalog }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !Array.isArray(j.gunler)) { toast(j.hata || 'Program kurulamadı.'); }
       else {
@@ -1931,6 +2013,7 @@
         j.gunler.forEach((d) => { let h = d.hafta; while (kul[h]) h = (h + 1) % 7; kul[h] = 1; gunler.push({ id: 'ozel-' + kimlik(), gid: 'ozel', bolge: 'ozel', ad: d.ad, hafta: h, hareketler: d.hareketler.map((x) => { const o = M.ozelHareket(p, x.id); if (!o) return null; o.set = x.set; const tc = M.tekrarCoz(x.tekrar, o.birim); if (tc) Object.assign(o, tc); return o; }).filter(Boolean) }); });
         gunler.sort((a, b) => a.hafta - b.hafta);
         ptaslak = { ad: j.ad, ozel: true, gunler };
+        if (Array.isArray(j.haftalar) && j.haftalar.length) ptaslak.blok = { ad: j.ad, hafta: j.haftalar.length, haftalar: j.haftalar };
         pAnlatNot = j.aciklama ? j.aciklama + ' Göz at, istediğin gibi değiştir, sonra "Programı kaydet"e bas.' : 'Taslak hazır. Göz at, istediğin gibi değiştir, sonra "Programı kaydet"e bas.';
         olay('program_kur'); toast('Taslak hazır.');
       }
@@ -1996,6 +2079,7 @@
       '<label class="t genis alan"><span>Eklemek istediğin bir şey · isteğe bağlı</span><input id="fbNot" data-in="fb-not" maxlength="200" value="' + esc(t.not) + '" placeholder="Ör. Squat\'ta formum bozuldu, uykusuzdum." style="font-size:17px"></label>' +
       '<button class="btn ana buyuk-btn genis" data-act="fb-kaydet">Kaydet' + IK.tik.replace('<svg', '<svg style="fill:none;stroke:currentColor;stroke-width:2.6"') + '</button>' +
       '<button class="metin-btn genis" data-act="fb-gec" style="color:var(--ikincil)">Şimdi değil</button>' +
+      (b.hl && b.hl.length ? '<button class="btn cerceve genis" data-act="ka-sondan">Bu antrenmanı kayıtlılara ekle</button>' : '') +
       '<div class="genis bk-alt"><span class="k">Paylaşmak istersen</span><b>Bu antrenmanın kartı</b></div>' + bkKutu(b) +
       (hesap ? '<div class="genis bk-akis"><span class="ik">Kartı akışa koy</span><div class="haplar"><button class="hap" data-act="kart-akis" data-kart="bitis" data-g="arkadas">Arkadaşlarıma</button><button class="hap" data-act="kart-akis" data-kart="bitis" data-g="herkes">Herkese, Keşfet\'te de</button></div></div>' : '') +
       '</div>';
@@ -2222,18 +2306,26 @@
     const pg = S.program && S.program.gunler.find((x) => x.id === s.gunId);
     return { ad: (pg && pg.ad) || s.ad || 'Antrenman', hareketler: seansHareket(s), ortam: pg && pg.ortam };
   }
-  const pdHedefGun = () => (pSeansMod ? pdSeansGun() : ptaslak && ptaslak.gunler[pSecGun]);
+  let pKayitMod = false;
+  const pdHedefGun = () => (pKayitMod ? kaTaslak : pSeansMod ? pdSeansGun() : ptaslak && ptaslak.gunler[pSecGun]);
+  function ekranKayitEkle() {
+    if (!kaTaslak) { location.hash = '#/kayitli'; return ''; }
+    if (!pKayitMod) pFiltreSifirla();
+    pKayitMod = true; pSeansMod = false; pSecGun = -2;
+    const g = { ad: kaTaslak.ad || 'Yeni antrenman', hareketler: kaTaslak.hareketler };
+    return pdEkleGovde(g, '#/kayitli/duzen/' + (kaTaslak.yeni ? 'yeni' : encodeURIComponent(kaTaslak.id)), esc(g.ad) + ' · hareket ekle', '<a class="btn ana pd-bitti" href="#/kayitli/duzen/' + (kaTaslak.yeni ? 'yeni' : encodeURIComponent(kaTaslak.id)) + '">Bitti · ' + g.hareketler.length + ' hareket' + IK.ok + '</a>');
+  }
   function ekranSeansEkle() {
     const g = pdSeansGun(); if (!g) { location.hash = '#/antrenman'; return ''; }
     if (!pSeansMod) pFiltreSifirla();
-    pSeansMod = true; pSecGun = -1;
+    pSeansMod = true; pKayitMod = false; pSecGun = -1;
     return pdEkleGovde(g, '#/antrenman', 'Bugünkü antrenman · hareket ekle', '<a class="btn ana pd-bitti" href="#/antrenman">Antrenmana dön' + IK.ok + '</a>');
   }
   function ekranProgramEkle(gi) {
     const pr = ptaslakAl(); const g = pr.gunler[gi];
     if (!g) { location.hash = '#/program'; return ''; }
-    if (pSecGun !== gi || pSeansMod) pFiltreSifirla();
-    pSecGun = gi; pSeansMod = false;
+    if (pSecGun !== gi || pSeansMod || pKayitMod) pFiltreSifirla();
+    pSecGun = gi; pSeansMod = false; pKayitMod = false;
     return pdEkleGovde(g, '#/program', esc(g.ad) + ' · hareket ekle', '<a class="btn ana pd-bitti" href="#/program">' + (g.hareketler.length ? 'Bitti · ' + esc(g.ad) + ' · ' + g.hareketler.length + ' hareket' : 'Geri dön') + IK.tik.replace('<svg', '<svg style="fill:none;stroke:currentColor;stroke-width:2.6"') + '</a>');
   }
   function pdEkleGovde(g, geriH, altYazi, bitti) {
@@ -2355,7 +2447,7 @@
     let antr;
     if (S.seans) {
       const sg = S.program.gunler.find((x) => x.id === S.seans.gunId);
-      antr = '<a class="t kobalt genis ana-kutu h150" href="#/antrenman" style="min-height:210px"><div class="k satir"><span>Devam eden antrenman</span><span class="num">' + Math.round((Date.now() - S.seans.baslangic) / 60000) + ' dk</span></div><span class="dev">' + esc(sg ? sg.ad : 'Antrenman') + '<span style="color:var(--koyu)">.</span></span><span class="btn beyaz" style="align-self:flex-start;min-height:44px">Devam et' + IK.ok + '</span></a>';
+      antr = '<a class="t kobalt genis ana-kutu h150" href="#/antrenman" style="min-height:210px"><div class="k satir"><span>Devam eden antrenman</span><span class="num">' + Math.round((Date.now() - S.seans.baslangic) / 60000) + ' dk</span></div><span class="dev">' + esc(sg ? sg.ad : (S.seans.ad || 'Antrenman')) + '<span style="color:var(--koyu)">.</span></span><span class="btn beyaz" style="align-self:flex-start;min-height:44px">Devam et' + IK.ok + '</span></a>';
     } else if (g.antrenman) {
       antr = '<a class="t koyu genis ana-kutu h150" href="#/gecmis/bugun" style="min-height:190px"><span class="k">Bugün tamamlandı</span><span class="dev">' + esc(g.antrenman.ad) + '<span style="color:var(--mavi-gece)">.</span></span><span class="ik num">' + g.antrenman.set + ' set · ' + sayi(g.antrenman.hacim) + ' kg hacim · ' + g.antrenman.dk + ' dk</span></a>';
     } else if (bugunku && !bugunku.hareketler.length) {
@@ -2443,6 +2535,8 @@
       '<div class="uc-menu" role="menu">' +
         mSat('zor', 'Bugün zor · 20 dk', { act: 'basla', ek: ' data-id="' + sg.id + '" data-kisa="1"' }) +
         mSat('duzen', 'Programı düzenle', { href: '#/program' }) +
+        mSat('hafta', 'Kayıtlı antrenmanlar', { href: '#/kayitli' }) +
+        mSat('paylas', 'Bu günü kayıtlılara ekle', { act: 'ka-gunden', ek: ' data-id="' + sg.id + '"' }) +
         mSat('hafta', 'Haftalık plan', { href: '#/haftaplan' }) +
         mSat('paylas', 'Bu günü paylaş', { act: 'gun-paylas', ek: ' data-id="' + sg.id + '"' }) +
         (hesap ? mSat('akis', 'Akışa koy', { act: 'kart-akis', ek: ' data-kart="gun" data-id="' + sg.id + '" data-g="arkadas"' }) : '') +
@@ -2468,7 +2562,8 @@
       '</div>' +
       '<div class="t genis ak-liste' + (akAcik ? ' acik' : '') + '">' + detay + '</div></div>' +
       (bitti ? '<div class="t limon"><span class="k">Bugün ' + esc(bitti.ad) + ' tamamlandı</span><span style="font-weight:700">İstersen yine de yeni bir antrenman başlatabilirsin.</span></div>' : '') +
-      '<button class="btn ana buyuk-btn" data-act="basla" data-id="' + sg.id + '">' + esc(sg.ad) + ' başlat' + IK.ok + '</button>' +
+      '<button class="btn ana buyuk-btn" data-act="basla" data-id="' + sg.id + '">' + esc(sg.ad) + ' başlat' + IK.ok + '</button>' + blokSerit() +
+      '<a class="t genis ka-giris" href="#/kayitli"><span class="yigin" style="gap:2px"><span class="k">Kayıtlı antrenmanlar</span><b>' + ((S.antrKayit || []).length ? (S.antrKayit || []).length + ' kendi antrenmanın + hazır rutinler' : 'Esneme, mobilite, karın, kardiyo ve kendi hazırladıkların') + '</b></span>' + IK.ok + '</a>' +
       (S.jam ? '<a class="t koyu jam-giris" href="#/jam"><span class="k">Jam</span><b>Ortak antrenmandasın · ' + esc(S.jam.kod) + '</b></a>' : '');
   }
 
@@ -2671,11 +2766,14 @@
       hl.map((x, i) => n(i, (hareketBittiMi(s, ks[i]) ? 'bitti' : '') + (s.atlanan && s.atlanan[ks[i]] ? ' atla' : '') + (x.ss && i < hl.length - 1 ? ' ss' : ''), (i + 1) + '. hareket: ' + (D.HAREKET[x.id] || { ad: x.id }).ad)).join('') +
       n(hl.length, 'ek', 'Soğuma') + '</nav>';
   }
-  function odakSetler(l, k, sec, aktifIdx) {
+  // ilk kez yapılan hareket için kısa not: süreli ya da vücut ağırlığıysa kilo demiyoruz
+  function ilkYazi(x) { const h = K.HAREKET[x.id] || {}; const b = birimOf(x); if (b !== 'tekrar') return 'İlk kez yapıyorsun. Rahat nefes al, zorlamadan tut.'; if ((h.ekipman || []).join() === 'vucut') return 'İlk kez yapıyorsun. Önce formuna odaklan.'; return 'İlk kez yapıyorsun. Rahat bir kiloyla başla.'; }
+  function odakSetler(l, k, sec, aktifIdx, x) {
+    const sureli = x && birimOf(x) !== 'tekrar';
     return '<div class="od-setler" role="list" aria-label="Setler">' + l.map((y, i) => {
       const et = setEtiket(l, i); const ok = y.ok && !y.atla;
       const sinif = 'od-set' + (i === sec ? ' su' : '') + (ok ? ' ok' : '') + (y.atla ? ' atla' : '') + (y.tur ? ' ' + y.tur : '') + (i === aktifIdx && i !== sec ? ' sira' : '');
-      const ic = '<span class="od-set-no num">' + et + '</span><span class="od-set-d num">' + (y.atla ? 'atlandı' : (y.kg ? esc(y.kg) : '—') + '×' + (y.tekrar ? esc(y.tekrar) : '—')) + '</span>';
+      const ic = '<span class="od-set-no num">' + et + '</span><span class="od-set-d num">' + (y.atla ? 'atlandı' : sureli && !y.kg ? (y.tekrar ? esc(y.tekrar) : (x.alt || '—')) + ' ' + birimOf(x) : (y.kg ? esc(y.kg) : '—') + '×' + (y.tekrar ? esc(y.tekrar) : '—')) + '</span>';
       return '<button role="listitem" class="' + sinif + '" data-act="' + (y.atla ? 'set-atla' : 'od-set') + '" data-h="' + k + '" data-i="' + i + '" aria-pressed="' + (i === sec) + '" aria-label="' + et + '. set' + (ok ? ', bitti' : '') + (y.atla ? ', atlandı. Geri almak için dokun' : '') + '">' + ic + '</button>';
     }).join('') + '</div>';
   }
@@ -2696,7 +2794,7 @@
       const f = Math.round((kg - (oku(oSet.kg) || 0)) * 100) / 100;
       const hap = !kg ? '' : f > 0 ? '<b class="od-fark art num">+' + sayi(f, 2) + ' kg</b>' : f < 0 ? '<b class="od-fark num">−' + sayi(-f, 2) + ' kg</b>' : '<b class="od-fark num">aynı kilo</b>';
       gecenHtml = ''; void hap;
-    } else if (!once) gecenHtml = '<span class="od-gecen">İlk kez yapıyorsun. Rahat bir kiloyla başla.</span>';
+    } else if (!once) gecenHtml = '<span class="od-gecen">' + ilkYazi(x) + '</span>';
     return '<div class="od-giris" data-h="' + k + '">' +
       '<div class="od-giris-ust"><span class="od-giris-no num">' + no + '</span><span class="od-sayac-nokta" aria-hidden="true">' + calis.map((z, i) => '<i class="' + (i < bitti ? 'ok' : '') + (z === y ? ' su' : '') + '"></i>').join('') + '</span></div>' +
       (sec !== aktifIdx ? '<div class="od-panel-ust"><span class="k">' + (bitmis ? 'Bitti · düzenliyorsun' : 'Önceden yazıyorsun') + '</span>' + (aktifIdx >= 0 ? '<button class="metin-btn kucuk-metin" data-act="od-set-kapat">Sıradaki sete dön</button>' : '') + '</div>' : '') +
@@ -2718,7 +2816,7 @@
     const gecen = once ? once.setler.filter((y) => y.tur !== 'isinma').map((y) => sayi(y.kg, 1) + '×' + y.tekrar) : [];
     return '<div class="od-sayac"><span class="od-sayac-no num">' + no + (su && su.tur !== 'isinma' ? '<i> / ' + calis.length + '</i>' : '') + '</span>' +
       '<span class="od-sayac-nokta" aria-hidden="true">' + calis.map((y, i) => '<i class="' + (i < bitti ? 'ok' : '') + '"></i>').join('') + '</span>' +
-      (gecen.length ? '<span class="od-gecen num">Geçen sefer · ' + gecen.join('  ') + '</span>' : '<span class="od-gecen">İlk kez yapıyorsun. Rahat bir kiloyla başla.</span>') + '</div>';
+      (gecen.length ? '<span class="od-gecen num">Geçen sefer · ' + gecen.join('  ') + '</span>' : '<span class="od-gecen">' + ilkYazi(x) + '</span>') + '</div>';
   }
   function odakMenuHtml(s, x, k, hl, ks, l, aktifIdx, oi) {
     const sat = (act, yazi, ek) => '<button class="od-m" data-act="' + act + '"' + (ek || '') + '>' + yazi + '</button>';
@@ -2829,7 +2927,7 @@
       '<span class="od-hedef num">' + ((x.ss && oi < hl.length - 1) || (oi > 0 && hl[oi - 1] && hl[oi - 1].ss) ? '<b class="od-ss">Süper set ' + (x.ss ? '1' : '2') + '/2</b> ' : '') + (+x.set || 0) + ' × ' + esc(x.tekrar) + (x.rir && takipSeviye() !== 'sade' ? ' · ' + esc(x.rir) : '') + (S.rekor[x.id] ? ' · rekor ' + sayi(S.rekor[x.id].kg, 1) + '×' + S.rekor[x.id].tekrar : '') + '</span>' + hnSatir(x.id) + '</div>' +
       (odIpucu && ipucu ? '<p class="od-ipucu">' + ipucu + '</p>' : artir ? '<p class="od-ipucu">Geçen sefer ' + sayi(sonKg, 1) + ' kg ile hedefi tuttun. Hazırsan <b>' + sayi(oner, 1) + ' kg</b> dene.</p>' : '') +
       '<div class="od-orta' + (giris ? ' od-orta-giris' : '') + (odOnceki && odOnceki !== odSonSec && odOnceki.split(':')[0] === k ? ' od-gecis' : '') + '">' + (giris ? odakGiris(x, k, l, sec, aktifIdx, once) : (hareketGorsel(x.id) || (atlandi ? '' : odakOrta(x, l, sec, once)))) + '</div>' +
-      (atlandi ? '' : odakSetler(l, k, sec, aktifIdx)) +
+      (atlandi ? '' : odakSetler(l, k, sec, aktifIdx, x)) +
       '<div class="od-alt">' + alt + '</div>' +
       '</section>';
     return '<div class="od">' + ust0 + jamSerit() + govde + (odMenu ? odakMenuHtml(s, x, k, hl, ks, l, aktifIdx, oi) : '') + '</div>';
@@ -4889,7 +4987,7 @@
     else if (!parca.length) { html = ekranBugun(); sekme = 'bugun'; }
     else if (parca[0] === 'kurulum') html = ekranKurulum();
     else if (parca[0] === 'plan') { html = ekranPlan(); sekme = 'profil'; }
-    else if (parca[0] === 'program') { html = parca[1] === 'ekle' ? (parca[2] === 'seans' ? ekranSeansEkle() : ekranProgramEkle(+parca[2] || 0)) : ekranProgramDuzen(); sekme = 'antrenman'; }
+    else if (parca[0] === 'program') { html = parca[1] === 'ekle' ? (parca[2] === 'seans' ? ekranSeansEkle() : parca[2] === 'kayit' ? ekranKayitEkle() : ekranProgramEkle(+parca[2] || 0)) : ekranProgramDuzen(); sekme = 'antrenman'; }
     else if (parca[0] === 'antrenman') { html = ekranAntrenman(); sekme = 'antrenman'; }
     else if (parca[0] === 'beslenme') { html = ekranBeslenme(); sekme = 'beslenme'; }
     else if (parca[0] === 'ekle') { html = ekranEkle(parca[1] || 'foto'); sekme = 'beslenme'; }
@@ -4906,6 +5004,7 @@
     else if (parca[0] === 'gorus') { html = ekranGorus(); sekme = 'profil'; }
     else if (parca[0] === 'bildirim' && hesap) { html = ekranBildirim(); sekme = 'profil'; }
     else if (parca[0] === 'arkadas') { html = ekranArkadas(); sekme = 'profil'; }
+    else if (parca[0] === 'kayitli') { html = parca[1] === 'duzen' ? ekranKayitDuzen(decodeURIComponent(parca[2] || 'yeni')) : ekranKayitli(); sekme = 'antrenman'; }
     else if (parca[0] === 'g') {
       const b = parca[1] || '';
       if (!b) html = ekranAkis('akis');
@@ -5125,8 +5224,10 @@
       const setler = {};
       const ara = sonAntrenmanAra(); const oran = donusOran(ara);
       const hl = JSON.parse(JSON.stringify(g.hareketler)); const ks = seansAnahtar({ hareketler: hl });
+      const bh = blokHafta();
+      if (bh && bh.w) hl.forEach((x) => { if (bh.w.set_fark && birimOf(x) === 'tekrar') x.set = Math.max(1, Math.min(8, (+x.set || 3) + bh.w.set_fark)); if (bh.w.rir && birimOf(x) === 'tekrar') x.rir = bh.w.rir; });
       hl.forEach((x, xi) => { setler[ks[xi]] = setOlustur(x, ks[xi], oran); });
-      S.seans = { gunId: g.id, tarih: tarihKey(), baslangic: Date.now(), setler, hareketler: hl, atlanan: {}, donus: oran < 1 ? { ara, oran } : null };
+      S.seans = { blokHafta: bh && bh.w ? bh.n : undefined, gunId: g.id, tarih: tarihKey(), baslangic: Date.now(), setler, hareketler: hl, atlanan: {}, donus: oran < 1 ? { ara, oran } : null };
       if (el.dataset.kisa) { kisalt(S.seans); olay('kisa'); }
       sesHazirla(); seAcik = null; offAcik = false;
       kaydet(true);
@@ -5255,7 +5356,7 @@
       gun(s.tarih).antrenman = Object.assign({ ad: g.ad, set, hacim: Math.round(hacim), dk: dkB, kaslar }, s.kisa ? { kisa: true } : {});
       { const gg = gOku(); (gg.gun[s.tarih] = gg.gun[s.tarih] || []).push(Object.assign({ ad: g.ad, bas: s.baslangic, bit: Date.now(), dk: dkB, set, hacim: Math.round(hacim), isn, kaslar, h: detay, rk: Object.keys(rk), spor: (S.profil && S.profil.spor) || 'fitness' }, s.kisa ? { kisa: 1 } : {}, S.jam ? { jam: 1 } : {}));
         if (gg.bek.indexOf(s.tarih) < 0) gg.bek.push(s.tarih); gYaz(); gecmisGonder(); }
-      S.sonSeans = { tarih: s.tarih, ad: g.ad, set, hacim: Math.round(hacim), dk: dkB, rekor: yeni, kaslar, donus: !!s.donus, kisa: !!s.kisa, hk: hk.slice(0, 8), rk: Object.keys(rk).map((k) => rk[k]).slice(0, 3) }; fbTaslak = null;
+      S.sonSeans = { hl: JSON.parse(JSON.stringify(seansHareket(s))).slice(0, 14), tarih: s.tarih, ad: g.ad, set, hacim: Math.round(hacim), dk: dkB, rekor: yeni, kaslar, donus: !!s.donus, kisa: !!s.kisa, hk: hk.slice(0, 8), rk: Object.keys(rk).map((k) => rk[k]).slice(0, 3) }; fbTaslak = null;
       if (S.jam) S.jamRekor = yeni;
       antrenmanAkisa(S.sonSeans);
       if (s.donus) S.donusYapildi = true;
@@ -5426,6 +5527,7 @@
       toast(t.agri.length ? 'Kaydedildi. Ağrıyan bölgeyi bir sonraki antrenmanda zorlama.' : 'Kaydedildi. Teşekkürler.'); git('#/');
     },
     'fb-gec'() { S.sonSeans = null; fbTaslak = null; kaydet(); git('#/'); },
+    'pd-blok'(el) { pBlok = +el.dataset.deger || 0; const t = document.getElementById('pdAnlat'); if (t) pAnlat = t.value; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
     'pd-kur'() { const t = document.getElementById('pdAnlat'); if (t) pAnlat = t.value; programKur(); },
     'tk-al'(el) {
       const g = gun(); g.takviye = g.takviye || {}; const id = el.dataset.id; const t = (S.takviye || []).find((x) => x.id === id);
@@ -5501,6 +5603,7 @@
     },
     'pd-ekle'(el) {
       if (pSeansMod) { if (!S.seans) return; location.hash = '#/antrenman'; EYLEM['od-ekle-sec'](el); return; }
+      if (pKayitMod) { if (!kaTaslak) return; const y = M.ozelHareket(S.profil || {}, el.dataset.id); if (!y) return; kaTaslak.hareketler.push(y); const sY = window.scrollY; render(); window.scrollTo(0, sY); toast((D.HAREKET[y.id] || { ad: '' }).ad + ' eklendi.'); return; }
       const x = M.ozelHareket(pProfil(), el.dataset.id); if (!x) return;
       const g = ptaslak.gunler[pSecGun]; g.hareketler.push(x); pdAcik.add(pSecGun);
       if (!g.hareketler.some((y) => y.isinma && y !== x) && x.blok === 'ana' && K.HAREKET[x.id].artis > 0 && g.hareketler.filter((y) => y.id === x.id).length === 1) x.isinma = true;
@@ -5655,6 +5758,29 @@
     async 'bk-paylas'() { if (!S.sonSeans) return; try { await gorselPaylas(bitisKarti(S.sonSeans, bkTema()), 'comeback-antrenman.png', 'COMEBACK. antrenmanım'); } catch (e) { toast('Görsel hazırlanamadı.'); } },
     'kas-sec'(el) { kasSec = kasSec === el.dataset.g ? null : el.dataset.g; rekorAcik = false; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
     'rekor-ac'() { rekorAcik = !rekorAcik; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
+    'ka-kat'(el) { kaKat = el.dataset.deger; kaAcik = ''; render(); },
+    'ka-uc'(el) { kaAcik = kaAcik === el.dataset.id ? '' : el.dataset.id; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
+    'ka-basla'(el) { const w = kaBul(el.dataset.id); if (!w || !w.hareketler.length) return; if (S.seans) { toast('Önce devam eden antrenmanı bitir.'); return; } kaBaslat(w); },
+    'ka-kopya'(el) { const w = kaBul(el.dataset.id); if (!w) return; if (!S.antrKayit) S.antrKayit = []; const y = JSON.parse(JSON.stringify(w)); y.id = 'k-' + kimlik(); delete y.hazir; if (!w.hazir) y.ad = (w.ad + ' (kopya)').slice(0, 40); y.t = Date.now(); S.antrKayit.unshift(y); kaydet(true); kaAcik = ''; kaKat = '__ben'; toast('Listene eklendi.'); render(); },
+    'ka-sil'(el) { S.antrKayit = (S.antrKayit || []).filter((x) => x.id !== el.dataset.id); kaydet(true); kaAcik = ''; toast('Silindi.'); render(); },
+    'ka-programa'(el) {
+      const w = kaBul(el.dataset.id); if (!w || !S.program) return; const dolu = new Set(S.program.gunler.map((g) => g.hafta)); let h = [0, 1, 2, 3, 4, 5, 6].find((d) => !dolu.has(d)); if (h == null) { toast('Programında boş gün yok. Önce bir günü kaldır.'); return; }
+      S.program.gunler.push({ id: 'ozel-' + kimlik(), gid: 'ozel', bolge: 'ozel', ad: w.ad.slice(0, 24), hafta: h, hareketler: JSON.parse(JSON.stringify(w.hareketler)) }); S.program.gunler.sort((a, b) => a.hafta - b.hafta); S.profil.gun = S.program.gunler.length; kaydet(true); kaAcik = ''; toast(GUN_AD[h] + ' gününe eklendi.'); render();
+    },
+    'ka-gunden'(el) { const g = S.program && S.program.gunler.find((x) => x.id === el.dataset.id); if (!g) return; if (!S.antrKayit) S.antrKayit = []; S.antrKayit.unshift({ id: 'k-' + kimlik(), ad: g.ad, kat: 'Güç', hareketler: JSON.parse(JSON.stringify(g.hareketler)), t: Date.now() }); kaydet(true); toast(g.ad + ' kayıtlılara eklendi.'); },
+    'ka-sondan'() { const b = S.sonSeans; if (!b || !b.hl) return; if (!S.antrKayit) S.antrKayit = []; S.antrKayit.unshift({ id: 'k-' + kimlik(), ad: b.ad, kat: 'Güç', hareketler: JSON.parse(JSON.stringify(b.hl)), t: Date.now() }); kaydet(true); toast('Kayıtlılara eklendi.'); },
+    'ka-tkat'(el) { if (!kaTaslak) return; kaTaslak.kat = el.dataset.deger; const y = document.getElementById('kaKatYeni'); if (y) y.value = ''; document.querySelectorAll('[data-act="ka-tkat"]').forEach((b) => b.setAttribute('aria-pressed', String(b === el))); },
+    'ka-hr-set'(el) { const x = kaTaslak && kaTaslak.hareketler[+el.dataset.i]; if (!x) return; x.set = Math.max(1, Math.min(10, (+x.set || 1) + (+el.dataset.d))); const sY = window.scrollY; render(); window.scrollTo(0, sY); },
+    'ka-hr-yukari'(el) { const i = +el.dataset.i; const L = kaTaslak && kaTaslak.hareketler; if (!L || i < 1) return; const t = L[i - 1]; L[i - 1] = L[i]; L[i] = t; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
+    'ka-hr-sil'(el) { if (!kaTaslak) return; kaTaslak.hareketler.splice(+el.dataset.i, 1); const sY = window.scrollY; render(); window.scrollTo(0, sY); },
+    'ka-kaydet'() {
+      const T = kaTaslak; if (!T) return; const ad = String(T.ad || '').replace(/[<>]/g, '').trim().slice(0, 40);
+      if (!ad) { toast('Bir ad ver.'); const a = document.getElementById('kaAd'); if (a) a.focus(); return; }
+      if (!T.hareketler.length) { toast('En az bir hareket ekle.'); return; }
+      if (!S.antrKayit) S.antrKayit = []; const kayit = { id: T.id, ad, kat: String(T.kat || 'Diğer').replace(/[<>]/g, '').trim().slice(0, 20) || 'Diğer', hareketler: T.hareketler, t: Date.now() };
+      const i = S.antrKayit.findIndex((x) => x.id === T.id); if (i >= 0) S.antrKayit[i] = kayit; else S.antrKayit.unshift(kayit);
+      kaTaslak = null; pKayitMod = false; kaydet(true); toast('Kaydedildi.'); git('#/kayitli');
+    },
     'hn-ac'(el) { hnSayfa = el.dataset.id; const sY = window.scrollY; render(); window.scrollTo(0, sY); setTimeout(() => { const t = document.getElementById('hnMetin'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 80); },
     'hn-kapat'() { hnSayfa = null; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
     'hn-kaydet'(el) { const t = document.getElementById('hnMetin'); const v = String(t ? t.value : '').replace(/[<>]/g, '').trim().slice(0, 200); if (!S.hNot) S.hNot = {}; if (v) S.hNot[el.dataset.id] = v; else delete S.hNot[el.dataset.id]; kaydet(true); hnSayfa = null; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
@@ -5812,6 +5938,7 @@
         return;
       }
       if (S.seans) S.seans = null;
+      if (pr.blok && !pr.blok.bas) pr.blok.bas = tarihKey(haftaBasi());
       olay('program_ozel'); S.program = pr; S.profil.gun = pr.gunler.length; ptaslak = null; kaydet(true); toast('Programın kaydedildi.'); git('#/antrenman');
     },
     'pd-vazgec'() { if (pHoca) { const id = pHoca.id; pHoca = null; ptaslak = null; git('#/hoca/' + encodeURIComponent(id)); return; } ptaslak = null; git(S.program && S.program.gunler.some((g) => g.hareketler.length) ? '#/antrenman' : '#/profil'); },
@@ -6065,6 +6192,8 @@
     if (el.dataset && el.dataset.in === 'jam-kod') { jamKodGir = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); return; }
     if (el.dataset && el.dataset.in === 'ark-ara') { arkAra(el.value.trim()); return; }
     if (el.dataset && el.dataset.in === 'fb-not') { if (fbTaslak) fbTaslak.not = el.value; return; }
+    if (el.dataset && el.dataset.in === 'ka-ad') { if (kaTaslak) kaTaslak.ad = el.value; return; }
+    if (el.dataset && el.dataset.in === 'ka-kat-yeni') { if (kaTaslak && el.value.trim()) { kaTaslak.kat = el.value.trim(); document.querySelectorAll('[data-act="ka-tkat"]').forEach((b) => b.setAttribute('aria-pressed', 'false')); } return; }
     if (el.dataset && el.dataset.in === 'degis-kalici') { degisKalici = el.checked; return; }
     if (el.id === 'pdAra') {
       pAra = el.value; const yer = document.getElementById('pdListe');

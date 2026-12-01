@@ -90,6 +90,8 @@
       const d = ONLEME_DOZ[h.id];
       Object.assign(o, { set: d[0], alt: d[1], ust: d[2], dinlenme: d[3], birim: d[4], not: d[5] || '', rir: 'kontrollü' });
       if (h.id === 'nordic' && bas) Object.assign(o, { alt: 3, ust: 5 });
+    } else if (h.kalip === 'esneme') {
+      Object.assign(o, { set: 1, alt: 30, ust: 30, birim: 'sn', dinlenme: 10, rir: 'rahat nefes' });
     } else if (h.tip === 's') {
       Object.assign(o, { set: 3, alt: bas ? 20 : 30, ust: bas ? 30 : 45, birim: 'sn', dinlenme: 60, rir: 'kontrollü' });
       if (h.id === 'farmer' || h.id === 'suitcase') Object.assign(o, { alt: 30, ust: 40, not: h.id === 'suitcase' ? 'her el' : '' });
