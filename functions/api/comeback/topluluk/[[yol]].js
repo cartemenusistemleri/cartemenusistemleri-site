@@ -808,7 +808,7 @@ async function onRequestIc(ctx, R) {
     if (p[0] === 'sikayetler' && m === 'GET') {
       if (!admin) return hata('Yetkin yok.', 403);
       const TB = { konu: ['konular', "baslik || ': ' || substr(metin, 1, 200)"], cevap: ['cevaplar', 'substr(metin, 1, 240)'], gonderi: ['gonderi', "'Paylaşım: ' || coalesce(metin, '') || ' ' || coalesce(veri, '')"], yorum: ['yorum', "'Yorum: ' || substr(metin, 1, 240)"] };
-      const r = await db.prepare("SELECT s.tur, s.hedef_id, COUNT(*) adet, MAX(s.zaman) son, group_concat(s.neden, ' · ') nedenler FROM sikayet s WHERE s.durum = 'acik' GROUP BY s.tur, s.hedef_id ORDER BY son DESC LIMIT 100").all();
+      const r = await db.prepare("SELECT s.tur, s.hedef_id, COUNT(*) adet, MAX(s.zaman) son, MIN(s.zaman) ilk, group_concat(s.neden, ' · ') nedenler FROM sikayet s WHERE s.durum = 'acik' GROUP BY s.tur, s.hedef_id ORDER BY son DESC LIMIT 100").all();
       const out = [];
       for (const x of r.results || []) {
         const t = TB[x.tur]; if (!t) continue;

@@ -58,10 +58,41 @@
     document.body.appendChild(el); sinirSus = Date.now() + 1500;
     const b = el.querySelector('.btn'); if (b) b.focus();
   }
+  /* yapay zekâ izni (Apple 5.1.2): veriler Anthropic'e gitmeden önce bir kez açık izin; Hesap ayarından geri alınır */
+  let aiSoru = null;
+  function aiOnaySor() {
+    if (aiSoru) return aiSoru;
+    aiSoru = new Promise((coz) => {
+      let el = document.getElementById('aiOnayKart'); if (el) el.remove();
+      el = document.createElement('div'); el.id = 'aiOnayKart'; el.className = 'sinir-kart';
+      el.innerHTML = '<div class="od-perde" data-ai="hayir"></div><div class="od-sayfa sinir-sayfa" role="alertdialog" aria-modal="true" aria-labelledby="aiOnayB"><span class="od-tutamak" aria-hidden="true"></span>' +
+        '<b class="sinir-b" id="aiOnayB">Yapay zekâ izni<span class="nokta">.</span></b>' +
+        '<span class="sinir-m">Koç, fotoğrafla kalori, program kurma ve yorum özellikleri <b>Anthropic</b>\'in <b>Claude</b> yapay zekâsıyla çalışır. Kullandığında cevabı hazırlamak için şunlar Anthropic\'e (ABD) gönderilir:</span>' +
+        '<div class="sinir-kutu"><span>• Yazdığın mesaj ya da yemek fotoğrafın</span><span>• Yaş, cinsiyet, boy, kilo, hedef ve sakatlık bölgelerin</span><span>• Programın, son antrenmanların ve günlük kalori özetin</span></div>' +
+        '<span class="sinir-m" style="font-size:14px">Yalnızca cevap üretmek için kullanılır; reklam için kullanılmaz, satılmaz. İznini Menü → Hesap ve veriler\'den istediğin zaman geri alabilirsin. <a href="gizlilik.html" target="_blank" rel="noopener" style="color:var(--kobalt)">Gizlilik</a></span>' +
+        '<button class="btn ana buyuk-btn" data-ai="evet">İzin veriyorum</button><button class="metin-btn" data-ai="hayir" style="align-self:center">Şimdi değil</button></div>';
+      document.body.appendChild(el);
+      el.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-ai]'); if (!b) return;
+        if (b.dataset.ai === 'evet') {
+          b.disabled = true;
+          const r = await istek('ai-onay', 'POST', { onay: true }).catch(() => ({ ok: false }));
+          if (!r.ok) { b.disabled = false; toast('Kaydedilemedi. Bağlantını kontrol et.'); return; }
+          if (hesap) hesap.aiOnay = true; el.remove(); coz(true);
+        } else { el.remove(); coz(false); }
+      });
+      const b0 = el.querySelector('.btn'); if (b0) b0.focus();
+    }).then((v) => { aiSoru = null; return v; });
+    return aiSoru;
+  }
+  const aiRed = () => new Response(JSON.stringify({ hata: 'Yapay zekâ özellikleri için izin gerekiyor. Menü → Hesap ve veriler\'den açabilirsin.', aiOnay: false }), { status: 403, headers: { 'content-type': 'application/json' } });
   (function () { // bütün COMEBACK API isteklerinde 429 + sinir gelirse kartı göster
     const asil = window.fetch.bind(window);
     window.fetch = async function (u, o) {
-      const r = await asil(u, o);
+      const aiYol = /\/api\/comeback\/(koc|foto)(\?|$)/.test(String(u && u.url || u));
+      if (aiYol && hesap && !hesap.aiOnay && !(await aiOnaySor())) return aiRed();
+      let r = await asil(u, o);
+      if (aiYol && r.status === 403) { const j0 = await r.clone().json().catch(() => ({})); if (j0.aiOnay === false) { if (hesap) hesap.aiOnay = false; if (!(await aiOnaySor())) return aiRed(); r = await asil(u, o); } }
       try { if (r.status === 429 && String(u && u.url || u).indexOf('/api/comeback/') >= 0) { r.clone().json().then((j) => { if (j && j.sinir) sinirGoster(j); }).catch(() => {}); } } catch (e) { /* yok */ }
       return r;
     };
@@ -534,7 +565,7 @@
   }
   // hesap belgeleri: aydınlatma metni + kullanım koşulları
   const belgeLink = '<span class="metin-btn genis" style="text-align:left;padding-top:0;display:flex;gap:14px;flex-wrap:wrap"><a href="gizlilik.html" target="_blank" rel="noopener" style="color:var(--kobalt)">Aydınlatma metni →</a><a href="kosullar.html" target="_blank" rel="noopener" style="color:var(--kobalt)">Kullanım koşulları →</a></span>';
-  const kosulKutu = '<label class="t genis onay"><input type="checkbox" name="kosul"><span><a href="kosullar.html" target="_blank" rel="noopener" style="color:var(--kobalt)">Kullanım koşullarını</a> okudum ve kabul ediyorum.</span></label>';
+  const kosulKutu = '<label class="t genis onay"><input type="checkbox" name="kosul"><span><a href="kosullar.html" target="_blank" rel="noopener" style="color:var(--kobalt)">Kullanım koşullarını</a> okudum ve kabul ediyorum. Toplulukta uygunsuz içeriğe, tacize ve hakarete sıfır tolerans vardır; şikâyetler 24 saat içinde incelenir.</span></label>';
   // uygulama sürümü: app.js?v= değerinden (destek konuşmalarında hangi sürüm olduğu görülsün)
   const uygSurum = (() => { try { const m = (document.querySelector('script[src*="app.js"]') || {}).src.match(/v=(\d+)/); return m ? m[1] : '?'; } catch (e) { return '?'; } })();
   let beklemeSonuc = null; let beklemeHedef = ''; let beklemeSira = null;
@@ -611,7 +642,7 @@
     else govde = V.hatalar.length ? V.hatalar.map((x) => '<div class="yon-satir"><div class="yigin"><b style="font-size:14px;word-break:break-word">' + esc(x.mesaj) + '</b><span class="ik" style="word-break:break-all">' + esc([x.yer, x.ekran, 'sürüm ' + x.surum].filter(Boolean).join(' · ')) + '</span><span class="ik">' + x.adet + ' kez · ' + x.kisi + ' kişi · son ' + tarih(x.son) + '</span></div></div>').join('') : '<p class="ik">Hata kaydı yok.</p>';
     return ust(geri('#/profil')) +
       '<h1 class="baslik">Yönetim<span class="nokta">.</span></h1>' +
-      '<div class="izgara">' + kutu('Kullanıcı', o.kullanici, 'kobalt') + kutu('Son 7 gün aktif', o.aktif) + kutu('Yeni (7 gün)', o.yeniKullanici) + kutu('Bekleyen', o.bekleyen, o.bekleyen ? 'limon' : '') +
+      '<div class="izgara">' + '<a class="t koyu genis" href="/comeback-yonetim/" target="_blank" rel="noopener" style="flex-direction:row;justify-content:space-between;align-items:center"><span><b>Masaüstü paneli</b><br><span class="ik" style="color:var(--koyu-ikincil)">Şikâyet kuyruğu, hoca başvuruları, kullanıcılar, yapay zekâ maliyeti</span></span>' + IK.ok + '</a>' + kutu('Kullanıcı', o.kullanici, 'kobalt') + kutu('Son 7 gün aktif', o.aktif) + kutu('Yeni (7 gün)', o.yeniKullanici) + kutu('Bekleyen', o.bekleyen, o.bekleyen ? 'limon' : '') +
       '<div class="t genis"><span class="k">İkinci hafta dönüşü</span><span class="orta num">' + (o.donusAday ? Math.round(o.donus / o.donusAday * 100) + '%' : '—') + '</span><span class="ik">' + (o.donusAday ? o.donusAday + ' kişiden ' + o.donus + ' kişi kayıttan 1 hafta sonra hâlâ kullanıyor' : 'Hesap açalı en az 1 hafta olan kullanıcı yok') + '</span></div>' +
       '<div class="t genis"><span class="k">Son 7 günde ne kullanıldı</span>' + ((o.olaylar || []).length ? (o.olaylar || []).map((x) => '<div class="satir num"><span>' + esc(({ antrenman_bitti: 'Antrenman bitirildi', ogun_foto: 'Fotoğrafla öğün', ogun_barkod: 'Barkodla öğün', ogun_liste: 'Listeden öğün', ogun_elle: 'Elle öğün', koc_mesaj: 'Koç mesajı', program_ozel: 'Kendi programını kaydetti', program_yorum: 'Program yorumu', kurulum: 'Kurulum', su: 'Su', paylas: 'Haftalık kart paylaşımı', off_gun: 'Off gün aldı', program_paylas: 'Program gönderdi', program_al: 'Gelen programı aldı', program_kur: 'Yapay zekâya program kurdurdu', antrenman_his: 'Antrenman sonu notu', takviye: 'Takviye işaretledi', siralama: 'Sıralamaya katıldı', jam: 'Jam açtı/katıldı', bplan: 'Beslenme programı hazırladı', gun_degis: 'Antrenman gününü değiştirdi', haftaplan: 'Haftasını planladı' })[x.olay] || x.olay) + '</span><b>' + x.adet + '</b></div>').join('') : '<span class="ik">Henüz kayıt yok.</span>') + '</div>' +
       '<div class="t genis"><span class="k">Yapay zekâ cevapları · son 30 gün</span>' + ((o.aiOy || []).length ? o.aiOy.map((x) => '<div class="satir num"><span>' + ({ koc: 'Koç', yorum: 'Program yorumu', yemek: 'Yemek önerisi', foto: 'Fotoğrafla kalori', kur: 'Program kurma', bplan: 'Beslenme programı' }[x.tur] || x.tur) + '</span><b>' + x.iyi + ' yararlı · ' + x.kotu + ' değil</b></div>').join('') : '<span class="ik">Henüz oy yok.</span>') +
@@ -835,13 +866,56 @@
     });
   }
   const HEDEF_AD = { kas: 'Kas', yag: 'Yağ yakımı', guc: 'Güç', kondisyon: 'Kondisyon' };
+  /* ---------- hoca başvurusu: belge doğrulanmadan hoca rolü verilmez (en az 2. kademe antrenörlük belgesi ya da spor bilimleri diploması) ---------- */
+  const hb = { veri: null, yuk: false, gorsel: '', yeniden: false };
+  const HB_TUR = [['antrenor', 'Antrenörlük belgesi'], ['diploma', 'Spor bilimleri diploması'], ['sertifika', 'Uluslararası sertifika']];
+  function hbYukle() {
+    if (hb.yuk || !hesap) return; hb.yuk = true;
+    istek('hoca-basvuru').then((r) => { hb.yuk = false; hb.veri = r.ok ? r.j : { hata: r.j.hata || 'Yüklenemedi.' }; if (location.hash === '#/hoca-ol') render(); }).catch(() => { hb.yuk = false; hb.veri = { hata: 'Bağlantı kurulamadı.' }; if (location.hash === '#/hoca-ol') render(); });
+  }
+  const hbSonGun = () => { const t = (hb.veri && hb.veri.sonGun) || '2027-01-01'; return new Date(t + 'T00:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }); };
+  function hocaBelgeBant() {
+    if (!hesap || hesap.rol !== 'koc' || hesap.hocaBelge) return '';
+    return '<a class="t koyu genis" href="#/hoca-ol" style="gap:4px"><span class="k">Belgeni yükle</span><b style="font-size:19px">Hocalık artık belgeyle doğrulanıyor.</b><span class="ik" style="color:var(--koyu-ikincil)">En az 2. kademe antrenörlük belgesi ya da spor bilimleri diploması. Son gün ' + hbSonGun() + '.</span></a>';
+  }
+  function hbBelgeYazi(b) { if (!b) return ''; const t = (HB_TUR.find((x) => x[0] === b.tur) || ['', ''])[1]; return [t, b.kademe ? b.kademe + '. kademe' : '', b.brans, b.kurum].filter(Boolean).map(esc).join(' · '); }
+  function ekranHocaOl() {
+    if (!hesap) { location.hash = '#/giris'; return ''; }
+    const bas = ust(geri(hocaMi() ? '#/hoca' : '#/menu/topluluk'), '<span class="alt">Hoca başvurusu</span>') + '<h1 class="baslik">' + (hesap.rol === 'koc' ? 'Belgeni yükle' : 'Hoca ol') + '<span class="nokta">.</span></h1>';
+    if (!hb.veri) { hbYukle(); return bas + iskelet(2); }
+    if (hb.veri.hata) return bas + '<div class="izgara">' + bosEkran('Yüklenemedi', hb.veri.hata, '<button class="btn ana kucuk" data-act="hb-yeniden">Tekrar dene</button>') + '</div>';
+    const b = hb.veri.basvuru; const belge = hesap.hocaBelge || hb.veri.belge;
+    if (belge && (hesap.rol === 'koc' || hesap.rol === 'admin')) return bas + '<div class="izgara"><div class="t kobalt genis" style="gap:6px"><span class="k">Doğrulanmış hoca</span><b style="font-size:24px">Belgen onaylı.</b><span style="opacity:.85;font-size:14px;line-height:1.45">' + hbBelgeYazi(belge) + '</span><a class="btn beyaz" href="#/hoca" style="align-self:flex-start;margin-top:6px">Hoca paneli</a></div></div>';
+    if (b && b.durum === 'bekliyor' && !hb.yeniden) return bas + '<div class="izgara"><div class="t genis" style="gap:6px"><span class="k">Başvurun inceleniyor</span><b style="font-size:20px">Belgeni kontrol ediyoruz.</b><span class="ik">Genelde 1–2 gün sürer. Sonucu e-postayla bildiririz. Gönderim: ' + esc(new Date(b.zaman).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })) + '.</span><button class="metin-btn" data-act="hb-yeniden" style="align-self:flex-start;padding-left:0;color:var(--kobalt)">Belgeyi değiştir</button></div></div>';
+    const alan = (ad, et, ph, ek) => '<label class="t genis alan"><span>' + et + '</span><input name="' + ad + '" maxlength="80" placeholder="' + ph + '"' + (ek || '') + ' style="font-size:18px"></label>';
+    return bas + '<form data-form="hoca-ol" class="izgara" novalidate>' +
+      (b && b.durum === 'reddedildi' ? '<div class="t genis" style="gap:4px"><span class="k">Önceki başvurun onaylanmadı</span><span style="line-height:1.45">' + esc(b.neden || '') + '</span></div>' : '') +
+      (hesap.rol === 'koc' ? '<div class="t genis"><span class="ik" style="font-size:15px;line-height:1.5">Hoca hesabın belge kuralından önce açıldı. Belgeni <b>' + hbSonGun() + '</b> tarihine kadar yükle; yüklenmezse hesabın üye hesabına döner, öğrencilerinin elindeki programlar kalır.</span></div>' : '<div class="t genis"><span class="ik" style="font-size:15px;line-height:1.5">COMEBACK.\'te hoca olmak için belge gerekir: en az <b>2. kademe (Temel Antrenör)</b> antrenörlük belgesi, spor bilimleri / BESYO diploması ya da tanınmış uluslararası sertifika. Belgen yalnızca doğrulama için görülür; karar verildikten sonra silinir.</span></div>') +
+      '<label class="t genis alan"><span>Belge türü</span><select name="tur" style="font-size:17px;border:0;background:transparent;min-height:40px">' + HB_TUR.map((x) => '<option value="' + x[0] + '">' + x[1] + '</option>').join('') + '</select></label>' +
+      '<label class="t genis alan"><span>Kademe · yalnızca antrenörlük belgesinde</span><select name="kademe" style="font-size:17px;border:0;background:transparent;min-height:40px"><option value="">Seç</option><option value="2">2. kademe · Temel Antrenör</option><option value="3">3. kademe · Kıdemli Antrenör</option><option value="4">4. kademe · Baş Antrenör</option><option value="5">5. kademe · Teknik Direktör</option></select></label>' +
+      alan('belgeAd', 'Belgedeki adın soyadın · hesabındakiyle aynı', 'Ad Soyad', ' required autocomplete="name"') +
+      alan('brans', 'Branş', 'Fitness, Vücut Geliştirme…') +
+      alan('kurum', 'Veren kurum ya da üniversite', 'GSB, federasyon ya da üniversite') +
+      alan('belgeNo', 'Belge no ya da e-Devlet barkodu · isteğe bağlı', 'İsteğe bağlı') +
+      '<label class="t genis" style="gap:8px;cursor:pointer"><span class="k">Belgenin fotoğrafı ya da e-Devlet çıktısının ekran görüntüsü</span><input type="file" accept="image/*" data-in="hb-belge" class="hb-dosya" style="position:absolute;width:1px;height:1px;opacity:0"><span class="btn cerceve" style="align-self:flex-start;min-height:44px">' + (hb.gorsel ? 'Başka görsel seç' : 'Görsel seç') + '</span><img id="hbOnizle" alt="Belge önizlemesi" style="max-width:100%;border-radius:14px;' + (hb.gorsel ? '' : 'display:none') + '" src="' + (hb.gorsel || '') + '"></label>' +
+      '<p class="hata genis" id="formHata" role="alert" hidden></p>' +
+      '<button class="btn ana buyuk-btn genis" type="submit">Başvuruyu gönder' + IK.ok + '</button></form>';
+  }
+  async function hbKucult(file) {
+    const img = await createImageBitmap(file);
+    const s0 = Math.min(1, 1600 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * s0); c.height = Math.round(img.height * s0);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    let q = 0.82; let d = c.toDataURL('image/jpeg', q); while (d.length > 1300000 && q > 0.4) { q -= 0.12; d = c.toDataURL('image/jpeg', q); }
+    return d;
+  }
   function ekranHoca(id) {
     if (!hocaMi()) { location.hash = '#/profil'; return ''; }
     if (id) return ekranHocaOgrenci(id);
     if (!hp.liste) { hpYukle(); return ust(geri('#/'), '<span class="alt">Hoca paneli</span>') + '<h1 class="baslik">Öğrencilerim<span class="nokta">.</span></h1>' + iskelet(3); }
     return ust(geri('#/')) +
       '<h1 class="baslik">Öğrencilerim<span class="nokta">.</span></h1>' +
-      '<div class="izgara"><div class="t kobalt genis" style="gap:6px"><span class="k">Davet kodun</span><span class="dev num" style="font-size:52px;letter-spacing:.06em">' + esc(hp.kod || '—') + '</span><span style="opacity:.85;font-size:14px;line-height:1.45">Öğrencin uygulamada Menü → Topluluk ayarları → Hocam alanına bu kodu yazınca sana bağlanır.</span>' +
+      '<div class="izgara">' + hocaBelgeBant() + '<div class="t kobalt genis" style="gap:6px"><span class="k">Davet kodun</span><span class="dev num" style="font-size:52px;letter-spacing:.06em">' + esc(hp.kod || '—') + '</span><span style="opacity:.85;font-size:14px;line-height:1.45">Öğrencin uygulamada Menü → Topluluk ayarları → Hocam alanına bu kodu yazınca sana bağlanır.</span>' +
       '<div class="satir" style="gap:8px;justify-content:flex-start"><button class="btn beyaz" data-act="hp-kod-paylas" style="min-height:42px">Paylaş</button><button class="metin-btn" data-act="hp-kod-yenile" style="color:#fff;opacity:.85">Kodu yenile</button></div></div>' +
       (hp.liste.length ? hp.liste.map((o) => '<a class="t genis" href="#/hoca/' + encodeURIComponent(o.id) + '" style="gap:4px"><div class="satir"><b style="font-size:20px">' + esc(o.ad) + '</b><span class="etiket">' + (+o.haftalik || 0) + ' / ' + ((+o.gun) || '?') + ' bu hafta</span></div><span class="ik">' + esc([HEDEF_AD[o.hedef] || '', o.kilo ? sayi(o.kilo, 1) + ' kg' : '', o.program || ''].filter(Boolean).join(' · ')) + '</span><span class="ik">Son antrenman: ' + (o.son_antrenman ? esc(o.son_antrenman.tarih + ' · ' + o.son_antrenman.ad) : 'henüz yok') + '</span></a>').join('') : '<div class="t bos genis"><b>Henüz öğrencin yok.</b><span class="ik">Kodunu öğrencilerinle paylaş.</span></div>') +
       '</div>';
@@ -1960,7 +2034,8 @@
     const ik = (yon) => '<svg viewBox="0 0 24 24" aria-hidden="true"' + (yon < 0 ? ' style="transform:rotate(180deg)"' : '') + '><path d="M7 10v10H4V10zM7 10l4-7c1.4 0 2.3 1 2 2.4L12.4 9H18a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 16.8 20H7"/></svg>';
     return '<div class="ai-oy' + (koyu ? ' koyu' : '') + '"><span>' + (v ? (v > 0 ? 'Teşekkürler!' : 'Teşekkürler, iyileştireceğiz.') : 'Yararlı mıydı?') + '</span>' +
       '<button data-act="ai-oy" data-tur="' + tur + '" data-anahtar="' + esc(anahtar) + '" data-oy="1" data-ornek="' + esc(String(ornek || '').slice(0, 300)) + '" aria-pressed="' + (v > 0) + '" aria-label="Yararlı">' + ik(1) + '</button>' +
-      '<button data-act="ai-oy" data-tur="' + tur + '" data-anahtar="' + esc(anahtar) + '" data-oy="-1" data-ornek="' + esc(String(ornek || '').slice(0, 300)) + '" aria-pressed="' + (v < 0) + '" aria-label="Yararlı değil">' + ik(-1) + '</button></div>';
+      '<button data-act="ai-oy" data-tur="' + tur + '" data-anahtar="' + esc(anahtar) + '" data-oy="-1" data-ornek="' + esc(String(ornek || '').slice(0, 300)) + '" aria-pressed="' + (v < 0) + '" aria-label="Yararlı değil">' + ik(-1) + '</button>' +
+      '<button data-act="ai-bildir" data-tur="' + tur + '" data-anahtar="' + esc(anahtar) + '" data-ornek="' + esc(String(ornek || '').slice(0, 300)) + '" aria-label="Bu cevabı bildir" title="Uygunsuz ya da tehlikeli cevabı bildir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></button></div>';
   }
   const kisaKimlik = (t) => { let h = 0; const s0 = String(t || ''); for (let i = 0; i < s0.length; i++) h = (h * 31 + s0.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 
@@ -4587,6 +4662,8 @@
       hesap ? (grindIzin() ? mSatir('#/g', 'topluluk', 'COMEBACK. Grind', 'Akış, Keşfet, etkinlik, mesajlar, profil', 'kobalt') : mSatir('#/topluluk', 'topluluk', 'Akış ve gruplar', 'Arkadaşların, Keşfet, grup, etkinlik, forum')) : '',
       hesap ? mSatir('#/arkadas', 'kisi', 'Arkadaşlar', sos.istek ? sos.istek + ' yeni istek' : 'Ekle, istekleri gör', sos.istek ? 'limon' : '', sos.istek) : '',
       hocaMi() ? mSatir('#/hoca', 'ogrenci', 'Hoca paneli', 'Öğrencilerin, programlar, antrenmanlar') : '',
+      hesap && hesap.rol === 'koc' && !hesap.hocaBelge ? mSatir('#/hoca-ol', 'kosul', 'Belgeni yükle', 'Son gün ' + hbSonGun(), 'koyu') : '',
+      hesap && (hesap.rol === 'uye') ? mSatir('#/hoca-ol', 'ogrenci', 'Hoca ol', 'Belgeni yükle, doğrulanmış hoca ol') : '',
       mSatir('#/topluluk/rehber', 'plan', 'Rehber', 'Her kas grubu için kısa yazılar'),
       hesap ? mSatir('#/ayar/topluluk', 'gizlilik', 'Akışta kim görsün', (GORUNUR.find((x) => x[0] === akisAyar()) || ['', ''])[1]) : ''
     ]) + hocaKutu().replace('class="t h130"', 'class="t genis"');
@@ -4740,6 +4817,7 @@
       ic =
       (hesap ? '<div class="t genis satir" style="flex-direction:row"><div class="yigin" style="min-width:0"><span class="k">Hesap</span><b style="overflow:hidden;text-overflow:ellipsis">' + esc(hesap.eposta) + '</b><span class="ik">Kayıtların hesabında saklanıyor.</span></div><button class="btn cerceve" data-act="cikis" style="min-height:44px;flex-shrink:0">Çıkış yap</button></div>' : '') +
       hesapDegisKutu() +
+      (hesap ? '<div class="t genis satir" style="flex-direction:row"><div class="yigin" style="min-width:0"><span class="k">Yapay zekâ izni</span><b>' + (hesap.aiOnay ? 'Açık' : 'Kapalı') + '</b><span class="ik">Koç, fotoğrafla kalori ve program kurma için verilerin Anthropic\'e (ABD) gider.</span></div><button class="btn cerceve" data-act="ai-izin" style="min-height:44px;flex-shrink:0">' + (hesap.aiOnay ? 'Kapat' : 'Aç') + '</button></div>' : '') +
       '<div class="genis" style="display:flex;flex-direction:column;margin-top:18px">' + (veriAcik ? veri : '<div class="mn-kutu">' + veri + '</div>') + '</div>' +
       '<div class="genis hesap-alt"><a href="#/gorus">Yardım ve görüş</a><a href="gizlilik.html" target="_blank" rel="noopener">Gizlilik</a><a href="kosullar.html" target="_blank" rel="noopener">Kullanım koşulları</a></div>' +
       '';
@@ -5036,6 +5114,7 @@
     else if (parca[0] === 'bgecmis') { html = ekranBesGecmis(parca[1]); sekme = 'beslenme'; }
     else if (parca[0] === 'kisi' && parca[1]) { if (parca[2] === 'onizle' && sonRota !== parca.join('/')) delete kisiOnbellek[decodeURIComponent(parca[1])]; html = ekranKisi(decodeURIComponent(parca[1]), parca[2] === 'onizle'); sekme = 'profil'; }
     else if (parca[0] === 'koc') { html = ekranKoc(); sekme = 'bugun'; }
+    else if (parca[0] === 'hoca-ol') { if (sonRota !== 'hoca-ol') { hb.veri = null; hb.yeniden = false; } html = ekranHocaOl(); sekme = 'profil'; }
     else if (parca[0] === 'hoca-avatar') { html = ekranHocaAvatar(); sekme = 'profil'; }
     else if (parca[0] === 'hoca') { html = ekranHoca(parca[1] ? decodeURIComponent(parca[1]) : null); sekme = 'profil'; }
     else if (parca[0] === 'hoca-program') { html = ekranHocaProgram(); sekme = 'bugun'; }
@@ -5557,6 +5636,20 @@
     'tk-hazir'(el) { S.takviye = (S.takviye || []).concat([{ id: kimlik(), ad: el.dataset.ad, doz: el.dataset.doz || '', zaman: '' }]); kaydet(true); render(); toast(el.dataset.ad + ' eklendi.'); },
     'tk-duzen'(el) { tkDuzen = el.dataset.id || null; render(); },
     'tk-sil'(el) { const l = S.takviye || []; const i = l.findIndex((x) => x.id === el.dataset.id); if (i < 0) return; const x = l.splice(i, 1)[0]; kaydet(true); render(); geriAl(x.ad + ' listeden çıktı.', () => { (S.takviye = S.takviye || []).splice(i, 0, x); }); },
+    async 'ai-bildir'(el) {
+      const neden = prompt('Bu cevapta ne yanlış? (uygunsuz, tehlikeli, yanlış bilgi…)', '');
+      if (neden === null) return;
+      S.aiOy = S.aiOy || {}; S.aiOy[el.dataset.anahtar] = -1; kaydet();
+      const r = hesap ? await istek('ai-oy', 'POST', { tur: el.dataset.tur, oy: -1, bildir: true, neden: String(neden).slice(0, 200), ornek: el.dataset.ornek }).catch(() => ({ ok: false })) : { ok: false };
+      toast(r.ok ? 'Bildirildi. 24 saat içinde inceliyoruz.' : 'Gönderilemedi. Yardım ve görüş\'ten yazabilirsin.');
+      const sY = window.scrollY; render(); window.scrollTo(0, sY);
+    },
+    'ai-izin'() {
+      if (!hesap) return;
+      if (hesap.aiOnay) { istek('ai-onay', 'POST', { onay: false }).then((r) => { if (r.ok) { hesap.aiOnay = false; toast('Yapay zekâ izni kaldırıldı. Bu özellikleri kullanmak istediğinde yeniden sorarız.'); render(); } else toast('Olmadı. Bir daha dene.'); }); return; }
+      aiOnaySor().then((v) => { if (v) { toast('İzin verildi.'); render(); } });
+    },
+    'hb-yeniden'() { hb.yeniden = true; render(); },
     'ai-oy'(el) {
       S.aiOy = S.aiOy || {}; const a = el.dataset.anahtar; const oy = +el.dataset.oy;
       if (S.aiOy[a] === oy) return; S.aiOy[a] = oy; kaydet();
@@ -6247,6 +6340,9 @@
     if (e.target.dataset && e.target.dataset.hat && /^\d{2}:\d{2}$/.test(e.target.value)) { S.ayar = S.ayar || {}; const a = hatAyar(); a[e.target.dataset.hat] = e.target.value; S.ayar.hat = a; kaydet(true); hatEsitle(true); toast('Hatırlatıcı saati ' + e.target.value + '.'); return; }
     if (e.target.dataset && e.target.dataset.in === 'avatar' && e.target.files[0]) { kirpAc(e.target.files[0]); e.target.value = ''; return; }
     if (e.target.dataset && e.target.dataset.in === 'foto' && e.target.files[0]) fotoAnaliz(e.target.files[0]);
+    if (e.target.dataset && e.target.dataset.in === 'hb-belge' && e.target.files[0]) {
+      hbKucult(e.target.files[0]).then((d) => { hb.gorsel = d; const im = document.getElementById('hbOnizle'); if (im) { im.src = d; im.style.display = ''; } }).catch(() => toast('Görsel okunamadı. Başka bir fotoğraf dene.'));
+    }
     if (e.target.dataset && e.target.dataset.in === 'vucut-foto' && e.target.files[0]) {
       const a = tarihKey() + '_' + fotoAci;
       kucultBlob(e.target.files[0], 1200).then((b) => fotoIslem('yaz', a, b).then(() => { if (fotoUrl[a]) URL.revokeObjectURL(fotoUrl[a]); fotoUrl[a] = URL.createObjectURL(b); fotoListe = Array.from(new Set((fotoListe || []).concat(a))).sort(); toast('Fotoğraf bu cihaza kaydedildi.'); render(); }))
@@ -6321,6 +6417,20 @@
       const metin = String(v.metin || '').trim(); if (!metin) return;
       const ta = f.querySelector('textarea'); if (ta) ta.value = '';
       tistek('mesaj/' + encodeURIComponent(tp.mesajId), 'POST', { metin }).then(async (r) => { if (!r.ok) { if (ta) ta.value = metin; toast(r.j.hata || 'Gönderilemedi.'); return; } const r2 = await tistek('mesaj/' + encodeURIComponent(tp.mesajId)); if (r2.ok) tp.mesaj = r2.j; const a = document.getElementById('kocAkis'); if (a) { a.innerHTML = mesajAkis(); kocKaydir(); } mk.liste = null; });
+      return;
+    }
+    if (f.dataset.form === 'hoca-ol') {
+      const hataG = (m) => { const h = document.getElementById('formHata'); if (h) { h.textContent = m; h.hidden = false; h.scrollIntoView({ block: 'center', behavior: 'smooth' }); } };
+      const g = { tur: v.tur, kademe: v.kademe || '', belgeAd: String(v.belgeAd || '').trim(), brans: String(v.brans || '').trim(), kurum: String(v.kurum || '').trim(), belgeNo: String(v.belgeNo || '').trim(), gorsel: hb.gorsel };
+      if (g.tur === 'antrenor' && !g.kademe) return hataG('Antrenörlük belgesinin kademesini seç (en az 2. kademe).');
+      if (!g.belgeAd) return hataG('Belgedeki adını soyadını yaz.');
+      if (!g.gorsel) return hataG('Belgenin fotoğrafını ya da e-Devlet çıktısını ekle.');
+      const btn = f.querySelector('button[type=submit]'); if (btn) btn.disabled = true;
+      istek('hoca-basvuru', 'POST', g).then((r) => {
+        if (btn) btn.disabled = false;
+        if (!r.ok) return hataG(r.j.hata || 'Gönderilemedi. Bir daha dene.');
+        hb.veri = null; hb.gorsel = ''; hb.yeniden = false; toast('Başvurun alındı. Sonucu e-postayla bildireceğiz.'); render(); window.scrollTo(0, 0);
+      }).catch(() => { if (btn) btn.disabled = false; hataG('Bağlantı kurulamadı.'); });
       return;
     }
     if (f.dataset.form === 'yon-hoca') { istek('yonetim/rol', 'POST', { eposta: String(v.eposta || '').trim(), rol: 'koc' }).then((r) => { toast(r.ok ? 'Artık hoca.' : (r.j.hata || 'Olmadı. Bir daha dene.')); if (r.ok) { yon.veri = null; render(); } }); return; }

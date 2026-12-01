@@ -1,5 +1,6 @@
 // COMEBACK. — hesap ve veri eşitleme
 import { gmailGonder } from '../../eposta.js';
+import { AI_KULLANIM_SQL } from '../ai-ortak.js';
 //   POST /api/comeback/hesap/basvuru { ad, eposta, sifre, yetiskin, riza, saglikRiza, kaynak, json } → beta başvurusu (hesap + profil; onaylanınca giriş)
 //   POST /api/comeback/hesap/kayit   { ad, eposta, sifre, yetiskin, riza, saglikRiza }
 //   POST /api/comeback/hesap/sil     { sifre, neden? }  → hesap ve bütün kayıtlar kalıcı silinir (neden isimsiz görüş olarak kalır)
@@ -9,6 +10,10 @@ import { gmailGonder } from '../../eposta.js';
 //   POST /api/comeback/hesap/gorus   { tur, metin, ekran }  (girişsiz de olur)
 //   POST /api/comeback/hesap/bekleme { ad, eposta, hedef, kaynak }  → kapalı beta bekleme listesi
 //   POST /api/comeback/hesap/hata    { mesaj, yer, ekran, surum }  → istemci hata kaydı
+//   POST ai-onay { onay } → yapay zekâ veri aktarımı onayı (ver / geri al)
+//   GET|POST hoca-basvuru → hoca olmak için belge başvurusu (en az 2. kademe antrenörlük belgesi, spor bilimleri diploması ya da tanınmış sertifika)
+//   POST sil-web { eposta, sifre, neden } → uygulama olmadan, web sayfasından hesap silme (Google Play şartı)
+//   Yönetim (rol admin): GET yonetim/hoca-basvurular · GET yonetim/hoca-belge/<id> · POST yonetim/hoca-karar { id, karar, neden } · GET yonetim/ai · GET yonetim/kullanicilar?q=
 //   Yönetim (rol admin): GET yonetim/ozet · GET yonetim/bekleme · POST yonetim/onay { eposta, durum } · GET yonetim/gorusler · GET yonetim/hatalar
 //   POST /api/comeback/hesap/giris   { eposta, sifre }
 //   POST /api/comeback/hesap/cikis
@@ -130,6 +135,8 @@ function hesapSilAdimlari(db, id) {
     db.prepare('DELETE FROM sifre_sifirla WHERE kullanici_id = ?').bind(id),
     db.prepare('DELETE FROM eposta_degis WHERE kullanici_id = ?').bind(id),
     db.prepare('DELETE FROM hatirlat WHERE kullanici_id = ?').bind(id),
+    db.prepare('DELETE FROM hoca_basvuru WHERE kullanici_id = ?').bind(id),
+    db.prepare('DELETE FROM ai_kullanim WHERE kullanici_id = ?').bind(id),
     db.prepare('DELETE FROM kullanicilar WHERE id = ?').bind(id)
   ];
 }
@@ -173,7 +180,10 @@ async function uyelikTablo(db) {
   await db.prepare('CREATE TABLE IF NOT EXISTS ceza (id INTEGER PRIMARY KEY AUTOINCREMENT, kullanici_id TEXT NOT NULL, tur TEXT NOT NULL, bitis INTEGER, neden TEXT, zaman INTEGER NOT NULL, goruldu INTEGER NOT NULL DEFAULT 0)').run();
   await db.prepare('CREATE TABLE IF NOT EXISTS dm (a TEXT NOT NULL, b TEXT NOT NULL, gonderen_id TEXT NOT NULL, metin TEXT NOT NULL, zaman INTEGER NOT NULL, okundu INTEGER NOT NULL DEFAULT 0)').run();
   await db.prepare('CREATE TABLE IF NOT EXISTS eposta_degis (token_hash TEXT PRIMARY KEY, kullanici_id TEXT NOT NULL, yeni TEXT NOT NULL, bitis INTEGER NOT NULL, olusturma INTEGER NOT NULL)').run();
-  for (const kol of ['bio TEXT', 'ilgi TEXT', 'vitrin TEXT', 'unvan TEXT', 'acik TEXT', 'kosul_onay INTEGER']) { try { await db.prepare('ALTER TABLE kullanicilar ADD COLUMN ' + kol).run(); } catch (e) { /* zaten var */ } }
+  // hoca belge başvurusu (1 Aralık): belge görseli yalnızca karar verilene kadar tutulur, sonra silinir
+  await db.prepare('CREATE TABLE IF NOT EXISTS hoca_basvuru (id INTEGER PRIMARY KEY AUTOINCREMENT, kullanici_id TEXT NOT NULL, tur TEXT NOT NULL, brans TEXT, kademe TEXT, kurum TEXT, belge_no TEXT, belge_ad TEXT, gorsel TEXT, durum TEXT NOT NULL DEFAULT \'bekliyor\', neden TEXT, zaman INTEGER NOT NULL, karar_zaman INTEGER)').run();
+  await db.prepare(AI_KULLANIM_SQL).run();
+  for (const kol of ['bio TEXT', 'ilgi TEXT', 'vitrin TEXT', 'unvan TEXT', 'acik TEXT', 'kosul_onay INTEGER', 'hoca_belge TEXT', 'ai_onay INTEGER']) { try { await db.prepare('ALTER TABLE kullanicilar ADD COLUMN ' + kol).run(); } catch (e) { /* zaten var */ } }
   uyelikHazir = true;
 }
 const HOSGELDIN_GUN = 14;
@@ -251,6 +261,16 @@ async function bilgiPostasi(env, kime, ad0, konu, metin) {
       '<p style="font-size:16px;line-height:1.5">Merhaba ' + ad + ',</p><p style="font-size:16px;line-height:1.5">' + String(metin).replace(/[<>&]/g, '') + '</p></div>';
     await gmailGonder(env, { to: kime, subject: konu, html, text: 'Merhaba ' + ad + ',\n\n' + metin + '\n\nCOMEBACK.', name: 'COMEBACK.' });
   } catch (e) { /* bildirim gitmese de işlem tamam */ }
+}
+// Belgesi doğrulanmamış eski hocalara süre (1 Aralık 2026 kararı: 30 gün)
+const HOCA_SON_GUN = '2027-01-01';
+// Yapay zekâ fiyatı (milyon jeton başına $, girdi/çıktı). COMEBACK_AI_FIYAT ortam değişkeniyle JSON olarak değiştirilebilir: {"model":[girdi,cikti]}
+const AI_FIYAT = { 'claude-haiku-5-5': [0.10, 0.50] };
+function aiFiyat(env, model) {
+  let ek = {}; try { ek = JSON.parse(env.COMEBACK_AI_FIYAT || '{}') || {}; } catch (e) { /* bozuk */ }
+  const t = Object.assign({}, AI_FIYAT, ek); const m = String(model || '');
+  const k = Object.keys(t).sort((a, b) => b.length - a.length).find((x) => m === x || m.indexOf(x) === 0);
+  return k ? t[k] : null;
 }
 const EPOSTA = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
 
@@ -333,6 +353,20 @@ async function onRequestIc(ctx, R) {
       await db.prepare('UPDATE kullanicilar SET kosul_onay = ? WHERE id = ?').bind(simdi, id).run();
       const token = await oturumAc(db, id);
       return json({ kullanici: { id, ad, eposta, rol: 'uye' } }, 201, { 'set-cookie': cerezYaz(token, OTURUM_SN) });
+    }
+
+    // Web'den hesap silme: uygulamayı silmiş biri de hesabını ve bütün verisini kaldırabilsin (Google Play şartı)
+    if (yol === 'sil-web' && m === 'POST') {
+      const g = await govde(req); if (!g) return hata('Geçersiz istek.', 400);
+      const eposta = String(g.eposta || '').trim().toLowerCase(); const sifre = String(g.sifre || '');
+      if (!(await sinir(db, R, 'silweb:' + ip, 5, 3600)) || !(await sinir(db, R, 'silweb-e:' + eposta, 5, 3600))) return hata('Çok fazla deneme. Bir saat sonra tekrar dene.', 429);
+      const k = await db.prepare('SELECT id, rol, sifre_hash, tuz FROM kullanicilar WHERE eposta = ?').bind(eposta).first();
+      if (!k || !esit(await sifreHash(sifre, k.tuz), k.sifre_hash)) return hata('E-posta ya da şifre hatalı.', 401);
+      if (k.rol === 'admin') return hata('Yönetici hesabı buradan silinmez.', 403);
+      const neden = String(g.neden || '').trim().replace(/[<>]/g, '').slice(0, 600);
+      if (neden) { try { await db.prepare('INSERT INTO gorusler (kullanici_id, tur, metin, ekran, cihaz, zaman) VALUES (NULL, ?, ?, ?, ?, ?)').bind('diger', 'Hesabını web\'den sildi · ' + neden, 'hesap-sil-web', '', Date.now()).run(); } catch (e) { /* görüş yazılamasa da silme sürer */ } }
+      await db.batch(hesapSilAdimlari(db, k.id));
+      return json({ ok: true }, 200, { 'set-cookie': cerezYaz('', 0) });
     }
 
     if (yol === 'giris' && m === 'POST') {
@@ -482,6 +516,7 @@ async function onRequestIc(ctx, R) {
           onayli: await say("SELECT COUNT(*) n FROM bekleme WHERE durum = 'onayli'"),
           gorus: await say('SELECT COUNT(*) n FROM gorusler WHERE zaman > ?', hafta),
           hata: await say('SELECT COUNT(*) n FROM hatalar WHERE zaman > ?', hafta),
+          hocaBasvuru: await say("SELECT COUNT(*) n FROM hoca_basvuru WHERE durum = 'bekliyor'"),
           // ikinci hafta dönüşü: 7–28 gün önce kayıt olanlardan, kayıttan 7 gün sonra hâlâ veri yazanlar
           donusAday: await say('SELECT COUNT(*) n FROM kullanicilar WHERE olusturma < ? AND olusturma > ?', hafta, Date.now() - 28 * 864e5),
           donus: await say('SELECT COUNT(*) n FROM kullanicilar k JOIN veriler v ON v.kullanici_id = k.id WHERE k.olusturma < ? AND k.olusturma > ? AND v.guncelleme > k.olusturma + 7 * 86400000', hafta, Date.now() - 28 * 864e5),
@@ -567,6 +602,67 @@ async function onRequestIc(ctx, R) {
         const r = await db.prepare('SELECT mesaj, yer, ekran, surum, COUNT(*) adet, MAX(zaman) son, COUNT(DISTINCT kullanici_id) kisi FROM hatalar GROUP BY mesaj, yer ORDER BY son DESC LIMIT 100').all();
         return json({ liste: r.results || [] });
       }
+      // hoca belge başvuruları: bekleyenler + son kararlar + belgesi olmayan eski hocalar
+      if (alt === 'hoca-basvurular' && m === 'GET') {
+        const r = await db.prepare("SELECT b.id, b.tur, b.brans, b.kademe, b.kurum, b.belge_no, b.belge_ad, b.durum, b.neden, b.zaman, b.karar_zaman, (b.gorsel IS NOT NULL) gorsel_var, k.ad, k.eposta, k.kullanici_adi, k.rol FROM hoca_basvuru b JOIN kullanicilar k ON k.id = b.kullanici_id ORDER BY CASE b.durum WHEN 'bekliyor' THEN 0 ELSE 1 END, b.zaman DESC LIMIT 200").all();
+        const e = await db.prepare("SELECT k.ad, k.eposta, k.kullanici_adi, k.olusturma, (SELECT COUNT(*) FROM hoca_ogrenci ho WHERE ho.koc_id = k.id AND ho.durum = 'aktif') ogrenci FROM kullanicilar k WHERE k.rol = 'koc' AND k.hoca_belge IS NULL ORDER BY k.ad").all();
+        return json({ liste: r.results || [], belgesiz: e.results || [], sonGun: HOCA_SON_GUN });
+      }
+      if (alt.indexOf('hoca-belge/') === 0 && m === 'GET') {
+        const b = await db.prepare('SELECT gorsel FROM hoca_basvuru WHERE id = ?').bind(parseInt(alt.slice(11), 10) || 0).first();
+        const gm = b && /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(b.gorsel || '');
+        if (!gm) return hata('Belge görseli yok (karar verildiyse silinmiştir).', 404);
+        const bin = Uint8Array.from(atob(gm[2]), (c) => c.charCodeAt(0));
+        return new Response(bin, { headers: { 'content-type': gm[1], 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
+      }
+      if (alt === 'hoca-karar' && m === 'POST') {
+        const g = await govde(req); if (!g) return hata('Geçersiz istek.', 400);
+        const id = parseInt(g.id, 10) || 0; const karar = g.karar === 'onay' ? 'onay' : g.karar === 'ret' ? 'ret' : null;
+        if (!id || !karar) return hata('Geçersiz istek.', 400);
+        const b = await db.prepare('SELECT b.*, k.ad, k.eposta, k.rol FROM hoca_basvuru b JOIN kullanicilar k ON k.id = b.kullanici_id WHERE b.id = ?').bind(id).first();
+        if (!b) return hata('Başvuru bulunamadı.', 404);
+        const neden = String(g.neden || '').replace(/[<>]/g, '').trim().slice(0, 300);
+        const simdi = Date.now();
+        if (karar === 'onay') {
+          const belge = JSON.stringify({ tur: b.tur, brans: b.brans || '', kademe: b.kademe || '', kurum: b.kurum || '', zaman: simdi });
+          const adim = [
+            db.prepare("UPDATE hoca_basvuru SET durum = 'onayli', gorsel = NULL, neden = ?, karar_zaman = ? WHERE id = ?").bind(neden || null, simdi, id),
+            db.prepare('UPDATE kullanicilar SET hoca_belge = ? WHERE id = ?').bind(belge, b.kullanici_id)
+          ];
+          if (b.rol === 'uye') adim.push(db.prepare("UPDATE kullanicilar SET rol = 'koc' WHERE id = ?").bind(b.kullanici_id));
+          await db.batch(adim);
+          await bilgiPostasi(env, b.eposta, b.ad, 'COMEBACK. · hoca başvurun onaylandı', 'Belgen doğrulandı. Artık COMEBACK.\'te doğrulanmış hocasın. Profil\'inde Hoca paneli açıldı; öğrencilerine kodunu gönderebilirsin. Make the COMEBACK.');
+        } else {
+          if (!neden) return hata('Reddetme nedenini yaz; kullanıcıya gider.', 400);
+          await db.prepare("UPDATE hoca_basvuru SET durum = 'reddedildi', gorsel = NULL, neden = ?, karar_zaman = ? WHERE id = ?").bind(neden, simdi, id).run();
+          await bilgiPostasi(env, b.eposta, b.ad, 'COMEBACK. · hoca başvurun hakkında', 'Hoca başvurun şu an onaylanmadı. Neden: ' + neden + ' Eksikleri tamamlayıp uygulamadan yeniden başvurabilirsin.');
+        }
+        return json({ ok: true });
+      }
+      // yapay zekâ kullanımı ve tahmini maliyet: son 30 gün günlük, bu ay türe göre, bu ay en çok kullanan 10 hesap
+      if (alt === 'ai' && m === 'GET') {
+        const bugun = bugunTR(); const ay = bugun.slice(0, 7); const otuz = gunEkle(bugun, -29);
+        const mal = (x) => { const f = aiFiyat(env, x.model); return f ? (x.girdi * f[0] + x.cikti * f[1]) / 1e6 : null; };
+        const topla = (liste, anahtar) => {
+          const o = {}; for (const x of liste) { const k = x[anahtar]; const v = o[k] || (o[k] = { [anahtar]: k, istek: 0, girdi: 0, cikti: 0, maliyet: 0, fiyatsiz: false }); v.istek += x.istek; v.girdi += x.girdi; v.cikti += x.cikti; const c = mal(x); if (c == null) v.fiyatsiz = true; else v.maliyet += c; }
+          return Object.values(o);
+        };
+        const gunluk = (await db.prepare('SELECT gun, model, SUM(istek) istek, SUM(girdi) girdi, SUM(cikti) cikti FROM ai_kullanim WHERE gun >= ? GROUP BY gun, model').bind(otuz).all()).results || [];
+        const tur = (await db.prepare('SELECT tur, model, SUM(istek) istek, SUM(girdi) girdi, SUM(cikti) cikti FROM ai_kullanim WHERE gun >= ? GROUP BY tur, model').bind(ay + '-01').all()).results || [];
+        const kisi = (await db.prepare('SELECT a.kullanici_id, a.model, SUM(a.istek) istek, SUM(a.girdi) girdi, SUM(a.cikti) cikti FROM ai_kullanim a WHERE a.gun >= ? GROUP BY a.kullanici_id, a.model').bind(ay + '-01').all()).results || [];
+        const kisiT = topla(kisi, 'kullanici_id').sort((a, b) => b.maliyet - a.maliyet || b.istek - a.istek);
+        const ilk = kisiT.slice(0, 10);
+        for (const x of ilk) { const k = await db.prepare('SELECT ad, kullanici_adi, rol FROM kullanicilar WHERE id = ?').bind(x.kullanici_id).first(); x.ad = k ? (k.kullanici_adi ? '@' + k.kullanici_adi : k.ad) : 'Silinmiş'; x.rol = k ? k.rol : ''; }
+        const ayT = topla(tur, 'tur');
+        const toplam = ayT.reduce((a, x) => ({ istek: a.istek + x.istek, maliyet: a.maliyet + x.maliyet, girdi: a.girdi + x.girdi, cikti: a.cikti + x.cikti }), { istek: 0, maliyet: 0, girdi: 0, cikti: 0 });
+        return json({ gunluk: topla(gunluk, 'gun').sort((a, b) => (a.gun < b.gun ? -1 : 1)), tur: ayT.sort((a, b) => b.maliyet - a.maliyet), kisi: ilk, ay: toplam, kisiSay: kisiT.length, ortalama: kisiT.length ? toplam.maliyet / kisiT.length : 0, fiyat: AI_FIYAT });
+      }
+      // kullanıcı arama (e-posta, ad, kullanıcı adı)
+      if (alt === 'kullanicilar' && m === 'GET') {
+        const q = (new URL(req.url).searchParams.get('q') || '').trim().toLowerCase().replace(/[%_]/g, '').slice(0, 60); const L = '%' + q + '%';
+        const r = await db.prepare("SELECT k.id, k.ad, k.eposta, k.kullanici_adi, k.rol, k.olusturma, k.hoca_belge, k.ai_onay, (SELECT guncelleme FROM veriler v WHERE v.kullanici_id = k.id) son, (SELECT COUNT(*) FROM ceza c WHERE c.kullanici_id = k.id) ceza FROM kullanicilar k WHERE ?1 = '' OR lower(k.eposta) LIKE ?2 OR lower(k.ad) LIKE ?2 OR lower(coalesce(k.kullanici_adi, '')) LIKE ?2 ORDER BY k.olusturma DESC LIMIT 100").bind(q, L).all();
+        return json({ liste: (r.results || []).map((x) => Object.assign(x, { hoca_belge: jsonOku(x.hoca_belge, null), ai_onay: !!x.ai_onay })) });
+      }
       return hata('Bulunamadı.', 404);
     }
 
@@ -576,7 +672,9 @@ async function onRequestIc(ctx, R) {
       const g = await govde(req); if (!g) return hata('Geçersiz istek.', 400);
       const tur = String(g.tur || ''); if (['koc', 'yorum', 'yemek', 'foto', 'kur', 'bplan'].indexOf(tur) < 0) return hata('Geçersiz.', 400);
       if (!(await sinir(db, R, 'aioy:' + kim.id, 40, 3600))) return hata('Çok fazla oy.', 429);
-      await db.prepare('INSERT INTO ai_oy (kullanici_id, tur, oy, ornek, zaman) VALUES (?, ?, ?, ?, ?)').bind(kim.id, tur, Number(g.oy) > 0 ? 1 : -1, String(g.ornek || '').replace(/[<>]/g, '').slice(0, 300), Date.now()).run();
+      // "Bildir": uygunsuz/tehlikeli yapay zekâ cevabı (Apple 1.2: yapay zekâ çıktısı da şikâyet edilebilir) → yönetimde öne çıkar
+      const ornek = (g.bildir ? 'BİLDİRİLDİ · ' + String(g.neden || '').replace(/[<>]/g, '').slice(0, 200) + ' — ' : '') + String(g.ornek || '').replace(/[<>]/g, '').slice(0, 300);
+      await db.prepare('INSERT INTO ai_oy (kullanici_id, tur, oy, ornek, zaman) VALUES (?, ?, ?, ?, ?)').bind(kim.id, tur, g.bildir ? -2 : Number(g.oy) > 0 ? 1 : -1, ornek.slice(0, 520), Date.now()).run();
       return json({ ok: true });
     }
 
@@ -593,13 +691,49 @@ async function onRequestIc(ctx, R) {
 
     if (yol === 'ben' && m === 'GET') {
       if (!kim) return hata('Giriş yapılmamış.', 401);
-      let ek = {}; try { const p = await db.prepare('SELECT bio, ilgi, vitrin, unvan FROM kullanicilar WHERE id = ?').bind(kim.id).first(); if (p) ek = { bio: p.bio || '', ilgi: jsonOku(p.ilgi, []), vitrin: p.vitrin || '', unvan: p.unvan || (kim.rol === 'koc' ? 'koc' : '') }; } catch (e) { /* sütunlar henüz yok */ }
+      let ek = {}; try { const p = await db.prepare('SELECT bio, ilgi, vitrin, unvan, ai_onay, hoca_belge FROM kullanicilar WHERE id = ?').bind(kim.id).first(); if (p) ek = { bio: p.bio || '', ilgi: jsonOku(p.ilgi, []), vitrin: p.vitrin || '', unvan: p.unvan || (kim.rol === 'koc' ? 'koc' : ''), aiOnay: !!p.ai_onay, hocaBelge: jsonOku(p.hoca_belge, null) }; } catch (e) { /* sütunlar henüz yok */ }
       return json({ kullanici: Object.assign({}, kim, ek, { uyelik: await uyelikOku(db, kim) }) });
     }
     if (!kim) return hata('Giriş yapılmamış.', 401);
 
     // Üyelik: 30 gün antrenman yoksa askı; ara vermeden önce mazeret; askıdan Comeback ile dönülür
     if (yol === 'uyelik' && m === 'GET') return json({ uyelik: await uyelikOku(db, kim) });
+
+    // Yapay zekâ onayı: veriler Anthropic'e gitmeden önce kullanıcı açıkça onaylar; Profil'den geri alınabilir
+    if (yol === 'ai-onay' && m === 'POST') {
+      const g = await govde(req) || {};
+      await db.prepare('UPDATE kullanicilar SET ai_onay = ? WHERE id = ?').bind(g.onay ? Date.now() : null, kim.id).run();
+      return json({ ok: true, aiOnay: !!g.onay });
+    }
+
+    // Hoca başvurusu: belge doğrulanmadan hoca rolü verilmez (Batu kararı, 1 Aralık 2026)
+    if (yol === 'hoca-basvuru' && m === 'GET') {
+      const b = await db.prepare('SELECT tur, brans, kademe, kurum, durum, neden, zaman, karar_zaman FROM hoca_basvuru WHERE kullanici_id = ? ORDER BY zaman DESC LIMIT 1').bind(kim.id).first();
+      const p = await db.prepare('SELECT hoca_belge FROM kullanicilar WHERE id = ?').bind(kim.id).first();
+      return json({ basvuru: b || null, belge: jsonOku(p && p.hoca_belge, null), sonGun: HOCA_SON_GUN });
+    }
+    if (yol === 'hoca-basvuru' && m === 'POST') {
+      if (kim.rol === 'demo') return hata('Demo hesapla başvuru yapılmaz.', 403);
+      if (!(await sinir(db, R, 'hocab:' + kim.id, 4, 86400))) return hata('Bugün yeterince başvuru gönderdin. Yarın tekrar dene.', 429);
+      const g = await govde(req); if (!g) return hata('Geçersiz istek.', 400);
+      const tur = ['antrenor', 'diploma', 'sertifika'].indexOf(g.tur) >= 0 ? g.tur : null;
+      const t = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n);
+      const brans = t(g.brans, 60), kurum = t(g.kurum, 80), belgeNo = t(g.belgeNo, 60), belgeAd = t(g.belgeAd, 80); const kademe = t(g.kademe, 2);
+      if (!tur) return hata('Belge türünü seç.', 400);
+      if (!belgeAd) return hata('Belgedeki adını soyadını yaz.', 400);
+      if (tur === 'antrenor' && ['2', '3', '4', '5'].indexOf(kademe) < 0) return hata('Antrenörlük belgesi en az 2. kademe (Temel Antrenör) olmalı.', 400);
+      if (!brans && tur !== 'diploma') return hata('Branşını yaz (ör. Fitness, Vücut Geliştirme).', 400);
+      if (!kurum) return hata(tur === 'diploma' ? 'Mezun olduğun üniversiteyi yaz.' : 'Belgeyi veren kurumu yaz.', 400);
+      const gm = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.exec(String(g.gorsel || ''));
+      if (!gm) return hata('Belgenin fotoğrafını ya da ekran görüntüsünü ekle.', 400);
+      if (String(g.gorsel).length > 1400000) return hata('Görsel çok büyük. Daha küçük bir fotoğraf dene.', 413);
+      // bekleyen eski başvuru varsa yenisiyle değişir
+      await db.batch([
+        db.prepare("DELETE FROM hoca_basvuru WHERE kullanici_id = ? AND durum = 'bekliyor'").bind(kim.id),
+        db.prepare('INSERT INTO hoca_basvuru (kullanici_id, tur, brans, kademe, kurum, belge_no, belge_ad, gorsel, durum, zaman) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(kim.id, tur, brans, tur === 'antrenor' ? kademe : '', kurum, belgeNo, belgeAd, String(g.gorsel), 'bekliyor', Date.now())
+      ]);
+      return json({ ok: true });
+    }
     if (yol === 'uyelik/mazeret' && m === 'POST') {
       const g = await govde(req); if (!g) return hata('Geçersiz istek.', 400);
       if (MUAF.has(kim.rol)) return hata('Hesabın için gerekmiyor.', 400);

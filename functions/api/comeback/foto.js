@@ -7,6 +7,7 @@
 //   COMEBACK_FOTO_LIMIT isteğe bağlı, üye başına günlük analiz sayısı, varsayılan 10
 // Günlük sayaç: D1 giris_deneme tablosu (atomik), anahtar "ai-foto:<kullanıcı>:<gün>"
 
+import { aiOnayVar, kullanimYaz, ONAY_YOK } from './ai-ortak.js';
 const json = (veri, durum = 200) => new Response(JSON.stringify(veri), {
   status: durum, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
 });
@@ -57,6 +58,7 @@ async function askidaMi(env, k) {
 const geceYarisi = () => { const t = Date.now() + 3 * 3600e3; return t - (t % 864e5) + 864e5 - 3 * 3600e3; };
 async function sinir(env, anahtar, limit, R) {
   const db = env.COMEBACK_DB; if (!db) return false;
+  if (R && R.sinirsiz && anahtar.indexOf('ai-toplam:') !== 0) return true; // demo hesap (mağaza incelemesi): kişisel sınır yok
   const yarin = Date.now() + 30 * 3600e3;
   const r = await db.prepare('INSERT INTO giris_deneme (anahtar, sayi, bitis) VALUES (?1, 1, ?2) ON CONFLICT(anahtar) DO UPDATE SET sayi = sayi + 1 RETURNING sayi').bind(anahtar, yarin).first();
   const ok = !!r && r.sayi <= limit;
@@ -86,6 +88,8 @@ async function isle(ctx) {
   const ben = await kimlik(env, request);
   if (!ben) return json({ hata: 'Fotoğraf analizi için giriş yap.' }, 401);
   if (await askidaMi(env, ben)) return json({ hata: 'Üyeliğin askıda. Comeback ile geri dönünce fotoğraf analizi de açılır.', askida: true }, 403);
+  if (ben.rol === 'demo') R.sinirsiz = true;
+  if (!(await aiOnayVar(env.COMEBACK_DB, ben.id))) return json(ONAY_YOK, 403);
   const gun = bugunTR();
   if (!(await sinir(env, 'ai-foto:' + ben.id + ':' + gun, Math.min(parseInt(env.COMEBACK_FOTO_LIMIT || '10', 10) || 10, 10), R))) return json({ hata: 'Bugünkü fotoğraf analizi hakkın doldu. Yarın tekrar deneyebilir ya da elle ekleyebilirsin.' }, 429);
   // maliyet sigortası: koçla ortak günlük toplam yapay zekâ çağrısı
@@ -112,6 +116,7 @@ async function isle(ctx) {
   if (!yanit.ok) return json({ hata: 'Analiz şu an yapılamıyor. Biraz sonra tekrar dene.' }, 422);
 
   const veri = await yanit.json().catch(() => null);
+  if (veri) await kullanimYaz(env, { tur: 'foto', uid: ben.id }, veri.model || env.COMEBACK_FOTO_MODEL || env.COMEBACK_AI_MODEL || 'claude-haiku-5-5', veri.usage);
   const metin = veri && Array.isArray(veri.content) ? veri.content.filter((c) => c.type === 'text').map((c) => c.text).join('') : '';
   const bas = metin.indexOf('{'), son = metin.lastIndexOf('}');
   let sonuc;
