@@ -80,6 +80,20 @@ const MTUR = { antrenman: 'Antrenman sayısı', set: 'Toplam set', su: 'Su (L)',
 const kodUret = () => { const h = 'ABCDEFGHJKLMNPRSTUVYZ23456789'; const a = new Uint8Array(6); crypto.getRandomValues(a); return Array.from(a).map((x) => h[x % h.length]).join(''); };
 
 // Grind (29 Kasım): gönderi yorumları, arkadaş mesajları, gizli profil, etkinlik şehri. Hesap silmede hesap/[[yol]].js siler.
+// Grind'de paylaşılan program: yalnız ad, günler, hareket kimlikleri, set/tekrar/dinlenme ve kısa not. Kilo, sağlık, kayıt yok.
+function progTemiz(p0) {
+  if (!p0 || !Array.isArray(p0.gunler)) return null;
+  const n = (v, a, b) => Math.max(a, Math.min(b, Math.round(Number(v) || 0)));
+  const BIR = ['tekrar', 'sn', 'dk', 'm']; const yz = (v, k) => temiz(v, k).replace(/[<>]/g, '');
+  const gunler = p0.gunler.slice(0, 7).map((d, i) => ({
+    ad: yz(d && d.ad, 24) || 'Gün ' + (i + 1), hafta: n(d && d.hafta, 0, 6),
+    hareketler: (d && Array.isArray(d.hareketler) ? d.hareketler : []).slice(0, 30).filter((x) => x && /^[a-z0-9_]{2,40}$/.test(String(x.id))).map((x) => ({
+      id: String(x.id), set: n(x.set, 1, 10), tekrar: yz(x.tekrar, 9), birim: BIR.indexOf(x.birim) >= 0 ? x.birim : 'tekrar',
+      alt: n(x.alt, 0, 999), ust: n(x.ust, 0, 999), dinlenme: n(x.dinlenme, 0, 600), blok: yz(x.blok, 12), rir: yz(x.rir, 20), not: yz(x.not, 60), isinma: !!x.isinma
+    }))
+  })).filter((d) => d.hareketler.length);
+  return gunler.length ? { ad: yz(p0.ad, 40) || 'Program', gunler } : null;
+}
 let sosyalHazir = false;
 async function sosyalTablo(db) {
   if (sosyalHazir) return;
@@ -88,6 +102,8 @@ async function sosyalTablo(db) {
   await db.prepare('CREATE TABLE IF NOT EXISTS dm (a TEXT NOT NULL, b TEXT NOT NULL, gonderen_id TEXT NOT NULL, metin TEXT NOT NULL, zaman INTEGER NOT NULL, okundu INTEGER NOT NULL DEFAULT 0)').run();
   await db.prepare('CREATE INDEX IF NOT EXISTS dm_cift ON dm (a, b, zaman)').run();
   try { await db.prepare('ALTER TABLE kullanicilar ADD COLUMN gizli_profil INTEGER').run(); } catch (e) { /* zaten var */ }
+  // profilde en üstte duran tek paylaşım (3 Aralık). Sütun kullanıcı satırında: hesap silinince kendiliğinden gider.
+  try { await db.prepare('ALTER TABLE kullanicilar ADD COLUMN sabit_gonderi INTEGER').run(); } catch (e) { /* zaten var */ }
   // denetim: profil ve mesaj şikâyetleri (kanıtla), cezalar (uyarı, süreli ve kalıcı uzaklaştırma)
   await db.prepare('CREATE TABLE IF NOT EXISTS rapor (id INTEGER PRIMARY KEY AUTOINCREMENT, tur TEXT NOT NULL, eden TEXT NOT NULL, hedef_kullanici TEXT NOT NULL, neden TEXT, kanit TEXT, zaman INTEGER NOT NULL, durum TEXT NOT NULL DEFAULT \'acik\')').run();
   await db.prepare('CREATE TABLE IF NOT EXISTS ceza (id INTEGER PRIMARY KEY AUTOINCREMENT, kullanici_id TEXT NOT NULL, tur TEXT NOT NULL, bitis INTEGER, neden TEXT, zaman INTEGER NOT NULL, goruldu INTEGER NOT NULL DEFAULT 0)').run();
@@ -241,8 +257,8 @@ async function onRequestIc(ctx, R) {
     const ARK_CTE = "WITH ark AS (SELECT CASE WHEN a = ?1 THEN b ELSE a END k FROM arkadas WHERE (a = ?1 OR b = ?1) AND durum = 'tamam'), grp AS (SELECT DISTINCT u2.kullanici_id k FROM grup_uye u1 JOIN grup_uye u2 ON u1.grup_id = u2.grup_id WHERE u1.kullanici_id = ?1) ";
     const GORUR = "(g.kullanici_id = ?1 OR g.gorunur = 'herkes' OR (g.gorunur = 'arkadas' AND (g.kullanici_id IN (SELECT k FROM ark) OR g.kullanici_id IN (SELECT k FROM grp))) OR (g.gorunur = 'grup' AND g.kullanici_id IN (SELECT k FROM grp)))";
     const ENGEL = '(g.kullanici_id NOT IN (SELECT engellenen_id FROM engel WHERE kullanici_id = ?1) AND g.kullanici_id NOT IN (SELECT kullanici_id FROM engel WHERE engellenen_id = ?1))';
-    const GSEC = 'SELECT g.id, g.kullanici_id, g.tur, g.veri, g.metin, g.gorunur, g.gorsel, g.zaman, g.saygi, g.gizli, k.ad, k.kullanici_adi, k.vitrin, k.unvan, k.rol, k.foto_v, k.gizli_profil, (SELECT 1 FROM saygi WHERE gonderi_id = g.id AND kullanici_id = ?1) ben FROM gonderi g JOIN kullanicilar k ON k.id = g.kullanici_id ';
-    const gYaz = (x) => { let v = {}; try { v = JSON.parse(x.veri || '{}') || {}; } catch (e) { /* bozuk */ } return Object.assign({ id: x.id, kid: x.kullanici_id, ad: gorunen(x.ad), kadi: x.kullanici_adi || null, tur: x.tur, veri: v, metin: x.metin || '', gorunur: x.gorunur, gorsel: !!x.gorsel, zaman: x.zaman, saygi: x.saygi || 0, sen: !!x.ben, benim: x.kullanici_id === kim.id, fid: x.foto_v ? x.kullanici_id : undefined, fv: x.foto_v || undefined }, rz(x)); };
+    const GSEC = 'SELECT g.id, g.kullanici_id, g.tur, g.veri, g.metin, g.gorunur, g.gorsel, g.zaman, g.saygi, g.gizli, k.ad, k.kullanici_adi, k.vitrin, k.unvan, k.rol, k.foto_v, k.gizli_profil, k.sabit_gonderi, (SELECT 1 FROM saygi WHERE gonderi_id = g.id AND kullanici_id = ?1) ben FROM gonderi g JOIN kullanicilar k ON k.id = g.kullanici_id ';
+    const gYaz = (x) => { let v = {}; try { v = JSON.parse(x.veri || '{}') || {}; } catch (e) { /* bozuk */ } return Object.assign({ id: x.id, kid: x.kullanici_id, ad: gorunen(x.ad), kadi: x.kullanici_adi || null, tur: x.tur, veri: v, metin: x.metin || '', gorunur: x.gorunur, gorsel: !!x.gorsel, zaman: x.zaman, saygi: x.saygi || 0, sen: !!x.ben, benim: x.kullanici_id === kim.id, sabit: !!x.sabit_gonderi && x.sabit_gonderi === x.id, fid: x.foto_v ? x.kullanici_id : undefined, fv: x.foto_v || undefined }, rz(x)); };
     const kisiYaz = (x) => Object.assign({ id: x.id, ad: gorunen(x.ad), kadi: x.kullanici_adi || null, fid: x.foto_v ? x.id : undefined, fv: x.foto_v || undefined }, rz(x));
     const KSEC = 'k.id, k.ad, k.kullanici_adi, k.vitrin, k.unvan, k.rol, k.foto_v';
     const arkDurum = async (o) => { const r = await db.prepare('SELECT a, durum FROM arkadas WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)').bind(kim.id, o, o, kim.id).first(); return !r ? 'yok' : r.durum === 'tamam' ? 'tamam' : r.a === kim.id ? 'giden' : 'gelen'; };
@@ -299,15 +315,20 @@ async function onRequestIc(ctx, R) {
       return json(Object.assign({ liste: l, son: l.length === 20 ? l[19].zaman : null }, ek));
     }
     if (p[0] === 'gonderi' && !p[1] && m === 'POST') {
-      const g = await govde(req) || {}; const tur = ['antrenman', 'kart', 'yazi'].indexOf(g.tur) >= 0 ? g.tur : '';
+      const g = await govde(req) || {}; const tur = ['antrenman', 'kart', 'yazi', 'program'].indexOf(g.tur) >= 0 ? g.tur : '';
       const gorunur = ['herkes', 'arkadas', 'grup'].indexOf(g.gorunur) >= 0 ? g.gorunur : 'arkadas';
       if (!tur) return hata('Geçersiz.', 400);
       if (!(await sinir(db, R, 'gonderi:' + kim.id, 20, 86400))) return hata('Bugün yeterince paylaştın.', 429);
-      const metin = temiz(g.metin, tur === 'yazi' ? 1000 : 280).replace(/[<>]/g, ''); if (acikMetinHata(metin)) return hata(acikMetinHata(metin), 400);
+      const metin = temiz(g.metin, tur === 'yazi' ? 1000 : tur === 'program' ? 500 : 280).replace(/[<>]/g, ''); if (acikMetinHata(metin)) return hata(acikMetinHata(metin), 400);
       if (tur === 'yazi' && metin.length < 2) return hata('Bir şey yaz.', 400);
       const v = g.veri || {}; let veri;
       if (tur === 'antrenman') veri = { ad: temiz(v.ad, 40), dk: sayiN(v.dk, 0, 600), set: sayiN(v.set, 0, 200), hacim: sayiN(v.hacim, 0, 200000), rekor: sayiN(v.rekor, 0, 50), hareket: (Array.isArray(v.hareket) ? v.hareket : []).slice(0, 4).map((x) => temiz(x, 40)) };
       else if (tur === 'yazi') veri = {};
+      else if (tur === 'program') {
+        veri = { program: progTemiz(v.program) }; if (!veri.program) return hata('Programda hareket yok.', 400);
+        const pm = [veri.program.ad].concat(veri.program.gunler.map((d) => d.ad + ' ' + d.hareketler.map((h) => h.not).join(' '))).join(' ');
+        if (acikMetinHata(pm)) return hata(acikMetinHata(pm), 400);
+      }
       else veri = { baslik: temiz(v.baslik, 60) };
       let gorsel = null;
       if (g.gorsel) { const mt = String(g.gorsel).match(/^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/=]+$/); if (!mt || g.gorsel.length > 700000) return hata('Görsel uygun değil.', 400); gorsel = g.gorsel; }
@@ -316,6 +337,7 @@ async function onRequestIc(ctx, R) {
       if (tur === 'antrenman') { const ayni = await db.prepare("SELECT id FROM gonderi WHERE kullanici_id = ? AND tur = 'antrenman' AND zaman > ? AND veri = ?").bind(kim.id, simdi - 3600e3, JSON.stringify(veri)).first(); if (ayni) return json({ id: ayni.id }); }
       const r = await db.prepare('INSERT INTO gonderi (kullanici_id, tur, veri, metin, gorunur, gorsel, zaman) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id').bind(kim.id, tur, JSON.stringify(veri), metin || null, gorunur, gorsel ? 1 : 0, simdi).first();
       if (gorsel) await db.prepare('INSERT INTO gonderi_gorsel (gonderi_id, veri) VALUES (?, ?)').bind(r.id, gorsel).run();
+      if (g.sabit === true) await db.prepare('UPDATE kullanicilar SET sabit_gonderi = ? WHERE id = ?').bind(r.id, kim.id).run();
       return json({ id: r.id });
     }
     if (p[0] === 'gonderi' && p[1]) {
@@ -364,9 +386,15 @@ async function onRequestIc(ctx, R) {
         if (n && n.n >= 3) await db.prepare('UPDATE yorum SET gizli = 1 WHERE id = ?').bind(yid).run();
         return json({ ok: true });
       }
+      if (p[2] === 'sabit' && m === 'POST') {
+        if (x.kullanici_id !== kim.id) return hata('Yalnızca kendi paylaşımını sabitleyebilirsin.', 403);
+        const g = await govde(req) || {}; const ac = g.sabit === true;
+        await db.prepare('UPDATE kullanicilar SET sabit_gonderi = ? WHERE id = ?').bind(ac ? id : null, kim.id).run();
+        return json({ sabit: ac });
+      }
       if (p[2] === 'sil' && m === 'POST') {
         if (x.kullanici_id !== kim.id && !admin) return hata('Silemezsin.', 403);
-        await db.batch([db.prepare('DELETE FROM yorum WHERE gonderi_id = ?').bind(id), db.prepare('DELETE FROM saygi WHERE gonderi_id = ?').bind(id), db.prepare('DELETE FROM gonderi_gorsel WHERE gonderi_id = ?').bind(id), db.prepare('DELETE FROM gonderi WHERE id = ?').bind(id)]);
+        await db.batch([db.prepare('UPDATE kullanicilar SET sabit_gonderi = NULL WHERE id = ? AND sabit_gonderi = ?').bind(x.kullanici_id, id), db.prepare('DELETE FROM yorum WHERE gonderi_id = ?').bind(id), db.prepare('DELETE FROM saygi WHERE gonderi_id = ?').bind(id), db.prepare('DELETE FROM gonderi_gorsel WHERE gonderi_id = ?').bind(id), db.prepare('DELETE FROM gonderi WHERE id = ?').bind(id)]);
         return json({ ok: true });
       }
       if (p[2] === 'sikayet' && m === 'POST') {
@@ -532,7 +560,7 @@ async function onRequestIc(ctx, R) {
     }
     if (p[0] === 'profil' && m === 'GET') {
       const id = String(url.searchParams.get('id') || '').slice(0, 64);
-      const k = await db.prepare('SELECT id, ad, kullanici_adi, foto_v, bio, ilgi, vitrin, unvan, rol, acik, gizli_profil FROM kullanicilar WHERE id = ?').bind(id).first();
+      const k = await db.prepare('SELECT id, ad, kullanici_adi, foto_v, bio, ilgi, vitrin, unvan, rol, acik, gizli_profil, sabit_gonderi FROM kullanicilar WHERE id = ?').bind(id).first();
       if (!k) return hata('Bulunamadı.', 404);
       const eng = await db.prepare('SELECT 1 FROM engel WHERE (kullanici_id = ? AND engellenen_id = ?) OR (kullanici_id = ? AND engellenen_id = ?)').bind(kim.id, k.id, k.id, kim.id).first();
       if (eng) return hata('Bulunamadı.', 404);
@@ -541,9 +569,9 @@ async function onRequestIc(ctx, R) {
       const ark = k.id === kim.id ? 'ben' : await (async () => { const r = await db.prepare('SELECT a, durum FROM arkadas WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)').bind(kim.id, k.id, k.id, kim.id).first(); return !r ? 'yok' : r.durum === 'tamam' ? 'tamam' : r.a === kim.id ? 'giden' : 'gelen'; })();
       const an = await db.prepare("SELECT COUNT(*) n FROM arkadas WHERE (a = ? OR b = ?) AND durum = 'tamam'").bind(k.id, k.id).first();
       const gl = await db.prepare("WITH ark AS (SELECT CASE WHEN a = ?1 THEN b ELSE a END k FROM arkadas WHERE (a = ?1 OR b = ?1) AND durum = 'tamam'), grp AS (SELECT DISTINCT u2.kullanici_id k FROM grup_uye u1 JOIN grup_uye u2 ON u1.grup_id = u2.grup_id WHERE u1.kullanici_id = ?1) " +
-        "SELECT g.id, g.tur, g.veri, g.metin, g.gorsel, g.zaman, g.saygi, (SELECT 1 FROM saygi WHERE gonderi_id = g.id AND kullanici_id = ?1) ben FROM gonderi g WHERE g.kullanici_id = ?2 AND g.gizli = 0 AND (g.kullanici_id = ?1 OR g.gorunur = 'herkes' OR (g.gorunur = 'arkadas' AND (?2 IN (SELECT k FROM ark) OR ?2 IN (SELECT k FROM grp))) OR (g.gorunur = 'grup' AND ?2 IN (SELECT k FROM grp))) ORDER BY g.zaman DESC LIMIT 12").bind(kim.id, k.id).all();
+        "SELECT g.id, g.tur, g.veri, g.metin, g.gorsel, g.zaman, g.saygi, (SELECT 1 FROM saygi WHERE gonderi_id = g.id AND kullanici_id = ?1) ben FROM gonderi g WHERE g.kullanici_id = ?2 AND g.gizli = 0 AND (g.kullanici_id = ?1 OR g.gorunur = 'herkes' OR (g.gorunur = 'arkadas' AND (?2 IN (SELECT k FROM ark) OR ?2 IN (SELECT k FROM grp))) OR (g.gorunur = 'grup' AND ?2 IN (SELECT k FROM grp))) ORDER BY (g.id = ?3) DESC, g.zaman DESC LIMIT 12").bind(kim.id, k.id, k.sabit_gonderi || 0).all();
       const kapali = !!k.gizli_profil && ark !== 'tamam' && k.id !== kim.id && !admin;
-      const gonderi = kapali ? [] : (gl.results || []).map((x) => { let v = {}; try { v = JSON.parse(x.veri || '{}') || {}; } catch (e) { /* bozuk */ } return { id: x.id, kid: k.id, ad: gorunen(k.ad), tur: x.tur, veri: v, metin: x.metin || '', gorsel: !!x.gorsel, zaman: x.zaman, saygi: x.saygi || 0, sen: !!x.ben, benim: k.id === kim.id }; });
+      const gonderi = kapali ? [] : (gl.results || []).map((x) => { let v = {}; try { v = JSON.parse(x.veri || '{}') || {}; } catch (e) { /* bozuk */ } return { id: x.id, kid: k.id, ad: gorunen(k.ad), tur: x.tur, veri: v, metin: x.metin || '', gorsel: !!x.gorsel, zaman: x.zaman, saygi: x.saygi || 0, sen: !!x.ben, benim: k.id === kim.id, sabit: !!k.sabit_gonderi && x.id === k.sabit_gonderi }; });
       return json({ kisi: Object.assign({ id: k.id, ad: gorunen(k.ad), kadi: k.kullanici_adi || null, bio: k.bio || '', ilgi, rozet: ac.rozet || {}, ozet: ac.ozet || {}, ben: k.id === kim.id, fid: k.foto_v ? k.id : undefined, fv: k.foto_v || undefined, ark, arkSayi: an ? an.n : 0, gonderi, gizli: !!k.gizli_profil, kapali }, rz(k)) });
     }
     if (p[0] === 'kisi' && m === 'GET') {

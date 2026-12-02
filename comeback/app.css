@@ -3010,3 +3010,74 @@ body.az-hareket .tp-menu.yk-pop{animation:none}
 body.az-hareket .gn.gn-yeni{animation:none}
 /* yatay kaydırma sekme değiştirir: tarayıcının kendi yatay taşma hareketi (geçmişte geri) karışmasın */
 html,body{overscroll-behavior-x:none}
+
+/* ===== 3 Aralık 2026 · antrenman kartı arka planı, etkinlik ve şehir ===== */
+body[data-ak="duz"] .ak-kart{background:var(--kobalt)}
+body[data-ak="gece"] .ak-kart{background:radial-gradient(circle at 88% 10%,#2E4BFF 0,transparent 46%),radial-gradient(circle at 8% 108%,#16206E 0,transparent 55%),#0B0B10}
+body[data-ak="celik"] .ak-kart{background:linear-gradient(160deg,#3B4358 0,#232836 58%,#171B24 100%)}
+body[data-ak="duz"] .ak-kart::before,body[data-ak="celik"] .ak-kart::before{background:none}
+body[data-ak="duz"] .ak-desen,body[data-ak="gece"] .ak-desen,body[data-ak="celik"] .ak-desen{display:none}
+.ak-stiller{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ak-stil{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:0;border:0;background:none;color:var(--ikincil);font:inherit;font-size:12.5px;font-weight:700;text-align:center;cursor:pointer;transition:transform .16s var(--ease)}
+.ak-stil:active{transform:scale(.96)}
+.ak-on{display:block;height:54px;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(22,22,26,.08);transition:box-shadow .2s ease}
+.ak-on-isik{background:radial-gradient(circle at 85% 15%,#5C75FF 0,transparent 45%),radial-gradient(circle at 15% 110%,#0B1A9E 0,transparent 55%),#1E36E0}
+.ak-on-duz{background:var(--kobalt)}
+.ak-on-gece{background:radial-gradient(circle at 88% 10%,#2E4BFF 0,transparent 50%),#0B0B10}
+.ak-on-celik{background:linear-gradient(160deg,#3B4358 0,#232836 58%,#171B24 100%)}
+.ak-stil[aria-pressed="true"]{color:var(--murekkep)}
+.ak-stil[aria-pressed="true"] .ak-on{box-shadow:0 0 0 2px var(--zemin),0 0 0 4px var(--kobalt)}
+.t .ak-stil[aria-pressed="true"] .ak-on{box-shadow:0 0 0 2px var(--kutu),0 0 0 4px var(--kobalt)}
+.kur-yer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kur-yer select,.kur-yer input{width:100%;min-width:0}
+.et-sehir-ekle{align-self:flex-start;color:var(--kobalt-yazi);padding:0 4px}
+.gr-ikili{overflow-x:auto;scrollbar-width:none}
+.gr-ikili::-webkit-scrollbar{display:none}
+
+/* sesle yazma: alanın köşesinde mikrofon; dinlerken kobalt olur, çevresinde yumuşak bir halka açılır */
+.ses-kap{position:relative;display:block;min-width:0}
+.ses-kap>textarea,.ses-kap>input{padding-right:52px!important}
+.ses-btn{position:absolute;right:6px;bottom:6px;width:40px;height:40px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--murekkep) 7%,transparent);color:var(--murekkep);cursor:pointer;transition:background .22s ease,color .22s ease,transform .16s var(--ease);-webkit-tap-highlight-color:transparent}
+.ses-kap.tek .ses-btn{bottom:auto;top:50%;margin-top:-20px}
+.ses-btn::before{content:"";position:absolute;inset:-4px}
+.ses-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ses-btn:active{transform:scale(.94)}
+.ses-btn:focus-visible{outline:2px solid var(--kobalt);outline-offset:2px}
+.ses-btn.dinliyor{background:var(--kobalt);color:#fff}
+.ses-btn.dinliyor::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 2px var(--kobalt);animation:sesHalka 1.6s var(--ease) infinite;pointer-events:none}
+@keyframes sesHalka{from{opacity:.55;transform:scale(1)}to{opacity:0;transform:scale(1.6)}}
+.ses-btn.ses-satir{position:relative;right:auto;bottom:auto;flex:none;width:46px;height:46px;background:transparent}
+.ses-btn.ses-satir.dinliyor{background:var(--kobalt)}
+.ses-btn[disabled]{opacity:.4;pointer-events:none}
+
+/* İlerleme: altı aylık ızgaranın altında yıl kartına giden bağlantı */
+.aiz-yil{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;text-decoration:none;margin-top:2px}
+.aiz-yil svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ses-kap>textarea{resize:none}
+
+/* Grind: program paylaşımı (açıklama + ek kart), profilde sabit */
+.gn-prog{display:flex;flex-direction:column;gap:3px;background:var(--kobalt);color:#fff;border-radius:16px;padding:12px 14px 14px}
+.gn-prog .gn-sayi{font-size:12.5px;font-weight:700;opacity:.85}
+.gn-prog .gn-ne{font-size:20px}
+.gnp-gunler{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column}
+.gnp-gunler>li{display:grid;grid-template-columns:minmax(0,92px) minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid rgba(255,255,255,.18);font-size:13px;line-height:1.35}
+.gnp-gunler>li>b{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gnp-gunler>li>span{opacity:.88;min-width:0;overflow-wrap:anywhere}
+.gnp-gunler i{font-style:normal;opacity:.7}
+.gnp-gunler ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;min-width:0}
+.gnp-gunler ul li{display:flex;justify-content:space-between;gap:10px;opacity:.92}
+.gnp-gunler ul li span:first-child{min-width:0;overflow-wrap:anywhere}
+.gnp-gunler ul li .num{flex:none;opacity:.8}
+.gn-al{margin-left:auto;min-height:36px;padding:0 14px;border-radius:18px;border:0;background:var(--zemin);color:var(--murekkep);font:inherit;font-weight:800;font-size:14px;cursor:pointer;transition:transform .16s var(--ease)}
+.gn-al:active{transform:scale(.96)}
+.gn-sabit{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--ikincil);margin-bottom:-2px}
+.gn-sabit svg,.gk-pin svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.gk-program{background:var(--kobalt);color:#fff}
+.gk-pin{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(11,11,13,.55);color:#fff}
+.pg-onizle{padding:8px}
+.pg-not{padding:0 4px;line-height:1.45}
+.pd-paylas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pd-paylas .btn{padding:0 12px;min-width:0}
+.gy-prog{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 12px 0 10px;margin-top:-4px;border:1.5px dashed color-mix(in srgb,var(--murekkep) 22%,transparent);border-radius:17px;background:transparent;color:var(--murekkep);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;transition:transform .16s var(--ease),background-color .2s ease}
+.gy-prog:active{transform:scale(.96)}
+.gy-prog svg{width:17px;height:17px;fill:none;stroke:var(--kobalt-yazi);stroke-width:2.2;stroke-linecap:round}
