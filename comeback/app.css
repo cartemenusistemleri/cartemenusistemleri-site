@@ -2932,3 +2932,81 @@ body.cevrimdisi.cd-yeni .cd-satir{animation:ykGir .3s var(--ease) both}
 body.az-hareket .cd-satir{animation:none}
 /* Bugün: Koç kartı tek başına, tam genişlik */
 .koc-mini.genis{min-height:0;gap:4px}
+
+/* ===== 3 Aralık 2026 · antrenman: açılır paneller, canlı şerit ayrıntısı ===== */
+.ac-kap{display:grid;grid-template-rows:1fr}
+.ac-kap>.ac-ic{min-height:0}
+.ac-kap.ac-yeni{animation:acAc .32s cubic-bezier(.32,.72,0,1) both}
+.ac-kap.ac-kapan{animation:acKapan .2s ease both}
+.ac-kap.ac-yeni>.ac-ic,.ac-kap.ac-kapan>.ac-ic{overflow:hidden}
+@keyframes acAc{from{grid-template-rows:0fr;opacity:0}to{grid-template-rows:1fr;opacity:1}}
+@keyframes acKapan{from{grid-template-rows:1fr;opacity:1}to{grid-template-rows:0fr;opacity:0}}
+body.az-hareket .ac-kap{animation:none}
+.od-m[aria-expanded]::after{content:"";flex:none;width:7px;height:7px;margin-left:auto;margin-right:4px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;opacity:.4;transform:translateY(-2px) rotate(45deg);transition:transform .24s cubic-bezier(.32,.72,0,1)}
+.od-m[aria-expanded="true"]::after{transform:translateY(2px) rotate(-135deg)}
+.od-grup .se-panel,.od-grup .din-panel{border-top:0;margin-top:0;padding:2px 12px 12px}
+.canli-ac-kap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.32,.72,0,1)}
+.canli.acik .canli-ac-kap{grid-template-rows:1fr}
+.canli-ic{min-height:0;overflow:hidden;opacity:0;transition:opacity .16s ease}
+.canli.acik .canli-ic{opacity:1;transition:opacity .24s ease .08s}
+.canli-setler{list-style:none;margin:0;padding:2px 12px 8px 14px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.canli-setler::-webkit-scrollbar{display:none}
+.canli-set{flex:none;display:flex;flex-direction:column;gap:1px;min-width:64px;padding:7px 10px 8px;border-radius:14px;background:rgba(22,22,26,.06);font-size:11px;font-weight:700;color:var(--ikincil);white-space:nowrap}
+.canli-set b{font-size:13.5px;font-weight:800;color:var(--murekkep);letter-spacing:-.01em}
+.canli-set.d-simdi{background:var(--kobalt);color:rgba(255,255,255,.86)}
+.canli-set.d-simdi b{color:#fff}
+.canli-set.d-ok,.canli-set.d-atla{opacity:.55}
+.canli-set.d-atla b{text-decoration:line-through}
+body.gece .canli-set{background:rgba(255,255,255,.08)}
+body.gece .canli-set.d-simdi{background:var(--kobalt)}
+.canli-sira b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* dinlenme bitti kutusu şeridin altında kalıyordu: şerit varken üstüne çıkar */
+body.canli-var .dinlenme.bitti{bottom:calc(84px + var(--canli-y,60px) + env(safe-area-inset-bottom,0px));z-index:30}
+body.az-hareket .canli-ac-kap,body.az-hareket .canli-ic,body.az-hareket .canli-halka .dolu{transition:none}
+@media (prefers-reduced-motion:reduce){.canli-ac-kap,.canli-ic{transition:none}}
+.gc-sil-satir{display:flex;justify-content:center;margin-top:-4px}
+.gc-h-not{margin:8px 0 0}
+
+/* ===== 3 Aralık 2026 · Grind: başlık sekmeleri, ince gönderiler, yönlü geçiş ===== */
+@keyframes girSag{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes girSol{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+.gec.kay-ileri .baslik,.gec.kay-ileri .t,.gec.kay-ileri .btn.buyuk-btn{animation-name:girSag}
+.gec.kay-geri .baslik,.gec.kay-geri .t,.gec.kay-geri .btn.buyuk-btn{animation-name:girSol}
+.gr-ikili{display:flex;align-items:baseline;gap:14px;padding:6px 4px 4px}
+.gr-ikili .baslik{padding:0}
+.gr-ik:not(.aktif){font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--murekkep);opacity:.36;text-decoration:none;padding:10px 4px;margin:-10px -4px;transition:opacity .2s ease}
+.gr-ik:not(.aktif):active{opacity:.62}
+.gec.sekme .gr-ik.aktif,.gr-ik.gr-sur.aktif{animation:grBuyu .34s cubic-bezier(.32,.72,0,1) both;transform-origin:0 86%}
+.gec.sekme .gr-ik:not(.aktif),.gr-ik.gr-sur:not(.aktif){animation:grKucul .34s cubic-bezier(.32,.72,0,1) both;transform-origin:50% 86%}
+@keyframes grBuyu{from{transform:scale(.6);opacity:.4}}
+@keyframes grKucul{from{transform:scale(1.5);opacity:.95}}
+body.az-hareket .gr-ik{animation:none}
+.ust-ik .arti{stroke-width:2.6}
+.kisi-ark[hidden]{display:none}
+.tp-menu.yk-pop{animation:ykPop .22s cubic-bezier(.32,.72,0,1) both;transform-origin:100% 0}
+body.az-hareket .tp-menu.yk-pop{animation:none}
+/* gönderi kartı: daha ince ve zarif */
+.t.gn{padding:14px 14px 10px;gap:9px;border-radius:22px}
+.gn .gn-kisi{gap:9px}
+.gn .gn-kisi b{font-size:15px;letter-spacing:-.01em}
+.gn .gn-kisi .ik{font-size:12.5px}
+.gn .avatar.orta{width:36px;height:36px;font-size:14px}
+.gn .gn-antr{gap:3px;border-radius:16px;padding:12px 14px}
+.gn .gn-ne{font-size:20px;letter-spacing:-.025em;line-height:1.1}
+.gn .gn-sayi{font-size:13.5px;font-weight:700}
+.gn .gn-hareket{font-size:12.5px}
+.gn .gn-metin{font-size:15px;line-height:1.45}
+.gn .gn-yazi{font-size:15.5px}
+.gn .gn-alt{min-height:36px;gap:6px}
+.gn .gn-saygi{position:relative;min-height:32px;padding:0 13px;border-width:1.3px;font-size:13.5px;font-weight:800}
+.gn .gn-saygi::before{content:"";position:absolute;inset:-6px 0}
+.gn .gn-yorum{font-size:13.5px;min-height:36px}
+.gn .gn-yorum svg{width:18px;height:18px}
+.gn .gn-saygi-say{font-size:13px;font-weight:700}
+.gn .pd-ikon{margin:-4px -4px 0 0}
+/* yeni paylaşılan gönderi yukarıdan yumuşak iner */
+.gn.gn-yeni{animation:gnYeni .5s cubic-bezier(.32,.72,0,1) both}
+@keyframes gnYeni{from{opacity:0;transform:translateY(-14px) scale(.97);box-shadow:0 0 0 2px var(--kobalt)}60%{box-shadow:0 0 0 2px var(--kobalt)}to{opacity:1;transform:none;box-shadow:0 0 0 0 transparent}}
+body.az-hareket .gn.gn-yeni{animation:none}
+/* yatay kaydırma sekme değiştirir: tarayıcının kendi yatay taşma hareketi (geçmişte geri) karışmasın */
+html,body{overscroll-behavior-x:none}

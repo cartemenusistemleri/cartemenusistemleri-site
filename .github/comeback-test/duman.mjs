@@ -68,12 +68,12 @@ const temizle = (p) => p.evaluate(() => { const k = document.getElementById('kap
     (await p.$('.ak-liste.acik')) ? tamam('günün hareketleri açıldı') : hata('günün hareketleri açılmadı');
     await p.evaluate(() => { location.hash = '#/g/kesfet'; }); await bekle(p, 1300);
     (await p.$$('#nav.grind-nav a[data-tab]')).length === 4 && (await p.$('#app .grind-logo')) && (await p.$('#app .gr-don')) ? tamam('Grind açılıyor: logo, Uygulama dönüşü ve 4 sekme') : hata('Grind kabuğu yok');
-    await p.evaluate(() => { const y = document.querySelector('#app .yatay'); y.scrollLeft = y.scrollWidth; }); await bekle(p, 100);
-    const once = await p.evaluate(() => { const y = document.querySelector('#app .yatay'); return { sol: y.scrollLeft, ust: y.getBoundingClientRect().top }; });
-    await p.click('#app .yatay a[href="#/g/oku"]'); await bekle(p, 600);
-    const sonra = await p.evaluate(() => { const y = document.querySelector('#app .yatay'); return { sol: y.scrollLeft, ust: y.getBoundingClientRect().top }; });
-    const gorunur = await p.evaluate(() => { const a = document.querySelector('#app .yatay a[aria-pressed="true"]'); if (!a) return false; const r = a.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; });
-    gorunur && Math.abs(sonra.ust - once.ust) < 3 ? tamam('topluluk sekmesinde yer korunuyor') : hata('topluluk sekmesi başa atıyor (' + JSON.stringify([once, sonra]) + ')');
+    // Grind başlık sekmeleri: bulunduğun büyük (h1), öteki küçük bağlantı; geçince başlık satırı yerinde kalır
+    const once = await p.evaluate(() => { const y = document.querySelector('#app .gr-ikili'); return y ? { ust: y.getBoundingClientRect().top, aktif: y.querySelector('.gr-ik.aktif').textContent } : null; });
+    once && /Keşfet/.test(once.aktif) ? tamam('Keşfet başlıkta büyük, Oku yanında') : hata('Grind başlık sekmeleri yok');
+    await p.click('#app .gr-ikili a[href="#/g/oku"]'); await bekle(p, 600);
+    const sonra = await p.evaluate(() => { const y = document.querySelector('#app .gr-ikili'); return y ? { ust: y.getBoundingClientRect().top, aktif: y.querySelector('.gr-ik.aktif').textContent } : null; });
+    sonra && /Oku/.test(sonra.aktif) && Math.abs(sonra.ust - once.ust) < 3 ? tamam('başlık sekmesiyle Oku açıldı, satır yerinde') : hata('başlık sekmesi geçişi bozuk (' + JSON.stringify([once, sonra]) + ')');
     await p.evaluate(() => { location.hash = '#/bgecmis'; }); await bekle(p, 400);
     (await p.$('.gc-satir')) ? tamam('beslenme geçmişi dolu') : hata('beslenme geçmişi boş');
     p.hatalar.length ? hata('gezinme JS hatası: ' + p.hatalar.join(' | ')) : tamam('hata yok'); await p.context().close(); }
