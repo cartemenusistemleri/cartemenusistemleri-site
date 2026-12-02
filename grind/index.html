@@ -224,6 +224,29 @@ body{transition:background-color .35s ease,color .35s ease}
 
 /* ayarlar */
 .sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+/* hakediş */
+.maas{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,2.4vw,26px);margin-bottom:18px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px 28px;align-items:start}
+.maas .big{font-size:clamp(36px,5vw,52px);font-weight:300;letter-spacing:-.03em;line-height:1.05;margin:6px 0 4px;white-space:nowrap}
+.maas .big small{font-size:.42em;color:var(--ink3);margin-left:4px}
+.maas .sub{font-size:14px;color:var(--ink3)}
+.maas .ln{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.maas .ln:first-child{border-top:0;padding-top:0}
+.maas .ln b{font-weight:500;white-space:nowrap}
+.maas .ln span small{display:block;font-size:12px;color:var(--ink3)}
+.maas details{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px;font-size:14px}
+.maas summary{cursor:pointer;color:var(--ink2);min-height:32px;display:flex;align-items:center}
+.maas .wkl{display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;margin-top:8px;color:var(--ink2)}
+.maas .wkl em{font-style:normal;color:var(--ink3)}
+.anim.maas{animation:fade .5s ease both}
+.mf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mf label{display:grid;gap:6px;font-size:12px;color:var(--ink3);font-weight:500;letter-spacing:.08em}
+.mf input{width:100%}
+.mres{margin-top:14px;border-radius:12px;background:var(--track);padding:12px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:13px;color:var(--ink3)}
+.mres b{display:block;font-size:18px;font-weight:400;color:var(--ink);letter-spacing:-.01em}
+.mchk{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px;color:var(--ink2);cursor:pointer}
+.mchk input{width:20px;height:20px;min-height:0;accent-color:var(--ink)}
+@media(max-width:860px){.maas{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.mf,.mres{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,2.6vw,28px)}
 .panel.wide{grid-column:1/-1}
 .panel h3{margin:0 0 6px;font-size:24px;font-weight:300;letter-spacing:-.02em}
@@ -322,6 +345,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
       <button id="next" aria-label="Sonraki ay">›</button>
     </div>
     <div class="stats" id="stats"></div>
+    <div class="maas" id="maas" hidden></div>
     <div class="cal" id="cal"></div>
     <div class="tblw scroll"><table>
       <thead><tr><th>Gün</th><th>İlk giriş</th><th>Son çıkış</th><th>Mola</th><th>Toplam</th></tr></thead>
@@ -356,7 +380,26 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
         <p>Halka, çubuklar ve fazla mesai bu süreye göre hesaplanır.</p>
         <label class="hd"><input id="hedef" type="number" min="1" max="16" step="0.5" inputmode="decimal" aria-label="Günlük hedef (saat)"> saat</label>
       </div>
-      <div class="panel" style="--i:2">
+      <div class="panel wide" style="--i:2">
+        <h3>Maaş hesabı</h3>
+        <p>Takvim’deki aylık hakediş bu değerlerle hesaplanır: asgari ücretin işverene toplam maliyeti (SGK ve işsizlik payı dahil) çalıştığın saate bölünür. Haftada normal saati aşan süre fazla mesai sayılır. Asgari ücrete zam gelince yalnızca brüt tutarı değiştirmen yeterli.</p>
+        <form class="mf" id="mf" autocomplete="off">
+          <label>BRÜT ASGARİ ÜCRET (TL)<input name="brut" inputmode="decimal"></label>
+          <label>İŞVEREN SGK PAYI %<input name="sgk" inputmode="decimal"></label>
+          <label>SGK TEŞVİK PUANI<input name="tesvik" inputmode="decimal"></label>
+          <label>İŞSİZLİK (İŞVEREN) %<input name="issiz" inputmode="decimal"></label>
+          <label>HAFTALIK NORMAL SAAT<input name="haftalik" inputmode="decimal"></label>
+          <label>FAZLA MESAİ ÇARPANI<input name="fm" inputmode="decimal"></label>
+          <label>AYLIK HESAP SAATİ<input name="aylikSaat" inputmode="decimal"></label>
+          <label>GÜNLÜK MOLA (DK)<input name="mola" inputmode="numeric"></label>
+          <label>UZUN GÜN SINIRI (SAAT)<input name="molaEsik" inputmode="decimal"></label>
+        </form>
+        <label class="mchk"><input type="checkbox" id="molaDus"> Kayıtta mola yoksa uzun günlerden molayı düş (yasal ara dinlenmesi çalışma sayılmaz)</label>
+        <div class="mres" id="mres"></div>
+        <div class="row2" style="margin-top:12px"><button id="m26">2026 değerlerine dön</button></div>
+        <div class="err" id="merr" role="alert"></div>
+      </div>
+      <div class="panel" style="--i:3">
         <h3>Dışa aktar</h3>
         <p>Takvimde seçili ayın kayıtları ya da tüm kayıtların yedeği.</p>
         <div class="row2"><button id="csvd">CSV indir</button><button id="csv">Ayı kopyala</button></div>
@@ -398,9 +441,14 @@ const LS='mesai-takibi-v1',KEYLS='grind-anahtar',TLS='grind-tema';
 
 /* ---- veri: her kayıt {id,s,e,n,u}; silinenler del{id:zaman} ---- */
 function put(o,it){const k=dk(new Date(it.s)),m=mk(k);const M=o.months[m]||(o.months[m]={days:{}});(M.days[k]||(M.days[k]=[])).push(it)}
+const MAAS0=()=>({brut:33030,sgk:21.75,tesvik:2,issiz:2,haftalik:45,fm:1.5,aylikSaat:225,mola:60,molaEsik:7.5,molaDus:true,mu:0});
+function normMaas(m){const o=MAAS0();if(!m||typeof m!=='object')return o;
+  for(const k of ['brut','sgk','tesvik','issiz','haftalik','fm','aylikSaat','mola','molaEsik','mu'])if(typeof m[k]==='number'&&isFinite(m[k])&&m[k]>=0)o[k]=m[k];
+  if(typeof m.molaDus==='boolean')o.molaDus=m.molaDus;return o}
 function norm(x){
-  const o={months:{},hedef:9,hu:0,del:{}};
+  const o={months:{},hedef:9,hu:0,del:{},maas:MAAS0()};
   if(!x||typeof x!=='object')return o;
+  o.maas=normMaas(x.maas);
   if(typeof x.hedef==='number'&&x.hedef>0&&x.hedef<=24)o.hedef=x.hedef;
   if(typeof x.hu==='number')o.hu=x.hu;
   if(x.del&&typeof x.del==='object')Object.keys(x.del).sort().forEach(id=>{if(typeof x.del[id]==='number')o.del[String(id).slice(0,40)]=x.del[id]});
@@ -415,7 +463,7 @@ function merge(a,b){
   const del=Object.assign({},a.del);for(const id in b.del)del[id]=Math.max(del[id]||0,b.del[id]);
   const map={};
   flat(a).concat(flat(b)).forEach(e=>{const c=map[e.id];if(!c||e.u>c.u||(e.u===c.u&&e.e!=null&&c.e==null))map[e.id]=e});
-  const o={months:{},hedef:a.hu>=b.hu?a.hedef:b.hedef,hu:Math.max(a.hu,b.hu),del:{}};
+  const o={months:{},hedef:a.hu>=b.hu?a.hedef:b.hedef,hu:Math.max(a.hu,b.hu),del:{},maas:(b.maas.mu>a.maas.mu?b.maas:a.maas)};
   Object.keys(del).sort().forEach(id=>o.del[id]=del[id]);
   Object.values(map).filter(e=>!(del[e.id]>=e.u)).sort((x,y)=>x.s-y.s).forEach(e=>put(o,Object.assign({},e)));
   return o;
@@ -530,6 +578,35 @@ const IC={
   avg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 18l5-6 4 3 7-9"/></svg>',
   tgt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>'
 };
+/* ---- hakediş: asgari ücretin işverene toplam maliyeti üzerinden ----
+   aylık maliyet = brüt × (1 + (SGK − teşvik + işsizlik) / 100)
+   normal saat   = aylık maliyet ÷ (haftalık normal saat × 52 ÷ 12)   (fiilen çalışılan saat başına)
+   fazla mesai   = aylık maliyet ÷ aylık hesap saati (225) × çarpan
+   Haftalık (Pzt–Paz) toplam normal saati aşınca kalan saatler fazla mesaidir; mola kayıtta yoksa uzun günlerden düşülür. */
+const TLF=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const tl=n=>TLF.format(Math.round(n*100)/100);
+function oranlar(){const M=S.maas,aylik=M.brut*(1+(M.sgk-M.tesvik+M.issiz)/100);return{aylik,normal:aylik/(M.haftalik*52/12),fm:aylik/M.aylikSaat*M.fm}}
+function netGun(k,now){const l=day(k).slice().sort((a,b)=>a.s-b.s),t=total(k,now);let br=0;for(let j=1;j<l.length;j++)if(l[j-1].e!=null&&l[j].s>l[j-1].e)br+=l[j].s-l[j-1].e;
+  const M=S.maas;let kes=0;if(M.molaDus&&t>M.molaEsik*3600000)kes=Math.min(t,Math.max(0,M.mola*60000-br));return{t:t-kes,kes}}
+function hakedis(y,m,now){const M=S.maas,R=oranlar(),lim=M.haftalik*3600000,first=new Date(y,m,1),last=new Date(y,m+1,0);
+  let d=new Date(y,m,1-((first.getDay()+6)%7)),acc=0,nor=0,fm=0,kes=0,wk=null;const weeks=[];
+  while(d<=last){if(((d.getDay()+6)%7)===0){acc=0;wk={bas:new Date(d),nor:0,fm:0,ic:false};weeks.push(wk)}
+    const k=dk(d),g=netGun(k,now),inM=d.getMonth()===m;const n=Math.max(0,Math.min(g.t,lim-acc)),f=g.t-n;acc+=g.t;
+    if(inM){nor+=n;fm+=f;kes+=g.kes;if(wk){wk.nor+=n;wk.fm+=f;wk.ic=true;wk.son=new Date(d)}}
+    d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)}
+  const nh=nor/3600000,fh=fm/3600000;return{R,nh,fh,kes,nTL:nh*R.normal,fTL:fh*R.fm,top:nh*R.normal+fh*R.fm,weeks:weeks.filter(w=>w.ic&&(w.nor||w.fm))}}
+function saatS(h){const m=Math.round(h*60);return Math.floor(m/60)+' sa'+(m%60?' '+(m%60)+' dk':'')}
+function renderMaas(now){const el=$('#maas'),y=view.getFullYear(),m=view.getMonth(),H=hakedis(y,m,now),nd=new Date(now);
+  const cur=nd.getFullYear()===y&&nd.getMonth()===m,fut=new Date(y,m,1)>nd;el.hidden=fut;if(fut)return;
+  el.innerHTML='<div><span class="lbl">'+(cur?'BU AY BUGÜNE KADAR HAKEDİŞ':AY[m].toLocaleUpperCase('tr')+' HAKEDİŞİ')+'</span><div class="big">'+tl(H.top)+'<small>TL</small></div><div class="sub">İşverene toplam maliyet esasıyla · '+saatS(H.nh+H.fh)+' çalışma'+(H.kes?' · '+saatS(H.kes/3600000)+' mola düşüldü':'')+'</div></div>'+
+    '<div><div class="ln"><span>Normal saat<small>'+saatS(H.nh)+' × '+tl(H.R.normal)+' TL</small></span><b>'+tl(H.nTL)+' TL</b></div>'+
+    '<div class="ln"><span>Fazla mesai<small>'+saatS(H.fh)+' × '+tl(H.R.fm)+' TL (haftada '+S.maas.haftalik+' saati aşan)</small></span><b>'+tl(H.fTL)+' TL</b></div>'+
+    '<div class="ln"><span class="mute">Brüt asgari '+tl(S.maas.brut)+' · aylık maliyet '+tl(H.R.aylik)+'</span><b class="mute"><a href="#ayarlar" style="color:inherit">Ayarlar</a></b></div></div>'+
+    (H.weeks.length?'<details><summary>Haftalara göre</summary><div class="wkl">'+H.weeks.map(w=>'<span>'+w.bas.getDate()+' '+AY[w.bas.getMonth()].slice(0,3)+' haftası</span><em>'+saatS(w.nor/3600000)+(w.fm?' + '+saatS(w.fm/3600000)+' fazla mesai':'')+'</em><b style="font-weight:500;text-align:right">'+tl(w.nor/3600000*H.R.normal+w.fm/3600000*H.R.fm)+'</b>').join('')+'</div></details>':'')}
+function renderMaasForm(){const f=$('#mf'),M=S.maas,act=document.activeElement;
+  ['brut','sgk','tesvik','issiz','haftalik','fm','aylikSaat','mola','molaEsik'].forEach(k=>{if(f[k]!==act)f[k].value=String(M[k]).replace('.',',')});
+  $('#molaDus').checked=M.molaDus;const R=oranlar();
+  $('#mres').innerHTML='<div>Aylık maliyet<b>'+tl(R.aylik)+'</b></div><div>Normal saat<b>'+tl(R.normal)+'</b></div><div>Fazla mesai saati<b>'+tl(R.fm)+'</b></div>'}
 function render(){
   const now=Date.now(),nd=new Date(now),td=dk(nd),hr=nd.getHours();
   $('#hi').textContent=hr<6?'İyi geceler':hr<12?'Günaydın':hr<18?'İyi günler':'İyi akşamlar';
@@ -546,6 +623,7 @@ function render(){
     ['Hedefe göre',IC.tgt,Math.abs(dm),v=>worked.length?((dm>=0?'+':'−')+durcM(v)):'—']
   ];
   $('#stats').innerHTML=st.map((s,i)=>'<div style="--i:'+i+'">'+s[1]+'<span>'+s[0]+'</span><b>'+s[3](s[2])+'</b></div>').join('');
+  renderMaas(now);renderMaasForm();
   const lead=(view.getDay()+6)%7;
   let c=KG.map(w=>'<div class="wd">'+w+'</div>').join('')+'<div></div>'.repeat(lead);
   c+=md.map((x,i)=>{
@@ -561,7 +639,7 @@ function render(){
   }).join(''):'<tr><td colspan="5" class="mute" style="text-align:left">Bu ay kayıt yok.</td></tr>';
   $('#tf').innerHTML=worked.length?'<tr><td>Toplam</td><td></td><td></td><td></td><td>'+durc(sum)+'</td></tr>':'';
   if(document.activeElement!==$('#hedef'))$('#hedef').value=S.hedef;
-  const els=[$('#rows'),$('.wk'),$('#stats'),cal,$('#mt')];
+  const els=[$('#rows'),$('.wk'),$('#stats'),$('#maas'),cal,$('#mt')];
   els.forEach(e=>e.classList.remove('anim'));cal.classList.remove('sl','sr');
   if(slide){void cal.offsetWidth;cal.classList.add(slide);$('#mt').classList.add('anim');slide=''}
   else if(anim){void cal.offsetWidth;els.forEach(e=>e.classList.add('anim'));
@@ -655,6 +733,14 @@ $('#cal').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b
 $('#prev').addEventListener('click',()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);slide='sl';render()});
 $('#next').addEventListener('click',()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);slide='sr';render()});
 $('#cur').addEventListener('click',()=>{const d=new Date(),nv=new Date(d.getFullYear(),d.getMonth(),1);slide=nv<view?'sl':nv>view?'sr':'';view=nv;if(!slide)anim=true;render()});
+const sayi=x=>{x=String(x).trim().replace(/\s/g,'');if(x.indexOf(',')>=0)x=x.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(x))x=x.replace(/\./g,'');return parseFloat(x)};
+$('#mf').addEventListener('change',e=>{const t=e.target;if(!t.name)return;const v=sayi(t.value);
+  const lim={brut:[1,1e7],sgk:[0,60],tesvik:[0,30],issiz:[0,10],haftalik:[1,80],fm:[1,3],aylikSaat:[100,300],mola:[0,180],molaEsik:[0,24]}[t.name];
+  if(!(v>=lim[0]&&v<=lim[1])){$('#merr').textContent='Bu alan '+lim[0]+' ile '+lim[1]+' arasında olmalı.';t.value=String(S.maas[t.name]).replace('.',',');return}
+  $('#merr').textContent='';S.maas[t.name]=v;S.maas.mu=Date.now();persist();render();toast('Maaş hesabı güncellendi')});
+$('#mf').addEventListener('submit',e=>e.preventDefault());
+$('#molaDus').addEventListener('change',e=>{S.maas.molaDus=e.target.checked;S.maas.mu=Date.now();persist();render()});
+$('#m26').addEventListener('click',()=>{S.maas=Object.assign(MAAS0(),{mu:Date.now()});persist();render();toast('2026 değerleri yüklendi')});
 $('#hedef').addEventListener('change',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!(v>0&&v<=24)){e.target.value=S.hedef;return}S.hedef=v;S.hu=Date.now();persist();render();toast('Hedef '+v+' saat')});
 
 /* ---- dışa aktarma ---- */
