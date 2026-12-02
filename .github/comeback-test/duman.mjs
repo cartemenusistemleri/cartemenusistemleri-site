@@ -46,7 +46,10 @@ const temizle = (p) => p.evaluate(() => { const k = document.getElementById('kap
       const n = await p.evaluate(() => document.getElementById('app').children.length); n ? tamam(r + ' açıldı') : hata(r + ' boş');
     }
     (await p.evaluate(() => { location.hash = '#/'; return true; })) && await bekle(p, 400);
-    (await p.$('.seri-kutu .nd')) ? tamam('ana sayfada hafta noktaları') : hata('hafta noktaları yok');
+    (await p.$('.hk-gunler .hk-gun')) ? tamam('ana sayfada hafta şeridi') : hata('ana sayfada hafta şeridi yok');
+    !(await p.$('.seri-kutu')) ? tamam('ana sayfada Hafta serisi kartı yok (İlerleme\'de)') : hata('Hafta serisi kartı ana sayfada duruyor');
+    await p.evaluate(() => { location.hash = '#/ilerleme'; }); await bekle(p, 400);
+    (await p.$('.t.koyu .nd')) ? tamam('İlerleme\'de hafta noktaları') : hata('İlerleme\'de hafta noktaları yok');
     p.hatalar.length ? hata('sayfa JS hatası: ' + p.hatalar.join(' | ')) : tamam('hata yok'); await p.context().close(); }
 
   console.log('Gezinme ve menü');

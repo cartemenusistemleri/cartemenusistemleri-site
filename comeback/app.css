@@ -1945,8 +1945,8 @@ body.gece .toast-geri{background:rgba(0,0,0,.08)}
 .gc-h>.satir{align-items:center;gap:10px}
 .gc-h-ad{font-size:17px;font-weight:800;color:inherit;text-decoration:none;min-width:0}
 .gc-cip{display:flex;align-items:center;gap:6px;flex:none;font-size:13px;font-weight:700;color:var(--ikincil)}
-.gc-cip i{font-style:normal;font-size:12px;font-weight:800;padding:3px 8px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--cizgi);color:var(--murekkep)}
-.gc-cip i.rek{background:var(--kobalt);color:#fff;box-shadow:none}
+.gc-cip>i{font-style:normal;font-size:12px;font-weight:800;padding:3px 8px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--cizgi);color:var(--murekkep)}
+.gc-cip>i.rek{background:var(--kobalt);color:#fff;box-shadow:none}
 .gc-setler{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .gc-setler li{display:flex;align-items:center;justify-content:space-between;min-height:34px;font-size:15px;position:relative}
 .gc-setler li+li::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--cizgi);opacity:.7}
@@ -2903,3 +2903,32 @@ body.gece .bes-prot b,body.gece .gc-rek,body.gece .gc-son .gc-tum,body.gece .pf-
 /* haftalık kart küçük önizleme: ".mini span" (başka bileşen) rengi eziyordu; rakam ve hafta no kartın kendi rengini alır */
 .hkart.mini span{color:inherit}
 .hkart.mini .hkart-ust span{color:var(--i)}
+
+/* ===== 2 Aralık 2026 · ikinci tur: bitiş kartı, çevrimdışı satırı, çizilmiş simgeler ===== */
+/* masaüstünde Grind'a girince yan menü sola kayıyordu: mobil giriş animasyonu (-50%) dolguyla kalıyordu */
+@media (min-width:1024px){body.grind .nav{animation-name:grNavM}}
+@keyframes grNavM{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+/* bitiş kartı: yeni rozet haberi kartın içinde (limon yalnız simgede: zafer anı) */
+.bk-rozet{position:relative;z-index:1;display:flex;align-items:center;gap:12px;margin-top:14px;padding:11px 12px 11px 14px;min-height:56px;border-radius:18px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;transition:transform .16s var(--ease)}
+.bk-rozet:active{transform:scale(.97)}
+.bk-rozet-ik{flex:none;width:26px;height:26px;fill:none;stroke:var(--limon,#D9F05A);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bk-rozet-y{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.bk-rozet-y b{font-size:15.5px;font-weight:800;letter-spacing:-.01em;line-height:1.25;text-wrap:balance}
+.bk-rozet-y span{font-size:13px;font-weight:600;color:rgba(255,255,255,.82)}
+.bk-rozet .mn-ok{flex:none;width:18px;height:18px;fill:none;stroke:rgba(255,255,255,.72);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* çizilmiş simgeler (unicode ok ve tik yerine) */
+.ist-ok{flex:none;width:9px;height:9px;fill:currentColor}
+.ist-ok.asagi{transform:rotate(180deg)}
+.ist-fark{gap:4px}
+.ik-satir{display:inline-block;flex:none;width:1.05em;height:1.05em;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.16em;margin-left:.3em}
+.ik-satir.on{margin-left:0;margin-right:.15em}
+.btn .ik-satir{margin:0}
+.gc-gez .btn{gap:4px}
+/* çevrimdışı satırı: başlığın altında, sayfanın içinde; kutusuz, sakin */
+.cd-satir{display:none;align-items:center;gap:8px;margin:0 0 8px;padding:0 6px;color:var(--ikincil);font-size:13px;font-weight:700;line-height:1.35}
+.cd-satir svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.cevrimdisi .cd-satir{display:flex}
+body.cevrimdisi.cd-yeni .cd-satir{animation:ykGir .3s var(--ease) both}
+body.az-hareket .cd-satir{animation:none}
+/* Bugün: Koç kartı tek başına, tam genişlik */
+.koc-mini.genis{min-height:0;gap:4px}
