@@ -303,7 +303,11 @@
       'Takılırsan: iki antrenman üst üste alt tekrar sayısına ulaşamazsan ağırlığı %5–10 azalt ve yeniden yüksel.',
       'Hafif hafta: 6–8 haftada bir ya da çok yorgun hissettiğinde setlerin yarısını yap.'
     ];
-    const kaynaklar = ['acsm', 'hacim', 'siklik', 'protein', 'kalori'].concat(p.hedef === 'yag' ? ['kayip'] : []).concat(spor.kaynak || []);
+    // Programın kurallarının dayandığı kaynaklar: ortak çekirdek + hedefe göre + spora göre (tam liste: kutuphane.js → KAYNAK)
+    const HEDEF_KAYNAK = { kas: ['hacim2', 'yuk', 'tekrar', 'fazla'], guc: ['hacim_guc', 'siklik_guc', 'dinlenme_guc', 'doz_guc'], yag: ['kayip', 'kayip2', 'protein3', 'enerji'], kondisyon: ['dso', 'eszamanli2'] };
+    const kaynaklar = ['acsm', 'hacim', 'siklik', 'dinlenme', 'tukenis', 'rir', 'ilerleme', 'hafif', 'isinma', 'mifflin', 'kalori', 'protein', 'protein2']
+      .concat(HEDEF_KAYNAK[p.hedef] || []).concat(sporcu ? ['onleme', 'yuklenme2'] : []).concat(spor.kaynak || [])
+      .filter((k, i, l) => l.indexOf(k) === i);
     return { surum: 2, ad: b.ad + (sporcu ? ' · ' + spor.ad : ''), gunler, hacim, hacimHedef: HEDEF_HACIM, notlar, kurallar, kaynaklar, ortam: p.ortam, spor: p.spor };
   }
 

@@ -204,7 +204,7 @@
     const b = bolum(); const rz = rozetler(); const ad = (BOLUM.find((x) => x[0] === b) || [])[1];
     kok.innerHTML = '<div class="kabuk"><nav class="yan" aria-label="Bölümler"><div class="logo">COMEBACK<span class="nokta">.</span><small>Yönetim</small></div>' +
       BOLUM.map((x) => '<a href="#' + x[0] + '"' + (x[0] === b ? ' aria-current="page"' : '') + '><span>' + x[1] + '</span>' + (rz[x[0]] || '') + '</a>').join('') +
-      '<div class="alt"><span>' + esc(V.ben ? V.ben.ad : '') + '</span><button data-is="tema">Gündüz / gece</button><a href="/comeback/" style="padding:0;color:inherit">Uygulamaya dön</a><button data-is="cikis">Çıkış yap</button></div></nav>' +
+      '<div class="alt"><span>' + esc(V.ben ? V.ben.ad : '') + '</span><button data-is="tema">Gündüz / gece</button><a href="https://cartemenusistemleri.com.tr/comeback/" style="padding:0;color:inherit">Uygulamaya dön</a><button data-is="cikis">Çıkış yap</button></div></nav>' +
       '<main class="icerik"><div class="baslik-satir"><h1>' + esc(ad) + '<span class="nokta">.</span></h1><button class="btn" data-is="yenile">Yenile<kbd>R</kbd></button></div>' + CIZ[b]() + '</main></div>';
     const sec = kok.querySelector('.oge.secili'); if (sec && b === 'sikayet') sec.scrollIntoView({ block: 'nearest' });
   }

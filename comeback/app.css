@@ -279,6 +279,10 @@ fieldset.t>legend+*{clear:both}
 .madde li::marker{color:var(--kobalt)}
 .madde.kaynak a{color:var(--murekkep);text-decoration:underline;text-decoration-color:var(--cizgi);text-underline-offset:3px}
 .madde.kaynak a:hover{text-decoration-color:var(--kobalt)}
+.kaynak-kutu>.k{display:block;margin:18px 0 8px}
+.kaynak-kutu>summary+.k{margin-top:0}
+.kaynak-kutu>.ik{display:block;margin-top:16px}
+.kaynak-kutu .madde.kaynak li{font-size:14px;line-height:1.45}
 .ipucu{margin:6px 0 2px;font-size:13px;line-height:1.45;color:var(--ikincil);max-width:62ch}
 .ipucu b{color:var(--murekkep);font-weight:700}
 .etiket{flex:none;align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.02em;padding:5px 9px;border-radius:999px;background:var(--kobalt-acik);color:var(--kobalt)}

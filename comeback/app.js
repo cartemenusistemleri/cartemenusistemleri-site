@@ -1475,7 +1475,16 @@
     const tum = okuListe(); const l = okuKat === 'hepsi' ? tum : tum.filter((x) => x.grup === okuKat);
     return ust(grindLogo) + (grindAktif ? grBaslik('oku') : '<h1 class="baslik">Oku<span class="nokta">.</span></h1>' + sosSekme('oku')) +
       '<div class="yatay" role="group" aria-label="Konu">' + OKU_KAT.map((k) => '<button class="hap" data-act="oku-kat" data-k="' + k[0] + '" aria-pressed="' + (okuKat === k[0]) + '">' + k[1] + '</button>').join('') + '</div>' +
-      '<div class="yigin" style="gap:12px">' + (l.length ? l.map((x) => '<a class="t gr-mk" href="' + x.href + '"><span class="k">' + esc(x.ust) + '</span><b>' + esc(x.baslik) + '</b><span class="ik">' + esc(x.ozet) + '</span></a>').join('') : bosEkran('Bu konuda yazı yok', 'Başka bir konu seç.')) + '</div>';
+      '<div class="yigin" style="gap:12px">' + (l.length ? l.map((x) => '<a class="t gr-mk" href="' + x.href + '"><span class="k">' + esc(x.ust) + '</span><b>' + esc(x.baslik) + '</b><span class="ik">' + esc(x.ozet) + '</span></a>').join('') : bosEkran('Bu konuda yazı yok', 'Başka bir konu seç.')) + '</div>' + kaynakKutu(null);
+  }
+  // Dayandığımız kaynaklar: önce bu programın kuralları, altında konu konu bütün liste (kutuphane.js → KAYNAK)
+  function kaynakKutu(secili) {
+    const tum = Object.keys(K.KAYNAK); const sec = (secili || []).filter((k) => K.KAYNAK[k]);
+    const li = (k) => '<li><a href="' + esc(K.KAYNAK[k].url) + '" target="_blank" rel="noopener noreferrer">' + esc(K.KAYNAK[k].ad) + '</a></li>';
+    return '<details class="t genis tum ac-kutu kaynak-kutu"><summary><b>Dayandığımız kaynaklar</b><span class="ik">' + tum.length + ' bilimsel kaynak</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>' +
+      (sec.length ? '<span class="k">Bu programın kuralları · ' + sec.length + '</span><ul class="madde kaynak">' + sec.map(li).join('') + '</ul>' : '') +
+      (K.KAYNAK_KONU || []).map((g) => { const l = tum.filter((k) => K.KAYNAK[k].konu === g[0]); return l.length ? '<span class="k">' + g[1] + ' · ' + l.length + '</span><ul class="madde kaynak">' + l.map(li).join('') + '</ul>' : ''; }).join('') +
+      '<p class="ik">Her kaynak yayıncı kaydıyla tek tek eşleştirildi. Liste genel bilgi içindir; sağlık sorunun varsa bir uzmana danış.</p></details>';
   }
   const okuSatir = () => '<a class="t gr-oku-satir" href="#/g/oku"><span class="yigin" style="gap:2px"><b>Oku</b><span class="ik">Kısa yazılar: antrenman, beslenme, kas grupları</span></span>' + IK.ok + '</a>';
   function ekranMakale(id) {
@@ -2086,7 +2095,7 @@
   const VARSAYILAN_GUN = { 1: [2], 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 4, 5], 6: [0, 1, 2, 3, 4, 5] };
   function bosOzelProgram(n) {
     const gunler = (VARSAYILAN_GUN[n] || VARSAYILAN_GUN[3]).map((h, i) => ({ id: 'ozel-' + kimlik() + i, gid: 'ozel', ad: 'Gün ' + String.fromCharCode(65 + i), hafta: h, bolge: 'ozel', hareketler: [] }));
-    return { surum: 2, ozel: true, ad: 'Kendi programım', gunler, notlar: [], kaynaklar: ['acsm', 'hacim'] };
+    return { surum: 2, ozel: true, ad: 'Kendi programım', gunler, notlar: [], kaynaklar: ['acsm', 'hacim', 'siklik', 'dinlenme', 'tukenis', 'ilerleme'] };
   }
   function ptaslakAl() {
     if (!ptaslak) {
@@ -2725,7 +2734,7 @@
       planHacim(pr) +
       (pr.notlar && pr.notlar.length ? '<div class="t genis"><span class="k">Senin için notlar</span><ul class="madde">' + pr.notlar.map((n) => '<li>' + esc(n) + '</li>').join('') + '</ul></div>' : '') +
       (pr.kurallar ? '<details class="t genis ac-kutu"><summary><b>Antrenman kuralları</b><span class="ik">Isınma, efor, ilerleme</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="madde">' + pr.kurallar.map((n) => '<li>' + esc(n) + '</li>').join('') + '</ul></details>' : '') +
-      (pr.kaynaklar ? '<details class="t genis tum ac-kutu"><summary><b>Dayandığımız kaynaklar</b><span class="ik">' + pr.kaynaklar.filter((k) => K.KAYNAK[k]).length + ' bilimsel kaynak</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="madde kaynak">' + pr.kaynaklar.filter((k) => K.KAYNAK[k]).map((k) => '<li><a href="' + esc(K.KAYNAK[k].url) + '" target="_blank" rel="noopener">' + esc(K.KAYNAK[k].ad) + '</a></li>').join('') + '</ul></details>' : '') +
+      kaynakKutu(pr.kaynaklar) +
       '</div>' +
       uyarilar.map((u) => '<div class="uyari">' + esc(u) + '</div>').join('') +
       '<a class="btn cerceve buyuk-btn" href="#/program">' + (pr.ozel ? 'Kendi programımı düzenle' : 'Programı düzenle') + '</a>' +
