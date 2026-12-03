@@ -1,903 +1,127 @@
-<!doctype html>
-<html lang="tr">
+<!DOCTYPE html>
+<html lang="en" data-type="software">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Make the COMEBACK.</title>
-<!-- y3 -->
-<meta name="description" content="COMEBACK. sana göre antrenman programı kurar, yediğini fotoğraftan sayar, her seti kaydeder. Arkadaşınla ortak antrenman, hocanla mesajlaşma, kas grubu rehberi. Kapalı beta açık.">
-<meta name="theme-color" content="#000000">
-<link rel="canonical" href="https://comeback.com.tr/">
-<link rel="alternate" hreflang="tr" href="https://comeback.com.tr/">
-<link rel="alternate" hreflang="en" href="https://comeback.com.tr/?lang=en">
-<meta property="og:title" content="Make the COMEBACK.">
-<meta property="og:description" content="Bıraktığın yerden başla. Sana göre program, fotoğrafla kalori, set set antrenman kaydı. Kapalı betaya başvur.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COMEBACK. Workout tracker with an AI coach</title>
+<meta name="description" content="COMEBACK. is a workout tracker with an AI coach. Your program, every set, your food and your progress in one app. The closed beta is open.">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta name="theme-color" content="#ECECE8">
+<link rel="canonical" href="https://comebackglobal.com/">
+<link rel="alternate" hreflang="en" href="https://comebackglobal.com/">
+<link rel="alternate" hreflang="tr" href="https://comebackglobal.com/tr/">
+<link rel="alternate" hreflang="x-default" href="https://comebackglobal.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="COMEBACK.">
-<meta property="og:image" content="https://cartemenusistemleri.com.tr/comeback-marka/img/og.jpg?v=1">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://comebackglobal.com/">
+<meta property="og:title" content="COMEBACK. Workout tracker with an AI coach">
+<meta property="og:description" content="COMEBACK. is a workout tracker with an AI coach. Your program, every set, your food and your progress in one app. The closed beta is open.">
+<meta property="og:image" content="https://comebackglobal.com/paylasim.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Make the COMEBACK.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Make the COMEBACK.">
-<meta name="twitter:image" content="https://cartemenusistemleri.com.tr/comeback-marka/img/og.jpg?v=1">
-<meta property="og:locale" content="tr_TR">
-<meta property="og:locale:alternate" content="en_US">
-<link rel="icon" href="/comeback/favicon.ico?v=20" sizes="any">
-<link rel="icon" type="image/png" sizes="96x96" href="/comeback/favicon-96.png?v=20">
-<link rel="icon" type="image/png" sizes="48x48" href="/comeback/favicon-48.png?v=20">
-<link rel="apple-touch-icon" href="/comeback/apple-touch-icon-kobalt.png?v=20">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="font/sg-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script>(function(){var h=document.documentElement;try{if(sessionStorage.getItem('cb-perde')||matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('perde-yok')}else{sessionStorage.setItem('cb-perde','1');h.classList.add('perde-var')}}catch(e){h.classList.add('perde-yok')}})();</script>
-<style>
-@font-face{font-family:'Schibsted Grotesk';src:url(font/sg-latin.woff2) format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Schibsted Grotesk';src:url(font/sg-latin-ext.woff2) format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-/* Düzen: uygulamanın kendi dili. Özellikler masaüstünde yapışkan bir telefonla anlatılır: yazı kaydıkça telefondaki ekran değişir. Telefonda her özellik kendi telefonuyla alt alta. */
-:root{
-  --zemin:#ECECE8;--kutu:#fff;--murekkep:#16161A;--ikincil:#5F5D57;--cizgi:#DEDDD7;
-  --kobalt:#2E4BFF;--kobalt-koyu:#1F36D6;--limon:#D9F05A;--koyu:#16161A;--koyu-yazi:#F3F1EC;--koyu-ikincil:#B9B6AE;--mavi-gece:#6E86FF;
-  --r:28px;--ease:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1);
-  --font:'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --gen:1200px;
-}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;-webkit-tap-highlight-color:transparent;scroll-padding-top:84px}
-body{margin:0;background:var(--zemin);color:var(--murekkep);font:400 17px/1.55 var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-::selection{background:var(--kobalt);color:#fff}
-:focus:not(:focus-visible){outline:none}
-:focus-visible{outline:2.5px solid var(--kobalt);outline-offset:3px;border-radius:10px}
-img{max-width:100%;display:block}
-a{color:inherit}
-h1,h2,h3{margin:0;text-wrap:balance;letter-spacing:-.035em;line-height:1.02}
-p{margin:0;text-wrap:pretty}
-.ic{max-width:var(--gen);margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
-.nokta{color:var(--kobalt)}
-.koyu-bant .nokta,.son-kutu .nokta{color:var(--mavi-gece)}.kobalt .nokta,.bilim .buyuk .nokta{color:#fff}
-
-/* üst çubuk */
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:31;background:rgba(236,236,232,.86)}
-.ust{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:rgba(236,236,232,.8);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent;transition:border-color .2s ease}
-.ust.kaydi{border-bottom-color:var(--cizgi)}
-.ust,.logo,.ust nav a,.dil-btn,.ust .btn.siyah{transition:background-color .3s ease,color .3s ease,border-color .3s ease}
-body.ust-gece::before{background:rgba(0,0,0,.86)}
-body.ust-gece .ust{background:rgba(0,0,0,.38);border-bottom-color:transparent}
-body.ust-gece .ust:not(.kaydi){background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
-body.ust-gece .ust.kaydi{background:rgba(0,0,0,.62);border-bottom-color:rgba(255,255,255,.08)}
-body.ust-gece .logo{color:#fff}
-body.ust-gece .ust nav a{color:#A9A69E}
-body.ust-gece .ust nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
-body.ust-gece .dil-btn{background:rgba(255,255,255,.1);color:#fff}
-body.ust-gece .bayrak{box-shadow:0 0 0 1px rgba(255,255,255,.12)}
-body.ust-gece .ust .btn.siyah{background:#fff;color:var(--murekkep)}
-.ust .ic{display:flex;align-items:center;gap:16px;height:68px}
-.logo{font-weight:900;font-size:22px;letter-spacing:-.04em;text-decoration:none;white-space:nowrap}
-.ust nav{display:flex;gap:2px;margin-left:auto}
-.ust nav a{text-decoration:none;font-weight:600;font-size:15px;padding:8px 12px;border-radius:999px;color:var(--ikincil);transition:color .15s ease,background .15s ease}
-.ust nav a:hover{color:var(--murekkep);background:rgba(22,22,26,.05)}
-/* dil seçici: bayrakla */
-.dil{position:relative}
-.dil-btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 12px 0 8px;border-radius:999px;border:0;background:var(--kutu);font:inherit;font-size:14px;font-weight:800;cursor:pointer;color:var(--murekkep);transition:transform .16s var(--ease)}
-.dil-btn:active{transform:scale(.97)}
-.bayrak{width:26px;height:26px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 1px rgba(22,22,26,.08)}
-.bayrak svg{width:100%;height:100%;display:block}
-.dil-btn .ok{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s var(--ease)}
-.dil.acik .dil-btn .ok{transform:rotate(180deg)}
-.dil-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:184px;background:var(--kutu);border-radius:20px;padding:6px;box-shadow:0 18px 40px -14px rgba(22,22,26,.3),0 2px 6px rgba(22,22,26,.06);transform-origin:top right;transform:scale(.96);opacity:0;visibility:hidden;transition:transform .18s var(--ease),opacity .18s var(--ease),visibility 0s .18s}
-.dil.acik .dil-menu{transform:none;opacity:1;visibility:visible;transition:transform .18s var(--ease),opacity .18s var(--ease)}
-.dil-menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 12px;border:0;border-radius:14px;background:none;font:inherit;font-size:15px;font-weight:700;cursor:pointer;color:var(--murekkep);text-align:left}
-.dil-menu button:hover{background:var(--zemin)}
-.dil-menu button[aria-checked="true"]::after{content:"";margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--kobalt)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;border:0;font:inherit;font-weight:800;font-size:16px;text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform .16s var(--ease),background .2s ease,box-shadow .2s ease}
-.btn:active{transform:scale(.97)}
-.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s var(--ease)}
-.btn:hover svg{transform:translateX(3px)}
-.btn.ana{background:var(--kobalt);color:#fff;box-shadow:0 10px 24px -12px rgba(46,75,255,.8)}
-.btn.ana:hover{background:var(--kobalt-koyu)}
-.btn.siyah{background:var(--murekkep);color:#fff}
-.btn.cerceve{background:transparent;box-shadow:inset 0 0 0 2px var(--murekkep);color:var(--murekkep)}
-.btn.beyaz{background:#fff;color:var(--murekkep)}
-.btn.kucuk{min-height:42px;padding:0 18px;font-size:15px}
-@media (max-width:900px){.ust nav{display:none}.ust .dil{margin-left:auto}}
-@media (max-width:480px){.ust .ic{gap:10px}.ust .btn.kucuk{display:none}.dil-btn span.kod{display:none}}
-
-/* giriş: karanlık film sahnesi. Arkada filmimizden sessiz döngü, önde "Make the COMEBACK." */
-.giris{position:relative;background:#000;color:#fff;overflow:hidden;margin-top:-69px;padding:calc(68px + 40px) 0 56px;min-height:min(100vh,980px);min-height:min(100svh,980px);display:flex;align-items:center}
-.giris-film{position:absolute;inset:0;z-index:0;overflow:hidden;background:#000 url(img/giris-film-genis.webp?v=1) 50% 50%/cover no-repeat;pointer-events:none}
-.giris-film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s ease}
-.giris-film video.oynuyor{opacity:1}
-.giris-film::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.72) 38%,rgba(0,0,0,.42) 66%,rgba(0,0,0,.55) 100%),linear-gradient(0deg,#000 0%,rgba(0,0,0,0) 26%),linear-gradient(180deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,0) 20%)}
-.giris-film .gren{position:absolute;inset:-50%;z-index:0;opacity:.1;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>")}
-@keyframes gren{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-6%,-2%)}80%{transform:translate(5%,4%)}100%{transform:translate(0,0)}}
-.giris .ic{position:relative;z-index:2;width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:32px;align-items:center}
-.giris .ic>div{max-width:760px}
-.giris h1{font-size:clamp(60px,8.6vw,108px);font-weight:900;letter-spacing:-.055em;line-height:.86;color:#fff}
-.giris h1 .sat{display:block;overflow:hidden;padding-bottom:.05em;margin-bottom:-.05em}
-.giris h1 .sat>span{display:block;animation:satir .9s var(--ease) both}
-.giris h1 .sat:nth-child(2)>span{animation-delay:.1s}
-.giris h1 .mk{font-size:.38em;font-weight:700;letter-spacing:-.025em;color:#A3A098;margin:0 0 .12em .05em}
-@keyframes satir{from{transform:translateY(105%)}to{transform:none}}
-.giris .ikinci{font-size:clamp(22px,2.1vw,28px);font-weight:800;letter-spacing:-.03em;line-height:1.15;margin-top:30px;color:#fff}
-.giris .alt{font-size:clamp(17px,1.5vw,19px);color:#A9A69E;max-width:40ch;margin-top:12px;line-height:1.55}
-.giris .alt b{color:#E9E7E1;font-weight:700}
-.eylem{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px;align-items:center}
-.giris .btn.cerceve{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.38);transition:transform .16s var(--ease),box-shadow .2s ease}
-.giris .btn.cerceve:hover{box-shadow:inset 0 0 0 1.5px #fff}
-.giris .btn.ana{box-shadow:0 12px 30px -14px rgba(46,75,255,.9)}
-.durum{display:inline-flex;align-items:flex-start;gap:10px;font-size:14px;font-weight:700;line-height:1.4;color:var(--ikincil);margin-top:18px}
-.giris .durum{color:#A9A69E}
-.durum i{width:8px;height:8px;border-radius:50%;background:var(--kobalt);position:relative;flex:none;margin-top:6px}
-@keyframes nabiz{from{transform:scale(.6);opacity:.45}to{transform:scale(2.2);opacity:0}}
-.tel{width:300px;aspect-ratio:585/1266;border-radius:46px;background:#0d0d10;padding:9px}
-@media (max-width:980px){
-  .giris{display:block;min-height:0;padding:0 0 20px}
-  .giris-film{inset:0 0 auto;height:66vh;height:66svh;min-height:430px;max-height:720px;background-image:url(img/giris-film-dikey.webp?v=1);background-position:50% 28%}
-  .giris-film video{object-position:50% 28%}
-  .giris-film::after{background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,0) 20%,rgba(0,0,0,0) 42%,rgba(0,0,0,.82) 80%,#000 100%)}
-  .giris .ic{grid-template-columns:1fr;gap:8px}
-  .giris .ic>div:first-child{padding-top:calc(clamp(430px,66svh,720px) - 156px)}
-  .giris h1{font-size:min(14.8vw,104px)}
-  .giris .ikinci{margin-top:24px}
-}
-
-
-/* bölüm başlıkları */
-.bolum{padding:104px 0}
-.bolum-bas{max-width:760px;margin-bottom:48px}
-.bolum-bas h2{font-size:clamp(40px,6vw,76px);font-weight:900;letter-spacing:-.05em}
-.bolum-bas p{font-size:19px;color:var(--ikincil);margin-top:16px;max-width:56ch}
-
-/* kaydırınca beliren (destekleyen tarayıcılarda) */
-@supports (animation-timeline: view()){
-  .belir{animation:belir linear both;animation-timeline:view();animation-range:entry 0% entry 40%}
-  @keyframes belir{from{transform:translateY(36px);filter:blur(4px)}to{transform:none;filter:none}}
-}
-
-/* adlandırılmış özellikler */
-.adlar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.ad-kutu{background:var(--kutu);border-radius:var(--r);padding:32px;display:flex;flex-direction:column;gap:22px}
-.ad-kutu.koyu{background:var(--koyu);color:var(--koyu-yazi)}
-.ad-kutu.koyu .nokta{color:var(--mavi-gece)}
-.ad-genis{grid-column:span 2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:32px}
-.ad-yazi{display:flex;flex-direction:column;gap:10px}
-.ad-yazi h3{font-size:clamp(30px,3.4vw,44px);font-weight:900;letter-spacing:-.045em}
-.ad-yazi p{font-size:18px;line-height:1.5;color:var(--ikincil);max-width:40ch}
-.ad-kutu.koyu .ad-yazi p{color:var(--koyu-ikincil)}
-/* kobalt ön planda: manifesto, Zil denemesi ve üst çubuk düğmesi markanın rengiyle */
-body.ust-kobalt .ust,body.ust-kobalt .ust.kaydi{background:rgba(46,75,255,.82);border-bottom-color:rgba(255,255,255,.14)}
-.inanc .metin .son{background:none;overflow:visible}
-body.ust-kobalt .logo .nokta{color:#fff}
-body.ust-kobalt .ust nav a{color:rgba(255,255,255,.78)}
-body.ust-kobalt .ust .btn.siyah{background:#fff;color:var(--kobalt)}
-.ust .btn.siyah{background:var(--kobalt);color:#fff}
-.ust .btn.siyah:hover{background:var(--kobalt-koyu)}
-body.ust-gece:not(.ust-kobalt) .ust .btn.siyah{background:var(--kobalt);color:#fff}
-.zil .btn.ana{background:#fff;color:var(--kobalt);box-shadow:0 10px 24px -12px rgba(0,0,0,.45)}
-.zil .btn.ana:hover{background:#F3F1EC}
-/* zil denemesi: sayfadaki tek kurgulanmış an */
-.zil{background:var(--kobalt);color:#fff;border-radius:24px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
-.zil-ust{display:flex;justify-content:space-between;width:100%;font-weight:800;font-size:15px;color:rgba(255,255,255,.72)}
-.zil-ust .zil-hareket{color:#fff}
-.zil-saat{position:relative;width:150px;height:150px}
-.zil-saat svg{width:100%;height:100%;transform:rotate(-90deg)}
-.zil-saat circle{fill:none;stroke-width:8}
-.zil-iz{stroke:rgba(255,255,255,.22)}
-.zil-dolu{stroke:#fff;stroke-linecap:round;stroke-dasharray:326.7;stroke-dashoffset:326.7}
-.zil-saat b{position:absolute;inset:0;display:grid;place-items:center;font-size:38px;font-weight:900;letter-spacing:-.03em}
-.zil-durum{font-size:17px;font-weight:700;min-height:1.5em}
-.zil-btn{width:100%;max-width:280px}
-.zil-rekor{background:var(--limon);color:var(--murekkep);font-weight:800;font-size:15px;padding:8px 14px;border-radius:999px;animation:rekor .5s var(--ease) both}
-@keyframes rekor{from{transform:translateY(8px) scale(.96);opacity:0}to{transform:none;opacity:1}}
-.zil.calar .zil-saat{animation:zilvur .6s var(--ease)}
-@keyframes zilvur{0%{transform:scale(1)}30%{transform:scale(1.06)}100%{transform:scale(1)}}
-/* haftalık söz */
-.soz{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.soz button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0;border:0;border-radius:14px;background:var(--zemin);font:inherit;font-size:12px;font-weight:700;color:var(--ikincil);cursor:pointer;min-height:56px;justify-content:center;transition:background-color .25s var(--ease),color .25s var(--ease),transform .16s var(--ease)}
-.soz button:active{transform:scale(.94)}
-.soz button b{font-size:13px;font-weight:900;color:var(--murekkep)}
-.soz button[aria-pressed="true"]{background:var(--kobalt);color:rgba(255,255,255,.8)}
-.soz button[aria-pressed="true"] b{color:#fff}
-.soz-not{font-size:16px;font-weight:800;margin-top:-8px}
-/* geri dönüş */
-.donus{display:flex;flex-direction:column;gap:12px}
-.donus>b{font-size:20px;font-weight:800;letter-spacing:-.02em}
-.donus-cubuk{display:grid;grid-template-columns:110px minmax(0,1fr) 56px;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--koyu-ikincil)}
-.donus-cubuk i{display:block;height:10px;border-radius:5px;background:#3a3a42}
-.donus-cubuk.simdi i{background:var(--mavi-gece)}
-.donus-cubuk em{font-style:normal;color:#fff;text-align:right}
-/* bugün zor */
-.zor{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.zor b{background:var(--zemin);border-radius:18px;padding:16px 14px;font-size:40px;font-weight:900;letter-spacing:-.04em;line-height:1;display:flex;flex-direction:column;gap:6px}
-.zor small{font-size:14px;font-weight:700;letter-spacing:0;color:var(--ikincil)}
-/* fotoğrafla kalori */
-.foto{display:flex;flex-direction:column;gap:0;background:var(--zemin);border-radius:18px;padding:4px 16px}
-.foto-satir{display:flex;justify-content:space-between;gap:12px;padding:12px 0;font-weight:700;font-size:16px}
-.foto-satir+.foto-satir{border-top:1px solid var(--cizgi)}
-/* ve dahası */
-.dahasi{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.dahasi li{border-top:2px solid var(--murekkep);padding:16px 2px 0;display:flex;flex-direction:column;gap:4px;font-size:16px;line-height:1.45}
-.dahasi b{font-size:19px;font-weight:900;letter-spacing:-.02em}
-.dahasi span{color:var(--ikincil)}
-@media (max-width:900px){
-  .bolum{padding:64px 0}
-  .adlar{grid-template-columns:1fr}
-  .ad-genis{grid-column:auto;grid-template-columns:1fr;gap:22px}
-  .ad-kutu{padding:26px 20px}
-  .dahasi{grid-template-columns:1fr;gap:0}
-  .dahasi li{padding:16px 2px}
-}
-@media (max-width:380px){.zor b{font-size:32px}.donus-cubuk{grid-template-columns:90px minmax(0,1fr) 50px}}
-
-/* hocalar */
-.koyu-bant{background:var(--koyu);color:var(--koyu-yazi);border-radius:44px 44px 0 0}
-.koyu-bant .bolum-bas p{color:var(--koyu-ikincil)}
-.ikili{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.kart{border-radius:var(--r);padding:28px;display:flex;flex-direction:column;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);transition:transform .3s var(--ease),background .3s ease}
-@media (hover:hover){.kart:hover{transform:translateY(-6px);background:rgba(255,255,255,.09)}}
-.kart h3{font-size:24px;font-weight:850;letter-spacing:-.03em}
-.kart p{color:var(--koyu-ikincil);font-size:16px}
-.kart .ik{width:44px;height:44px;border-radius:14px;background:var(--kobalt);display:grid;place-items:center;margin-bottom:6px}
-.kart .ik svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@media (max-width:900px){.ikili{grid-template-columns:1fr}.koyu-bant{border-radius:32px 32px 0 0}}
-
-/* adımlar */
-.adim-bant{background:var(--koyu);color:var(--koyu-yazi)}
-.adim-bant .bolum-bas p{color:var(--koyu-ikincil)}
-.adimlar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;position:relative}
-.adim{background:#202027;border-radius:var(--r);padding:28px;display:flex;flex-direction:column;gap:10px;min-height:230px;position:relative;overflow:hidden}
-.adim .no{font-size:72px;font-weight:900;letter-spacing:-.06em;line-height:.9;color:var(--mavi-gece);font-variant-numeric:tabular-nums}
-.adim h3{font-size:24px;font-weight:850;letter-spacing:-.03em}
-.adim p{color:var(--koyu-ikincil);font-size:16px}
-.adim::after{content:"";position:absolute;left:28px;right:28px;bottom:0;height:3px;border-radius:2px;background:var(--kobalt);transform:scaleX(0);transform-origin:left}
-@supports (animation-timeline: view()){.adim::after{animation:cizgi linear both;animation-timeline:view();animation-range:entry 40% cover 45%}@keyframes cizgi{to{transform:scaleX(1)}}}
-@media (max-width:900px){.adimlar{grid-template-columns:1fr}.adim{min-height:0}}
-
-/* bilim */
-.bilim-bant{background:var(--koyu);padding-top:0;border-radius:0 0 44px 44px}
-.bilim{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
-.bilim .buyuk{background:var(--kobalt);color:#fff;border-radius:var(--r);padding:40px;display:flex;flex-direction:column;gap:16px}
-.bilim .buyuk h3{font-size:clamp(30px,3.4vw,44px);font-weight:900}
-.bilim .buyuk p{font-size:18px;opacity:.9;max-width:46ch}
-.bilim .yan{display:grid;gap:16px}
-.bilim .yan div{background:#202027;color:var(--koyu-yazi);border-radius:var(--r);padding:26px;display:flex;flex-direction:column;gap:6px}
-.bilim .yan h3{font-size:21px;font-weight:850;letter-spacing:-.02em}
-.bilim .yan p{color:var(--koyu-ikincil);font-size:16px}
-@media (max-width:900px){.bilim{grid-template-columns:1fr}.bilim .buyuk{padding:28px 22px}.bilim-bant{border-radius:0 0 32px 32px}}
-
-/* sss */
-.sss{display:grid;gap:10px;max-width:860px}
-.sss details{background:var(--kutu);border-radius:22px;padding:0 24px;transition:box-shadow .3s ease}
-.sss details[open]{box-shadow:0 18px 40px -28px rgba(22,22,26,.4)}
-.sss summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:68px;font-size:18px;font-weight:750;letter-spacing:-.01em}
-.sss summary::-webkit-details-marker{display:none}
-.sss summary::after{content:"";width:12px;height:12px;flex:none;border-right:2.5px solid var(--murekkep);border-bottom:2.5px solid var(--murekkep);transform:rotate(45deg) translate(-3px,-3px);transition:transform .25s var(--ease)}
-.sss details[open] summary::after{transform:rotate(-135deg) translate(-3px,-3px)}
-.sss details p{padding:0 0 22px;color:var(--ikincil);font-size:16px;max-width:66ch}
-
-/* manifesto: kaydırdıkça kelime kelime yanar */
-.inanc{background:var(--kobalt);color:#fff;position:relative;height:300vh}
-.inanc .yap{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center;overflow:hidden;padding-top:64px}
-.inanc .metin{font-size:clamp(30px,3.9vw,54px);font-weight:800;letter-spacing:-.045em;line-height:1.06;max-width:24ch}
-.inanc .metin p{margin:0 0 .18em}
-.inanc .metin .w{color:rgba(255,255,255,.24);transition:color .35s ease}
-.inanc .metin .w.on{color:#fff}
-.inanc .metin .son .w.on{color:#fff}
-.inanc .metin .son{font-size:1.5em;font-weight:900;letter-spacing:-.06em;margin-top:.3em}
-@media (max-width:900px){.inanc{height:230vh}}
-@media (prefers-reduced-motion:reduce){.inanc{height:auto}.inanc .yap{position:static;height:auto;padding:120px 0}.inanc .metin .w{color:#fff}}
-
-/* son sahne: gece, tebeşirli el */
-.son{background:#000;color:#fff;position:relative;overflow:hidden}
-.son-foto{position:absolute;right:0;top:0;width:56%;height:100%;background:url(img/son-tebesir.webp) 50% 52%/cover no-repeat;opacity:.9}
-.son-foto::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000,rgba(0,0,0,0) 50%),linear-gradient(0deg,#000,transparent 30%),linear-gradient(180deg,#000,transparent 20%)}
-.son .ic{position:relative;min-height:760px;display:flex;flex-direction:column;justify-content:center;gap:28px;padding-top:96px;padding-bottom:96px}
-.son h2{font-size:clamp(68px,10.4vw,156px);font-weight:500;letter-spacing:-.065em;line-height:.76}
-.son h2 b{display:block;font-weight:900}
-.son h2 .nokta{color:var(--kobalt)}
-.son p{font-size:19px;color:#B9B6AE;max-width:38ch}
-.son .metrik{display:flex;gap:44px;flex-wrap:wrap}
-.son .metrik div{font-size:38px;font-weight:500;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
-.son .metrik small{display:block;font-size:11px;letter-spacing:.14em;color:#8b8a92;font-weight:800;margin-top:8px}
-.son .eylem{display:flex;gap:12px;flex-wrap:wrap}
-.son .btn.beyaz{background:#fff;color:#000}
-.son .btn.hayalet{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #3a3a42}
-
-.yuzen{display:none}
-@media (max-width:900px){
-  .yuzen{display:block;position:fixed;left:0;right:0;bottom:0;z-index:25;padding:12px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,rgba(236,236,232,.96) 60%,rgba(236,236,232,0));transform:translateY(110%);transition:transform .32s var(--ease);pointer-events:none}
-  .yuzen.gor{transform:none;pointer-events:auto}
-  .yuzen .btn{width:100%}
-  body.ust-gece .yuzen{background:linear-gradient(0deg,rgba(0,0,0,.94) 60%,rgba(0,0,0,0))}
-  body.ust-kobalt .yuzen{background:linear-gradient(0deg,rgba(46,75,255,.96) 60%,rgba(46,75,255,0))}
-  body.ust-kobalt .yuzen .btn.ana{background:#fff;color:var(--kobalt)}
-}
-footer{background:#000;color:#E8E6E0;padding:8px 0 calc(28px + env(safe-area-inset-bottom,0px));overflow:hidden}
-.ayak{display:grid;grid-template-columns:1.2fr 1fr repeat(4,minmax(0,.62fr));gap:12px}
-.ayak .kt{border-radius:26px;background:#111114;box-shadow:inset 0 0 0 1px #222228;padding:24px;display:flex;flex-direction:column;gap:14px;min-width:0}
-.ayak .kt .k{font-size:14px;font-weight:700;color:#8b8a92}
-.ayak .kt nav{display:flex;flex-direction:column;gap:0;font-size:17px;font-weight:700}
-.ayak .kt a{color:#E8E6E0;text-decoration:none;min-height:44px;display:flex;align-items:center}
-.ayak .kt a:hover{color:var(--mavi-gece)}
-.ayak .kare{border-radius:22px;background:#111114;box-shadow:inset 0 0 0 1px #222228;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:700;color:#E8E6E0;text-decoration:none;min-height:150px;text-align:center;transition:background .2s ease,box-shadow .2s ease}
-.ayak .kare:hover{background:var(--kobalt);box-shadow:none}
-.ayak .kare svg{width:26px;height:26px;fill:currentColor}
-.ayak .kare small{font-size:11px;font-weight:600;color:#8b8a92}
-.ayak .kare:hover small{color:#D5DCFF}
-.dev-alt{display:block;font-weight:900;letter-spacing:-.065em;line-height:.8;white-space:nowrap;font-size:200px;margin:48px 0 0 -.04em;color:#000;-webkit-text-stroke:3px #34343b;paint-order:stroke fill;user-select:none}
-.dev-alt .nokta{color:var(--kobalt);-webkit-text-stroke:0;display:inline-block}
-@keyframes nabiz{0%,100%{opacity:1}50%{opacity:.35}}
-@media (prefers-reduced-motion:reduce){.dev-alt .nokta{animation:none}}
-.alt-satir{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px;color:#8b8a92;padding-top:18px}
-@media (max-width:900px){
-  .son-foto{width:100%;height:460px;opacity:.75;background-position:50% 45%}
-  .son-foto::after{background:linear-gradient(0deg,#000 8%,rgba(0,0,0,.25) 60%,rgba(0,0,0,.55))}
-  .son .ic{min-height:0;padding-top:300px;padding-bottom:64px;gap:22px}
-  .son .metrik{gap:26px}.son .metrik div{font-size:28px}
-  .ayak{grid-template-columns:1fr 1fr}
-  .ayak .kt{grid-column:span 2}
-  .ayak .kare{min-height:96px}
-}
-@media (max-width:480px){.ayak .kare{font-size:12px}}
-
-
-/* altlı üstlü logo (uygulamayla aynı) */
-.logo-yigin{display:inline-flex;flex-direction:column;font-size:18px;line-height:.82;letter-spacing:-.03em}
-.logo-yigin span{display:block}
-
-/* açılış perdesi: uygulamadaki gibi kobalt perde, yazı maskeden yükselir, nokta düşer, perde yukarı çekilir */
-.perde{position:fixed;inset:0;z-index:100;display:none;place-items:center;background:var(--kobalt);color:#fff;cursor:pointer}
-html.perde-var .perde{display:grid;animation:perdeKalk .68s var(--ease-io) 1.45s forwards}
-.perde-logo{display:flex;flex-direction:column;font-weight:900;font-size:clamp(64px,17vw,132px);line-height:.82;letter-spacing:-.025em}
-.perde-logo .pm{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
-.perde-logo .pm>span{display:inline-block;animation:satir .64s var(--ease) .12s both}
-.perde-logo .pm+.pm>span{animation-delay:.22s}
-.perde-logo i{font-style:normal;display:inline-block;color:var(--limon);animation:perdeNokta .52s cubic-bezier(.34,1.56,.64,1) .7s both}
-html.perde-var .perde-logo{animation:perdeLogo .56s var(--ease-io) 1.45s forwards}
-@keyframes perdeNokta{from{transform:translateY(-1.3em);opacity:0}}
-@keyframes perdeLogo{to{transform:translateY(-64px);opacity:0}}
-@keyframes perdeKalk{0%{clip-path:inset(0 0 0 0)}99%{clip-path:inset(0 0 100% 0);visibility:visible}100%{clip-path:inset(0 0 100% 0);visibility:hidden}}
-.perde.gec{animation:perdeGec .22s ease-out forwards!important}
-@keyframes perdeGec{to{opacity:0;visibility:hidden}}
-html.perde-var .giris h1 .sat>span{animation-delay:1.6s}
-html.perde-var .giris h1 .sat:nth-child(2)>span{animation-delay:1.7s}
-
-/* nokta dili: boş = kılcal halka, yapıldı = dolu */
-.nd{display:inline-block;width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--kobalt);flex:none}
-.nd.ok{background:var(--kobalt);box-shadow:none}
-.soz button i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--kobalt);margin-top:4px;transition:background-color .25s var(--ease),box-shadow .25s var(--ease)}
-.soz button[aria-pressed="true"] i{background:#fff;box-shadow:none}
-.donus-nokta{display:grid;grid-template-columns:110px minmax(0,1fr) 56px;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--koyu-ikincil)}
-.donus-nokta .sira{display:flex;gap:5px;flex-wrap:nowrap}
-.donus-nokta .sira i{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1px #5a5a64;flex:none}
-.donus-nokta .sira i.ok{background:#F3F1EC;box-shadow:none}
-.donus-nokta.simdi .sira i.ok{background:var(--mavi-gece)}
-.donus-nokta em{font-style:normal;color:#fff;text-align:right}
-@media (max-width:520px){.donus-nokta{grid-template-columns:86px minmax(0,1fr) 44px;gap:8px}.donus-nokta .sira{gap:3px}.donus-nokta .sira i{width:7px;height:7px}}
-
-/* odak ekranı: gerçek uygulama ekranı telefon içinde */
-.ad-odak{align-items:center}
-.tel-sah{display:flex;justify-content:center;padding:8px 0}
-.tel{box-shadow:0 0 0 1px #2a2a30,0 40px 80px -40px rgba(22,22,26,.6)}
-.tel img{width:100%;height:100%;object-fit:cover;border-radius:38px;display:block;background:#000}
-.odak-liste{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:0;max-width:44ch}
-.odak-liste li{position:relative;display:flex;gap:12px;align-items:baseline;padding:12px 0;font-size:16px;line-height:1.45;color:var(--ikincil)}
-.odak-liste li+li::before{content:"";position:absolute;top:0;left:22px;right:0;height:1px;background:var(--cizgi)}
-.odak-liste li .nd{transform:translateY(1px)}
-.odak-liste b{color:var(--murekkep);font-weight:800}
-@media (max-width:900px){.tel{width:min(280px,78vw)}}
-
-/* senin simgen */
-.simge-sah{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
-.simge-buyuk{width:152px;height:152px;border-radius:36px;display:block;box-shadow:0 24px 48px -28px rgba(22,22,26,.55);transition:transform .3s var(--ease)}
-.simge-buyuk.deg{animation:simgeDeg .34s var(--ease)}
-@keyframes simgeDeg{from{transform:scale(.92);opacity:.4}}
-.simge-ad{font-size:15px;font-weight:800;margin-top:12px;text-align:center}
-.simge-dizi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.simge-dizi button{border:0;background:none;padding:6px;border-radius:20px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;font-size:12px;font-weight:700;color:var(--ikincil);transition:background-color .2s ease,transform .14s var(--ease)}
-.simge-dizi button:active{transform:scale(.95)}
-.simge-dizi button img{width:56px;height:56px;border-radius:14px}
-.simge-dizi button[aria-pressed="true"]{background:var(--zemin);color:var(--murekkep)}
-@media (max-width:520px){.simge-sah{grid-template-columns:1fr;justify-items:center}.simge-dizi{width:100%}}
-
-/* burada bırakmak yok */
-.kural-bant{padding-top:24px}
-.kurallar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.kural{background:var(--kutu);border-radius:var(--r);padding:28px;display:flex;flex-direction:column;gap:14px}
-.kural h3{font-size:clamp(26px,2.6vw,34px);font-weight:900;letter-spacing:-.045em}
-.kural p{font-size:16px;color:var(--ikincil);line-height:1.5}
-.kural.kobalt{background:var(--kobalt);color:#fff}
-.kural.kobalt p{color:rgba(255,255,255,.86)}
-.kural.kobalt .nokta{color:var(--limon)}
-.kural-gorsel{min-height:96px;display:flex;align-items:center}
-.gun30{display:grid;grid-template-columns:repeat(10,10px);gap:7px}
-.gun30 i{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--kobalt)}
-.gun30 i.ok{background:var(--kobalt);box-shadow:none}
-.gun30 i.gun-son{box-shadow:inset 0 0 0 1px var(--kobalt),0 0 0 3px rgba(46,75,255,.18)}
-.mazeret{display:flex;flex-direction:column;gap:10px}
-.mazeret>span:first-child{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;min-height:34px;padding:0 14px;border-radius:17px;background:var(--limon);color:var(--murekkep);font-size:14px;font-weight:800}
-.mazeret .sira{display:flex;gap:6px}
-.mazeret .sira i{width:10px;height:10px;border-radius:50%;background:repeating-linear-gradient(45deg,var(--cizgi) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 1px var(--cizgi)}
-.donus2{display:flex;align-items:center;gap:14px}
-.donus2 i{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.75)}
-.donus2 i.ok{background:#fff;box-shadow:none}
-.donus2 b{font-size:15px;font-weight:800;color:rgba(255,255,255,.9)}
-@media (max-width:900px){.kurallar{grid-template-columns:1fr}.kural-gorsel{min-height:0}}
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
-  html{scroll-behavior:auto}
-  .giris-film .gren{display:none}
-}
-</style>
+<link rel="stylesheet" href="site.css?v=2">
+<script>document.documentElement.classList.add('js')</script>
 </head>
-<body class="ust-gece">
-<div class="perde" id="perde" aria-hidden="true"><div class="perde-logo"><span class="pm"><span>COME</span></span><span class="pm"><span>BACK<i>.</i></span></span></div></div>
+<body>
+<a class="atla" href="#icerik">Skip to content</a>
+<header class="ust"><nav class="ust-ic" aria-label="Main">
+<a class="marka" href="#ust" aria-label="COMEBACK.">COMEBACK<i class="nk">.</i></a>
+<div class="ust-bag"><a href="#app">The app</a><a href="#coach">Coach</a><a href="#weeks">Weeks</a><a href="#grind">Grind</a><a href="#pricing">Pricing</a><a href="#questions">Questions</a></div>
+<div class="dil"><span aria-current="true">EN</span><a href="tr/" hreflang="tr" lang="tr" aria-label="TR, Türkçe">TR</a></div>
+<a class="btn btn-k" href="#join">Join the waitlist</a>
+</nav></header>
 
-<header class="ust" id="ust">
-  <div class="ic">
-    <a class="logo logo-yigin" href="#" aria-label="COMEBACK. ana sayfa"><span aria-hidden="true">COME</span><span aria-hidden="true">BACK<span class="nokta">.</span></span></a>
-    <nav aria-label="Sayfa içi">
-      <a href="#ozellikler" data-i="nav1">Özellikler</a>
-      <a href="#hocalar" data-i="nav3">Hocalar</a>
-      <a href="#nasil" data-i="nav2">Nasıl çalışır</a>
-      <a href="#sss" data-i="nav4">Sorular</a>
-    </nav>
-    <div class="dil" id="dil">
-      <button type="button" class="dil-btn" id="dilBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Dil seç / Choose language">
-        <span class="bayrak" id="dilBayrak"></span><span class="kod" id="dilKod">TR</span>
-        <svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-      </button>
-      <div class="dil-menu" role="menu" id="dilMenu">
-        <button type="button" role="menuitemradio" data-dil="tr" aria-checked="true"><span class="bayrak" data-bayrak="tr"></span>Türkçe</button>
-        <button type="button" role="menuitemradio" data-dil="en" aria-checked="false"><span class="bayrak" data-bayrak="en"></span>English</button>
-      </div>
-    </div>
-    <a class="btn siyah kucuk" href="/comeback/#/giris" data-app="#/giris"><span data-i="ustgir">Uygulamaya gir</span></a>
-  </div>
-</header>
+<main id="icerik">
+<section class="giris giris-b" id="ust" aria-labelledby="giris-b"><div class="giris-panel kobalt"><div class="sar giris-ic">
+<div class="giris-yazi">
+<h1 class="kilit" id="giris-b"><span class="kilit-make">Make the</span> <span class="kilit-cb">COMEBACK<i class="nk">.</i></span></h1>
+<p class="g">A workout tracker with an AI coach. Your program, every set and your food in one app. Built for the day you come back.</p>
+<div class="liste"><form novalidate data-uc="/api/comeback/hesap/bekleme" data-kaynak="site-en" data-tamam="You are on the list. We email you when your spot opens." data-tamam-sira="You are on the list, number {n} in line. We email you when your spot opens." data-gecersiz="Enter a valid email address." data-hata="The list did not answer. Try again in a minute." data-cok="Too many tries. Try again in an hour."><label class="gizli" for="eposta-1">Email address</label><input id="eposta-1" name="eposta" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Email address" required><button class="btn btn-m" type="submit">Join the waitlist<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form><p class="liste-durum" role="status" aria-live="polite"></p><p class="liste-not">We use your email only to tell you when your spot opens. <a href="privacy">Privacy</a></p></div>
+<p class="olgu">Closed beta is open. Free during the beta. Ages 18 and up.</p>
+</div>
+<div class="giris-tel"><svg class="halka" viewBox="0 0 1000 1000" aria-hidden="true"><circle cx="500" cy="500" r="190"/><circle cx="500" cy="500" r="330"/><circle cx="500" cy="500" r="470"/></svg>
+<div class="tel b" data-ton="koyu"><div class="tel-govde"><div class="tel-ekran"><img class="aktif" src="img/odak-en-804.webp" srcset="img/odak-en-804.webp 804w, img/odak-en-1206.webp 1206w" sizes="(max-width:900px) 46vw, 270px" width="804" height="1748" alt="The workout screen: Incline Dumbbell Press, set one of four, 27.5 kilograms for six reps." data-ton="koyu" fetchpriority="high" decoding="async"><i class="tel-ada"></i><div class="tel-durum" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 87 16" aria-hidden="true"><rect x="0" y="11" width="4" height="4" rx="1.2"/><rect x="6" y="8" width="4" height="7" rx="1.2"/><rect x="12" y="5" width="4" height="10" rx="1.2"/><rect x="18" y="2" width="4" height="13" rx="1.2"/><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M29.4 6.6a11 11 0 0 1 15.2 0"/><path d="M32.6 10a6.6 6.6 0 0 1 8.8 0"/></g><circle cx="37" cy="13.4" r="1.7"/><rect x="54.6" y="2.6" width="26" height="11.8" rx="3.8" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".42"/><rect x="56.6" y="4.6" width="22" height="7.8" rx="2.2"/><rect x="82.3" y="6.3" width="2.1" height="4.4" rx="1" opacity=".5"/></svg></div><i class="tel-cubuk"></i></div></div><i class="tel-tus s1"></i><i class="tel-tus s2"></i><i class="tel-tus s3"></i><i class="tel-tus s4"></i></div>
+<div class="tel a" data-ton="acik"><div class="tel-govde"><div class="tel-ekran"><img class="aktif" src="img/bugun-en-804.webp" srcset="img/bugun-en-804.webp 804w, img/bugun-en-1206.webp 1206w" sizes="(max-width:900px) 56vw, 306px" width="804" height="1748" alt="The Today screen of the COMEBACK. app: today’s workout, Upper B, with its exercises, and the week with two of four days done." data-ton="acik" fetchpriority="high" decoding="async"><i class="tel-ada"></i><div class="tel-durum" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 87 16" aria-hidden="true"><rect x="0" y="11" width="4" height="4" rx="1.2"/><rect x="6" y="8" width="4" height="7" rx="1.2"/><rect x="12" y="5" width="4" height="10" rx="1.2"/><rect x="18" y="2" width="4" height="13" rx="1.2"/><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M29.4 6.6a11 11 0 0 1 15.2 0"/><path d="M32.6 10a6.6 6.6 0 0 1 8.8 0"/></g><circle cx="37" cy="13.4" r="1.7"/><rect x="54.6" y="2.6" width="26" height="11.8" rx="3.8" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".42"/><rect x="56.6" y="4.6" width="22" height="7.8" rx="2.2"/><rect x="82.3" y="6.3" width="2.1" height="4.4" rx="1" opacity=".5"/></svg></div><i class="tel-cubuk"></i></div></div><i class="tel-tus s1"></i><i class="tel-tus s2"></i><i class="tel-tus s3"></i><i class="tel-tus s4"></i></div>
+<div class="tel c" data-ton="acik"><div class="tel-govde"><div class="tel-ekran"><img class="aktif" src="img/ilerleme-en-804.webp" srcset="img/ilerleme-en-804.webp 804w, img/ilerleme-en-1206.webp 1206w" sizes="(max-width:900px) 46vw, 270px" width="804" height="1748" alt="The Progress screen: this week, two of four days done, your stats and your last workout, Lower A." data-ton="acik" fetchpriority="high" decoding="async"><i class="tel-ada"></i><div class="tel-durum" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 87 16" aria-hidden="true"><rect x="0" y="11" width="4" height="4" rx="1.2"/><rect x="6" y="8" width="4" height="7" rx="1.2"/><rect x="12" y="5" width="4" height="10" rx="1.2"/><rect x="18" y="2" width="4" height="13" rx="1.2"/><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M29.4 6.6a11 11 0 0 1 15.2 0"/><path d="M32.6 10a6.6 6.6 0 0 1 8.8 0"/></g><circle cx="37" cy="13.4" r="1.7"/><rect x="54.6" y="2.6" width="26" height="11.8" rx="3.8" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".42"/><rect x="56.6" y="4.6" width="22" height="7.8" rx="2.2"/><rect x="82.3" y="6.3" width="2.1" height="4.4" rx="1" opacity=".5"/></svg></div><i class="tel-cubuk"></i></div></div><i class="tel-tus s1"></i><i class="tel-tus s2"></i><i class="tel-tus s3"></i><i class="tel-tus s4"></i></div>
+</div>
+</div></div></section>
 
-<main>
-<section class="giris" id="giris" data-koyu>
-  <div class="giris-film" id="girisFilm" aria-hidden="true"><div class="gren"></div></div>
-  <div class="ic">
-    <div>
-      <h1><span class="sat"><span class="mk" data-i="hx1">Make the</span></span> <span class="sat"><span>COMEBACK<span class="nokta">.</span></span></span></h1>
-      <p class="ikinci" data-i="hx3">Bıraktığın yerden başla.</p>
-      <p class="alt" data-i="alt">Programın kurulur, her setin kaydedilir. En zor gününde bile yanında.</p>
-      <div class="eylem">
-        <a class="btn ana" href="/comeback/#/basvuru" data-app="#/basvuru" data-eylem><span data-i="basvur">Beta'ya başvur</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a class="btn cerceve" href="/comeback/#/giris" data-app="#/giris" data-i="girisyap">Giriş yap</a>
-      </div>
-      <p class="durum"><i aria-hidden="true"></i><span data-i="durum">Kapalı beta açık · başvurular sırayla onaylanıyor</span></p>
-    </div>
-  </div>
-</section>
+<section class="soz" aria-labelledby="soz-b"><div class="sar"><div class="soz-metin"><h2 id="soz-b"><span class="k">No</span> <span class="k">one</span> <span class="k">is</span> <span class="k">watching.</span></h2> <p><span class="k">You</span> <span class="k">show</span> <span class="k">up</span> <span class="k">anyway.</span> <span class="k">COMEBACK<i class="nk">.</i></span> <span class="k">is</span> <span class="k">the</span> <span class="k">family</span> <span class="k">that</span> <span class="k">believes</span> <span class="k">in</span> <span class="k">you</span> <span class="k">when</span> <span class="k">no</span> <span class="k">one</span> <span class="k">else</span> <span class="k">does.</span> <span class="k">Every</span> <span class="k">sport.</span> <span class="k">Every</span> <span class="k">nation.</span> <span class="k">One</span> <span class="k">place</span> <span class="k">to</span> <span class="k">do</span> <span class="k">the</span> <span class="k">work.</span></p></div></div></section>
 
+<section class="tur" id="app" style="--adim:4" aria-labelledby="tur-b"><div class="tur-yapis"><div class="sar tur-izgara">
+<div class="tur-metin">
+<h2 class="b2" id="tur-b">Training, set by set<i class="nk">.</i></h2>
+<ol class="tur-liste"><li class="aktif"><h3 class="b3"><button type="button" aria-expanded="true" aria-controls="adim-0">A program built around you.</button></h3><div class="tur-acilir" id="adim-0"><div><p>Your goal, your space, your days and your injuries go in. A program comes out. Change any day, or tell the coach what you want and it builds one.</p></div></div></li><li><h3 class="b3"><button type="button" aria-expanded="false" aria-controls="adim-1">One exercise per screen.</button></h3><div class="tur-acilir" id="adim-1"><div><p>Last session’s weight and reps are already there. Tap when the set is done. Warm-ups, drop sets and supersets are one tap away.</p></div></div></li><li><h3 class="b3"><button type="button" aria-expanded="false" aria-controls="adim-2">The Bell.</button></h3><div class="tur-acilir" id="adim-2"><div><p>Rest starts by itself. When it is over, one bell rings. One more set.</p></div></div></li><li><h3 class="b3"><button type="button" aria-expanded="false" aria-controls="adim-3">A record, quietly.</button></h3><div class="tur-acilir" id="adim-3"><div><p>New record. You did that. No confetti, no fireworks. Then the next set.</p></div></div></li></ol>
+</div>
+<div class="tur-sahne"><span class="zil" aria-hidden="true"><i></i><i></i><i></i></span><div class="tel" data-ton="acik"><div class="tel-govde"><div class="tel-ekran"><img class="aktif" src="img/antrenman2-en-804.webp" srcset="img/antrenman2-en-804.webp 804w, img/antrenman2-en-1206.webp 1206w" sizes="(max-width:900px) 56vw, 322px" width="804" height="1748" alt="The Workout tab: today’s session, Upper B, with its eight exercises, their sets and their loads." data-ton="acik" loading="lazy" decoding="async"><img src="img/odak-en-804.webp" srcset="img/odak-en-804.webp 804w, img/odak-en-1206.webp 1206w" sizes="(max-width:900px) 56vw, 322px" width="804" height="1748" alt="The workout screen: Incline Dumbbell Press, set one of four, with last session’s sets above." data-ton="koyu" loading="lazy" decoding="async"><img src="img/bitti-en-804.webp" srcset="img/bitti-en-804.webp 804w, img/bitti-en-1206.webp 1206w" sizes="(max-width:900px) 56vw, 322px" width="804" height="1748" alt="The workout screen after the rest timer ends. The bar at the bottom reads: Rest is over. One more set." data-ton="koyu" loading="lazy" decoding="async"><img src="img/rekor-en-804.webp" srcset="img/rekor-en-804.webp 804w, img/rekor-en-1206.webp 1206w" sizes="(max-width:900px) 56vw, 322px" width="804" height="1748" alt="The workout screen with a lime card: New record. You did that. Before 27.5 kilograms for six. Today 31.5 kilograms for six." data-ton="koyu" loading="lazy" decoding="async"><i class="tel-ada"></i><div class="tel-durum" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 87 16" aria-hidden="true"><rect x="0" y="11" width="4" height="4" rx="1.2"/><rect x="6" y="8" width="4" height="7" rx="1.2"/><rect x="12" y="5" width="4" height="10" rx="1.2"/><rect x="18" y="2" width="4" height="13" rx="1.2"/><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M29.4 6.6a11 11 0 0 1 15.2 0"/><path d="M32.6 10a6.6 6.6 0 0 1 8.8 0"/></g><circle cx="37" cy="13.4" r="1.7"/><rect x="54.6" y="2.6" width="26" height="11.8" rx="3.8" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".42"/><rect x="56.6" y="4.6" width="22" height="7.8" rx="2.2"/><rect x="82.3" y="6.3" width="2.1" height="4.4" rx="1" opacity=".5"/></svg></div><i class="tel-cubuk"></i></div></div><i class="tel-tus s1"></i><i class="tel-tus s2"></i><i class="tel-tus s3"></i><i class="tel-tus s4"></i></div></div>
+</div></div></section>
 
-<section class="inanc" id="inanc" data-koyu data-kobalt aria-label="COMEBACK. manifestosu">
-  <div class="yap"><div class="ic">
-    <div class="metin" id="manifesto">
-      <p data-i="m1">Kimse izlemiyor.</p>
-      <p data-i="m2">Salon boş, kollar titriyor.</p>
-      <p data-i="m3">Bırakabilirsin. Herkes bıraktı.</p>
-      <p data-i="m4">Ama bırakmadın.</p>
-      <p data-i="m5">Çünkü inandın.</p>
-      <p data-i="m6">Çok geride olabilirsin. Hiçbir zaman çok geç değil.</p>
-      <p class="son" data-i="m7">Bir set daha.</p>
-    </div>
-  </div></div>
-</section>
+<section class="bolum" id="coach" aria-labelledby="koc-b"><div class="sar"><div class="ikili">
+<div class="kutu koc-kutu">
+<h2 class="b2" id="koc-b">A coach who knows your week<i class="nk">.</i></h2>
+<p class="g">Ask about training, pain or food. The coach reads your program and your last sessions before it answers. It never shames you.</p>
+<div class="sohbet"><p class="balon ben" style="--s:0"><span class="gizli">You: </span>Three weeks off. Where do I start?</p><p class="balon koc" style="--s:1"><span class="gizli">Coach: </span>Three weeks is nothing. Start with Upper A tomorrow. I lowered the loads a little, so the first sets will feel light. Keep two reps in the tank and we build from there.</p><p class="balon ben" style="--s:2"><span class="gizli">You: </span>My shoulder still feels tight on the press.</p><p class="balon koc" style="--s:3"><span class="gizli">Coach: </span>Swap the barbell press for dumbbells this week and stop one rep earlier. If the pain is sharp or it stays after training, see a doctor.</p><p class="koc-not">The coach is an AI. It is not a doctor and it does not diagnose.</p></div>
+</div>
+<div class="kutu kobalt yemek-kutu">
+<h3 class="b2">Calories from a photo<i class="nk">.</i></h3>
+<p class="g">Photograph the plate. The app names the food and counts the calories. 900+ foods and a barcode scanner cover the rest.</p>
+<div class="tel-sar"><div class="tel" data-ton="acik"><div class="tel-govde"><div class="tel-ekran"><img class="aktif" src="img/beslenme-en-804.webp" srcset="img/beslenme-en-804.webp 804w, img/beslenme-en-1206.webp 1206w" sizes="(max-width:900px) 66vw, 300px" width="804" height="1748" alt="The Nutrition screen: 2,182 calories left today, protein, carbs and fat, and a button to take a photo of your plate." data-ton="acik" loading="lazy" decoding="async"><i class="tel-ada"></i><div class="tel-durum" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 87 16" aria-hidden="true"><rect x="0" y="11" width="4" height="4" rx="1.2"/><rect x="6" y="8" width="4" height="7" rx="1.2"/><rect x="12" y="5" width="4" height="10" rx="1.2"/><rect x="18" y="2" width="4" height="13" rx="1.2"/><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M29.4 6.6a11 11 0 0 1 15.2 0"/><path d="M32.6 10a6.6 6.6 0 0 1 8.8 0"/></g><circle cx="37" cy="13.4" r="1.7"/><rect x="54.6" y="2.6" width="26" height="11.8" rx="3.8" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".42"/><rect x="56.6" y="4.6" width="22" height="7.8" rx="2.2"/><rect x="82.3" y="6.3" width="2.1" height="4.4" rx="1" opacity=".5"/></svg></div><i class="tel-cubuk"></i></div></div><i class="tel-tus s1"></i><i class="tel-tus s2"></i><i class="tel-tus s3"></i><i class="tel-tus s4"></i></div></div>
+</div>
+</div></div></section>
 
-<section class="bolum" id="ozellikler">
-  <div class="ic">
-    <div class="bolum-bas belir">
-      <h2 data-i="ozb">Her şey tek uygulamada<span class="nokta">.</span></h2>
-      <p data-i="ozp">Programın, kalorin, her setin ve en zor günün. Hepsi bir yerde.</p>
-    </div>
-    <div class="adlar">
-      <article class="ad-kutu ad-genis ad-odak" aria-labelledby="ad-odak">
-        <div class="ad-yazi"><h3 id="ad-odak" data-i="o_b">Odak ekranı<span class="nokta">.</span></h3><p data-i="o_p">Antrenmanda her hareket tek ekranda. Kilo ve tekrar ortada, geçen seferki hazır gelir; seti bitir, sayaç başlasın.</p>
-          <ul class="odak-liste">
-            <li><i class="nd ok" aria-hidden="true"></i><span data-i="o_1"><b>Noktalar yolu gösterir.</b> Boş halka sıradaki, dolu nokta bitti.</span></li>
-            <li><i class="nd ok" aria-hidden="true"></i><span data-i="o_2"><b>Kiloyu yaz ya da ± ile ayarla.</b> Her makine 2,5 kg gitmez.</span></li>
-            <li><i class="nd" aria-hidden="true"></i><span data-i="o_3"><b>Makine dolu mu?</b> Antrenmanın ortasında hareket değiştir ya da ekle.</span></li>
-          </ul>
-        </div>
-        <div class="tel-sah"><div class="tel"><img src="img/odak.webp?v=1" width="585" height="1266" loading="lazy" decoding="async" alt="COMEBACK. odak ekranı: Bench press, 2. set, 52,5 kg ve 6 tekrar, altta Seti bitir düğmesi" data-i-alt="o_alt"></div></div>
-      </article>
-      <article class="ad-kutu ad-genis" aria-labelledby="ad-zil">
-        <div class="ad-yazi"><h3 id="ad-zil" data-i="z_b">Zil<span class="nokta">.</span></h3><p data-i="z_p">Seti bitir, dinlenme başlasın. Süre dolunca zil çalar: bir set daha.</p></div>
-        <div class="zil" id="zil" aria-live="polite">
-          <div class="zil-ust"><span class="zil-hareket" data-i="z_h">Squat</span><span class="zil-set num" id="zilSet">3 / 4</span></div>
-          <div class="zil-saat" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="zil-iz"/><circle cx="60" cy="60" r="52" class="zil-dolu" id="zilDolu"/></svg><b class="num" id="zilSure">0:05</b></div>
-          <p class="zil-durum" id="zilDurum" data-i="z_d">Hazırsan seti işaretle.</p>
-          <button type="button" class="btn ana zil-btn" id="zilBtn" data-i="z_btn">Seti bitir</button>
-          <span class="zil-rekor" id="zilRekor" hidden data-i="z_r">Yeni rekor. Bunu sen yaptın.</span>
-        </div>
-      </article>
-      <article class="ad-kutu" aria-labelledby="ad-soz">
-        <div class="ad-yazi"><h3 id="ad-soz" data-i="s_b">Haftalık Plan<span class="nokta">.</span></h3><p data-i="s_p">Bu hafta kaç gün geleceğine sen karar verirsin. Antrenmanlar o günlere dağılır.</p></div>
-        <div class="soz" role="group" aria-label="Bu haftanın günleri" id="soz"></div>
-        <p class="soz-not num" id="sozNot"></p>
-      </article>
-      <article class="ad-kutu koyu" aria-labelledby="ad-donus">
-        <div class="ad-yazi"><h3 id="ad-donus" data-i="d_b">Geri Dönüş Modu<span class="nokta">.</span></h3><p data-i="d_p">Ara verdin mi, ilk antrenmanlarda yük kendiliğinden düşer. Vücudun sana yetişir.</p></div>
-        <div class="donus">
-          <b data-i="d_s">23 gün oldu. Önemli değil.</b>
-          <div class="donus-nokta num"><span data-i="d_once">Son kaldırdığın</span><span class="sira" aria-hidden="true"><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i></span><em>60 kg</em></div>
-          <div class="donus-nokta num simdi"><span data-i="d_simdi">Bugün</span><span class="sira" aria-hidden="true"><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i></i><i></i></span><em>51 kg</em></div>
-        </div>
-      </article>
-      <article class="ad-kutu" aria-labelledby="ad-zor">
-        <div class="ad-yazi"><h3 id="ad-zor" data-i="b2_b">Bugün Zor<span class="nokta">.</span></h3><p data-i="b2_p">Gücün yok mu? Kısa hâlini yap. Bir set bile sayılır.</p></div>
-        <div class="zor num"><b>20<small data-i="b2_dk">dk</small></b><b>3<small data-i="b2_h">hareket</small></b><b>2<small data-i="b2_s">set</small></b></div>
-      </article>
-      <article class="ad-kutu" aria-labelledby="ad-foto">
-        <div class="ad-yazi"><h3 id="ad-foto" data-i="f_b">Fotoğrafla kalori<span class="nokta">.</span></h3><p data-i="f_p">Tabağını çek, gerisini biz yazalım. Türk mutfağını bilir.</p></div>
-        <div class="foto">
-          <div class="foto-satir"><span data-i="f_y1">Mercimek çorbası</span><b class="num">180 kcal</b></div>
-          <div class="foto-satir"><span data-i="f_y2">Bulgur pilavı</span><b class="num">210 kcal</b></div>
-          <div class="foto-satir"><span data-i="f_y3">Cacık</span><b class="num">70 kcal</b></div>
-        </div>
-      </article>
-      <article class="ad-kutu ad-genis" aria-labelledby="ad-simge">
-        <div class="ad-yazi"><h3 id="ad-simge" data-i="sg_b">Senin simgen<span class="nokta">.</span></h3><p data-i="sg_p">Telefonunun ana ekranına uyanı seç. Uygulamanın içindeki logo ve açılış da seçtiğin renge bürünür.</p></div>
-        <div class="simge-sah">
-          <div><img class="simge-buyuk" id="simgeBuyuk" src="/comeback/ikon-kobalt-512.png?v=20" width="152" height="152" alt=""><p class="simge-ad" id="simgeAd" aria-live="polite">Kobalt</p></div>
-          <div class="simge-dizi" id="simgeDizi" role="group" aria-label="Uygulama simgeleri"></div>
-        </div>
-      </article>
-    </div>
-    <ul class="dahasi" aria-label="Diğer özellikler">
-      <li><b data-i="x1b">Sana göre program.</b><span data-i="x1p">Hedefin, ortamın, sakatlıkların. Salon, ev ya da park.</span></li>
-      <li><b data-i="x2b">Set set kayıt.</b><span data-i="x2p">Geçen seferki kilon ve tekrarın hazır gelir.</span></li>
-      <li><b data-i="x3b">İlerleme.</b><span data-i="x3p">Seri, rekorlar, kilo ve ölçüler tek ekranda.</span></li>
-      <li><b data-i="x4b">Jam.</b><span data-i="x4p">Arkadaşınla aynı antrenman, aynı dinlenme.</span></li>
-      <li><b data-i="x5b">Rehber.</b><span data-i="x5p">Her kas grubu: nasıl çalışır, haftada kaç set.</span></li>
-      <li><b data-i="x6b">Koç.</b><span data-i="x6p">Yapay zekâ programını yorumlar, sorunu cevaplar.</span></li>
-    </ul>
-  </div>
-</section>
+<section class="bolum" id="weeks" aria-labelledby="hafta-b"><div class="sar"><div class="kutu hafta-kutu">
+<div class="hafta-ust">
+<h2 class="b2" id="hafta-b"><span>No daily streaks.</span> <span>Just your week<i class="nk">.</i></span></h2>
+<p class="g">Nobody trains every day, and nobody should. COMEBACK. follows your week. Miss a day and nothing breaks.</p>
+</div>
+<div class="yil" role="img" aria-label="A year of training drawn as dots, one dot per day. Filled dots are days with a workout. Three weeks in September are empty. Then the dots return."><span class="yil-ay" aria-hidden="true">Jan</span><span class="yil-sira" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="yil-ay" aria-hidden="true">Feb</span><span class="yil-sira" aria-hidden="true"><i></i><i class="d" style="--g:32"></i><i class="d" style="--g:33"></i><i></i><i class="d" style="--g:35"></i><i class="d" style="--g:36"></i><i></i><i></i><i class="d" style="--g:39"></i><i class="d" style="--g:40"></i><i></i><i class="d" style="--g:42"></i><i></i><i></i><i></i><i class="d" style="--g:46"></i><i></i><i></i><i class="d" style="--g:49"></i><i class="d" style="--g:50"></i><i></i><i></i><i class="d" style="--g:53"></i><i class="d" style="--g:54"></i><i></i><i class="d" style="--g:56"></i><i class="d" style="--g:57"></i><i></i><i class="y"></i><i class="y"></i><i class="y"></i></span><span class="yil-ay" aria-hidden="true">Mar</span><span class="yil-sira" aria-hidden="true"><i></i><i class="d" style="--g:60"></i><i class="d" style="--g:61"></i><i></i><i class="d" style="--g:63"></i><i class="d" style="--g:64"></i><i></i><i></i><i class="d" style="--g:67"></i><i class="d" style="--g:68"></i><i></i><i class="d" style="--g:70"></i><i class="d" style="--g:71"></i><i class="d" style="--g:72"></i><i></i><i class="d" style="--g:74"></i><i class="d" style="--g:75"></i><i></i><i class="d" style="--g:77"></i><i class="d" style="--g:78"></i><i></i><i></i><i class="d" style="--g:81"></i><i class="d" style="--g:82"></i><i></i><i class="d" style="--g:84"></i><i class="d" style="--g:85"></i><i></i><i></i><i class="d" style="--g:88"></i><i class="d" style="--g:89"></i></span><span class="yil-ay" aria-hidden="true">Apr</span><span class="yil-sira" aria-hidden="true"><i></i><i class="d" style="--g:91"></i><i class="d" style="--g:92"></i><i></i><i></i><i class="d" style="--g:95"></i><i class="d" style="--g:96"></i><i></i><i></i><i class="d" style="--g:99"></i><i></i><i></i><i class="d" style="--g:102"></i><i class="d" style="--g:103"></i><i></i><i class="d" style="--g:105"></i><i class="d" style="--g:106"></i><i></i><i></i><i class="d" style="--g:109"></i><i class="d" style="--g:110"></i><i></i><i class="d" style="--g:112"></i><i class="d" style="--g:113"></i><i></i><i></i><i class="d" style="--g:116"></i><i class="d" style="--g:117"></i><i></i><i class="d" style="--g:119"></i><i class="y"></i></span><span class="yil-ay" aria-hidden="true">May</span><span class="yil-sira" aria-hidden="true"><i class="d" style="--g:120"></i><i></i><i></i><i class="d" style="--g:123"></i><i class="d" style="--g:124"></i><i></i><i class="d" style="--g:126"></i><i class="d" style="--g:127"></i><i></i><i></i><i class="d" style="--g:130"></i><i class="d" style="--g:131"></i><i></i><i class="d" style="--g:133"></i><i class="d" style="--g:134"></i><i></i><i></i><i></i><i class="d" style="--g:138"></i><i></i><i class="d" style="--g:140"></i><i class="d" style="--g:141"></i><i></i><i></i><i class="d" style="--g:144"></i><i class="d" style="--g:145"></i><i></i><i class="d" style="--g:147"></i><i class="d" style="--g:148"></i><i></i><i></i></span><span class="yil-ay" aria-hidden="true">Jun</span><span class="yil-sira" aria-hidden="true"><i class="d" style="--g:151"></i><i class="d" style="--g:152"></i><i></i><i class="d" style="--g:154"></i><i class="d" style="--g:155"></i><i></i><i></i><i class="d" style="--g:158"></i><i class="d" style="--g:159"></i><i></i><i class="d" style="--g:161"></i><i class="d" style="--g:162"></i><i></i><i></i><i></i><i class="d" style="--g:166"></i><i></i><i class="d" style="--g:168"></i><i class="d" style="--g:169"></i><i></i><i></i><i class="d" style="--g:172"></i><i class="d" style="--g:173"></i><i></i><i class="d" style="--g:175"></i><i class="d" style="--g:176"></i><i></i><i></i><i class="d" style="--g:179"></i><i class="d" style="--g:180"></i><i class="y"></i></span><span class="yil-ay" aria-hidden="true">Jul</span><span class="yil-sira" aria-hidden="true"><i></i><i></i><i class="d" style="--g:183"></i><i></i><i></i><i class="d" style="--g:186"></i><i></i><i></i><i></i><i class="d" style="--g:190"></i><i></i><i></i><i class="d" style="--g:193"></i><i></i><i></i><i class="d" style="--g:196"></i><i></i><i></i><i class="d" style="--g:199"></i><i></i><i></i><i></i><i class="d" style="--g:203"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="d" style="--g:211"></i></span><span class="yil-ay" aria-hidden="true">Aug</span><span class="yil-sira" aria-hidden="true"><i></i><i></i><i></i><i class="d" style="--g:215"></i><i></i><i></i><i class="d" style="--g:218"></i><i></i><i></i><i class="d" style="--g:221"></i><i class="d" style="--g:222"></i><i></i><i></i><i class="d" style="--g:225"></i><i></i><i class="d" style="--g:227"></i><i class="d" style="--g:228"></i><i class="d" style="--g:229"></i><i></i><i class="d" style="--g:231"></i><i class="d" style="--g:232"></i><i></i><i></i><i></i><i class="d" style="--g:236"></i><i></i><i class="d" style="--g:238"></i><i class="d" style="--g:239"></i><i></i><i></i><i class="d" style="--g:242"></i></span><span class="yil-ay" aria-hidden="true">Sep</span><span class="yil-sira" aria-hidden="true"><i class="d" style="--g:243"></i><i></i><i class="d" style="--g:245"></i><i class="d" style="--g:246"></i><i></i><i></i><i class="bos"></i><i class="bos"></i><i class="bos"></i><i class="bos"></i><i class="bos"></i><i class="bos"></i><i class="bos"></i><i class="bos"></i><i class="bos"></i><i class="bos"></i><i class="bos"></i><i class="bos"></i><i class="bos"></i><i class="bos"></i><i class="bos"></i><i class="bos"></i><i class="bos"></i><i class="bos"></i><i class="bos"></i><i class="bos"></i><i class="bos"></i><i class="d" style="--g:270"></i><i class="d" style="--g:271"></i><i></i><i class="y"></i><b class="yil-not" style="left:19.35%;width:67.74%">Three weeks off.</b></span><span class="yil-ay" aria-hidden="true">Oct</span><span class="yil-sira" aria-hidden="true"><i class="d" style="--g:273"></i><i></i><i></i><i></i><i class="d" style="--g:277"></i><i class="d" style="--g:278"></i><i></i><i class="d" style="--g:280"></i><i class="d" style="--g:281"></i><i></i><i></i><i class="d" style="--g:284"></i><i class="d" style="--g:285"></i><i></i><i class="d" style="--g:287"></i><i class="d" style="--g:288"></i><i></i><i></i><i class="d" style="--g:291"></i><i class="d" style="--g:292"></i><i></i><i class="d" style="--g:294"></i><i class="d" style="--g:295"></i><i></i><i></i><i></i><i class="d" style="--g:299"></i><i></i><i class="d" style="--g:301"></i><i class="d" style="--g:302"></i><i class="d" style="--g:303"></i></span><span class="yil-ay" aria-hidden="true">Nov</span><span class="yil-sira" aria-hidden="true"><i></i><i class="d" style="--g:305"></i><i class="d" style="--g:306"></i><i></i><i class="d" style="--g:308"></i><i class="d" style="--g:309"></i><i></i><i></i><i class="d" style="--g:312"></i><i class="d" style="--g:313"></i><i></i><i class="d" style="--g:315"></i><i class="d" style="--g:316"></i><i></i><i></i><i class="d" style="--g:319"></i><i class="d" style="--g:320"></i><i></i><i class="d" style="--g:322"></i><i class="d" style="--g:323"></i><i></i><i></i><i class="d" style="--g:326"></i><i class="d" style="--g:327"></i><i></i><i class="d" style="--g:329"></i><i class="d" style="--g:330"></i><i></i><i></i><i class="d" style="--g:333"></i><i class="y"></i></span><span class="yil-ay" aria-hidden="true">Dec</span><span class="yil-sira" aria-hidden="true"><i class="d" style="--g:334"></i><i></i><i></i><i class="d" style="--g:337"></i><i></i><i></i><i class="d" style="--g:340"></i><i class="d" style="--g:341"></i><i></i><i class="d" style="--g:343"></i><i class="d" style="--g:344"></i><i></i><i></i><i class="d" style="--g:347"></i><i class="d" style="--g:348"></i><i></i><i class="d" style="--g:350"></i><i class="d" style="--g:351"></i><i></i><i></i><i class="d" style="--g:354"></i><i class="d" style="--g:355"></i><i></i><i class="d" style="--g:357"></i><i class="d" style="--g:358"></i><i></i><i></i><i class="d" style="--g:361"></i><i class="d" style="--g:362"></i><i></i><i class="d" style="--g:364"></i></span></div>
+<ul class="ozellik"><li><b>Weekly Promise.</b><span>You say how many days this week. The rest is on you.</span></li><li><b>Comeback Mode.</b><span>Back after ten days or more? Loads start a little lighter. Pick up where you left off.</span></li><li><b>Hard Day.</b><span>No energy? Do the 20-minute version. One set still counts.</span></li></ul>
+</div></div></section>
 
-<section class="bolum kural-bant" id="kural">
-  <div class="ic">
-    <div class="bolum-bas belir">
-      <h2 data-i="k_b">Burada bırakmak yok<span class="nokta">.</span></h2>
-      <p data-i="k_p">COMEBACK. sözünü tutanlar için. Kural basit; ara vermek serbest, haber vermeden kaybolmak değil.</p>
-    </div>
-    <div class="kurallar">
-      <div class="kural belir"><div class="kural-gorsel"><div class="gun30" aria-hidden="true"><i class="ok"></i><i class="ok"></i><i></i><i class="ok"></i><i class="ok"></i><i></i><i class="ok"></i><i></i><i class="ok"></i><i class="ok"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="gun-son"></i></div></div><h3 data-i="k1b">30 gün<span class="nokta">.</span></h3><p data-i="k1p">30 gün antrenman kaydı olmazsa üyelik askıya alınır. Verilerin silinmez, programın seni bekler.</p></div>
-      <div class="kural belir"><div class="kural-gorsel"><div class="mazeret" aria-hidden="true"><span data-i="k2e">Mazeret · 14 gün</span><span class="sira"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div><h3 data-i="k2b">Ara vereceksen söyle<span class="nokta">.</span></h3><p data-i="k2p">Tatil, hastalık, yoğun bir dönem. Yılda 2 kez, en çok 14 gün; o sürede süren işlemez.</p></div>
-      <div class="kural kobalt belir"><div class="kural-gorsel"><div class="donus2" aria-hidden="true"><i class="ok"></i><i></i><b data-i="k3e">7 gün içinde 2</b></div></div><h3 data-i="k3b">Comeback<span class="nokta">.</span></h3><p data-i="k3p">Askıdaysan 7 gün içinde 2 antrenman yap. Koç, topluluk ve her şey geri açılır. Bıraktığın yerden.</p></div>
-    </div>
-  </div>
-</section>
+<section class="bolum" id="grind" aria-labelledby="grind-b"><div class="sar"><div class="kutu grind-kutu">
+<div class="grind-yazi">
+<h2 class="b2" id="grind-b">Grind, where the work shows<i class="nk">.</i></h2>
+<p class="g">A feed of finished workouts from your friends and your group. One reaction: Respect.</p>
+<ul class="satirlar"><li><b>Groups</b><span>Two to eight people. One weekly goal. A table of dots, day by day.</span></li><li><b>Events</b><span>Runs, courts and climbs in your city, with a place, a time and a headcount.</span></li><li><b>Badges</b><span>Twelve of them. Earned by workouts, weeks and records. Never bought.</span></li></ul>
+</div>
+<div class="grind-tel">
+<div class="tel" data-ton="acik"><div class="tel-govde"><div class="tel-ekran"><img class="aktif" src="img/grind-en-804.webp" srcset="img/grind-en-804.webp 804w, img/grind-en-1206.webp 1206w" sizes="(max-width:900px) 44vw, 292px" width="804" height="1748" alt="The Grind feed: Marcus finished Lower A in 62 minutes with one record. Below it, a post: First workout after three weeks off." data-ton="acik" loading="lazy" decoding="async"><i class="tel-ada"></i><div class="tel-durum" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 87 16" aria-hidden="true"><rect x="0" y="11" width="4" height="4" rx="1.2"/><rect x="6" y="8" width="4" height="7" rx="1.2"/><rect x="12" y="5" width="4" height="10" rx="1.2"/><rect x="18" y="2" width="4" height="13" rx="1.2"/><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M29.4 6.6a11 11 0 0 1 15.2 0"/><path d="M32.6 10a6.6 6.6 0 0 1 8.8 0"/></g><circle cx="37" cy="13.4" r="1.7"/><rect x="54.6" y="2.6" width="26" height="11.8" rx="3.8" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".42"/><rect x="56.6" y="4.6" width="22" height="7.8" rx="2.2"/><rect x="82.3" y="6.3" width="2.1" height="4.4" rx="1" opacity=".5"/></svg></div><i class="tel-cubuk"></i></div></div><i class="tel-tus s1"></i><i class="tel-tus s2"></i><i class="tel-tus s3"></i><i class="tel-tus s4"></i></div>
+<div class="tel" data-ton="acik"><div class="tel-govde"><div class="tel-ekran"><img class="aktif" src="img/profil-en-804.webp" srcset="img/profil-en-804.webp 804w, img/profil-en-1206.webp 1206w" sizes="(max-width:900px) 44vw, 292px" width="804" height="1748" alt="A Grind profile: 110 workouts, a six-week streak, nine records and nine of twelve badges earned." data-ton="acik" loading="lazy" decoding="async"><i class="tel-ada"></i><div class="tel-durum" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 87 16" aria-hidden="true"><rect x="0" y="11" width="4" height="4" rx="1.2"/><rect x="6" y="8" width="4" height="7" rx="1.2"/><rect x="12" y="5" width="4" height="10" rx="1.2"/><rect x="18" y="2" width="4" height="13" rx="1.2"/><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M29.4 6.6a11 11 0 0 1 15.2 0"/><path d="M32.6 10a6.6 6.6 0 0 1 8.8 0"/></g><circle cx="37" cy="13.4" r="1.7"/><rect x="54.6" y="2.6" width="26" height="11.8" rx="3.8" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".42"/><rect x="56.6" y="4.6" width="22" height="7.8" rx="2.2"/><rect x="82.3" y="6.3" width="2.1" height="4.4" rx="1" opacity=".5"/></svg></div><i class="tel-cubuk"></i></div></div><i class="tel-tus s1"></i><i class="tel-tus s2"></i><i class="tel-tus s3"></i><i class="tel-tus s4"></i></div>
+<span class="saygi" aria-hidden="true">Respect<i class="nk">.</i></span>
+</div>
+</div></div></section>
 
-<section class="bolum koyu-bant" id="hocalar" data-koyu>
-  <div class="ic">
-    <div class="bolum-bas belir">
-      <h2 data-i="h_b">Hocalar için<span class="nokta">.</span></h2>
-      <p data-i="h_p">Öğrencilerini kâğıt ve mesaj yığınından kurtar. Programı bir kez yaz, antrenmanları canlı gör, aynı yerden yazış.</p>
-    </div>
-    <div class="ikili">
-      <div class="kart belir"><span class="ik"><svg viewBox="0 0 24 24"><path d="M3 9l9-4 9 4-9 4z"/><path d="M7 11v4c0 1.5 2.5 3 5 3s5-1.5 5-3v-4"/></svg></span><h3 data-i="h1b">Kodla bağlan</h3><p data-i="h1p">Öğrencin senin kodunu girer, izin verdiği kadarını görürsün: program, antrenmanlar, kilo ve kalori özeti.</p></div>
-      <div class="kart belir"><span class="ik"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 15l2 2 3-4"/></svg></span><h3 data-i="h2b">Program gönder</h3><p data-i="h2p">Hareket kütüphanesinden programı kur, öğrencinin uygulamasına tek dokunuşla düşsün.</p></div>
-      <div class="kart belir"><span class="ik"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 10h8"/></svg></span><h3 data-i="h3b">Mesajlaş</h3><p data-i="h3p">Uygulama içinden öğrencinle yazış; okundu bilgisi ve yeni mesaj rozetiyle hiçbir şey kaçmaz.</p></div>
-    </div>
-  </div>
-</section>
+<section class="bolum" id="pricing" aria-labelledby="fiyat-b"><div class="sar">
+<h2 class="b2" id="fiyat-b">Logging stays free<i class="nk">.</i></h2>
+<div class="fiyat-izgara"><div class="kutu plan"><h3 class="plan-ad">Free</h3><p class="plan-tutar">$0</p><p class="plan-alt">For as long as you train.</p><ul><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Unlimited workout logging</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Three programs</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Records and a weekly summary</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Read Grind and give Respect</span></li></ul></div><div class="kutu plan kobalt"><h3 class="plan-ad">Premium</h3><p class="plan-tutar">$9.99<small>a month</small></p><p class="plan-alt">Or $59.99 a year, with a 7-day free trial.</p><ul><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>The AI coach, with your program in mind</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Programs built by the coach, without a limit</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Calories from a photo, with macros</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Post, comment and message in Grind</span></li></ul></div></div>
+<p class="fiyat-not">Launch prices in US dollars. The closed beta is free.</p>
+</div></section>
 
-<section class="bolum adim-bant" id="nasil" style="padding-top:24px">
-  <div class="ic">
-    <div class="bolum-bas belir">
-      <h2 data-i="n_b">Üç adımda başla<span class="nokta">.</span></h2>
-      <p data-i="n_p">Kapalı betada her başvuruyu tek tek onaylıyoruz. Onaylandığında beklemen gereken bir kurulum yok.</p>
-    </div>
-    <div class="adimlar">
-      <div class="adim belir"><span class="no">1</span><h3 data-i="n1b">Başvur</h3><p data-i="n1p">Bilgilerini doldur: doğum tarihin, boyun, kilon, hedefin, sporun, kaç gün gelebildiğin. 3 dakika sürer.</p></div>
-      <div class="adim belir"><span class="no">2</span><h3 data-i="n2b">Onay gelsin</h3><p data-i="n2p">Başvurun onaylanınca aynı e-posta ve şifreyle giriş yaparsın. Programın ve kalori hedefin hazır bekler.</p></div>
-      <div class="adim belir"><span class="no">3</span><h3 data-i="n3b">Antrenmana başla</h3><p data-i="n3p">Telefonunun ana ekranına ekle, uygulama gibi tam ekran çalışsın. İnternet yokken de kayıt alır.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="bolum bilim-bant">
-  <div class="ic bilim">
-    <div class="buyuk belir">
-      <h3 data-i="bl_b">Bilime dayalı, sade<span class="nokta">.</span></h3>
-      <p data-i="bl_p">Set, tekrar ve dinlenme süreleri spor bilimi araştırmalarına göre ayarlanır. Haftalık set sayısı, ilerleme kuralı ve geri dönüşte yük azaltma programın içinde. Tıbbi tavsiye değildir; sağlık sorunun varsa önce doktoruna danış.</p>
-    </div>
-    <div class="yan">
-      <div class="belir"><h3 data-i="bl1b">Verilerin senin</h3><p data-i="bl1p">Sağlık verilerin yalnızca programını hesaplamak için işlenir. Hesabını sildiğinde her şey kalıcı olarak silinir.</p></div>
-      <div class="belir"><h3 data-i="bl2b">Sakatlığa saygılı</h3><p data-i="bl2p">Ağrıyan bölgeyi seçersen o bölgeyi zorlayan hareketlerin yerine güvenli olanları koyar.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="bolum" id="sss">
-  <div class="ic">
-    <div class="bolum-bas belir"><h2 data-i="q_b">Sorular<span class="nokta">.</span></h2></div>
-    <div class="sss">
-      <details><summary data-i="q1">Ücretli mi?</summary><p data-i="a1">Beta süresince ücretsiz. Mağaza sürümünün fiyatını belirlediğimizde önceden haber vereceğiz.</p></details>
-      <details><summary data-i="q2">iPhone ve Android'de çalışıyor mu?</summary><p data-i="a2">Evet. Şimdilik tarayıcıdan açılıyor; "Ana ekrana ekle" ile uygulama gibi tam ekran çalışır. App Store ve Google Play sürümleri yolda.</p></details>
-      <details><summary data-i="q3">Spor salonuna gitmem şart mı?</summary><p data-i="a3">Hayır. Spor salonu, evde dambıl ve bant, tamamen ekipmansız ya da parkta barfiks ve paralel bar için ayrı programlar var.</p></details>
-      <details><summary data-i="q4">Hiç spor yapmadım, bana uygun mu?</summary><p data-i="a4">Uygun. Deneyimini "yeni" seçersen daha az set, daha basit hareketler ve yavaş bir ilerleme kuralıyla başlarsın. Rehberdeki yazılar her hareketin mantığını anlatır.</p></details>
-      <details><summary data-i="q5">Uygulama hangi dillerde?</summary><p data-i="a5">Uygulama şu an Türkçe. İngilizce sürüm hazırlanıyor.</p></details>
-      <details><summary data-i="q6">18 yaşından küçükler kullanabilir mi?</summary><p data-i="a6">Hayır. COMEBACK. 18 yaş ve üstü içindir.</p></details>
-      <details><summary data-i="q7">Uzun süredir ara verdim. Geç mi kaldım?</summary><p data-i="a7">Hayır. Hiçbir zaman çok geç değil. Ara verdiğini anlarsa ilk antrenmanlarda yükleri hafifletir; vücudun sana yetişince kaldığın yerden devam edersin.</p></details>
-    </div>
-  </div>
-</section>
-
-<section class="son" id="son" data-koyu>
-  <div class="son-foto" aria-hidden="true"></div>
-  <div class="ic">
-    <h2><span data-i="sn1">Bir set</span><b data-i="sn2">daha<span class="nokta">.</span></b></h2>
-    <p data-i="son_p">Kimse izlemezken atılan tekrar seni değiştirir. İlk denenlerden ol.</p>
-    <div class="eylem"><a class="btn beyaz" href="/comeback/#/basvuru" data-app="#/basvuru" data-eylem><span data-i="basvur2">Beta'ya başvur</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn hayalet" href="/comeback/#/giris" data-app="#/giris" data-i="girisyap2">Giriş yap</a></div>
-  </div>
-</section>
+<section class="bolum" id="questions" aria-labelledby="soru-b"><div class="sar soru-izgara">
+<h2 class="b2" id="soru-b">Questions<i class="nk">.</i></h2>
+<ul class="sss"><li><h3><button type="button" id="soru-0" aria-expanded="false" aria-controls="cevap-0">Is it too late for me to start?<i aria-hidden="true"></i></button></h3><div class="sss-cvp" id="cevap-0" role="region" aria-labelledby="soru-0"><div><p>No. It is never too late. COMEBACK. starts from where you are today. After a long break, Comeback Mode lowers the loads for your first sessions.</p></div></div></li><li><h3><button type="button" id="soru-1" aria-expanded="false" aria-controls="cevap-1">Is COMEBACK. free?<i aria-hidden="true"></i></button></h3><div class="sss-cvp" id="cevap-1" role="region" aria-labelledby="soru-1"><div><p>The closed beta is free. At launch, logging your workouts stays free. Premium adds the coach, photo calories and posting in Grind for $9.99 a month or $59.99 a year.</p></div></div></li><li><h3><button type="button" id="soru-2" aria-expanded="false" aria-controls="cevap-2">Where can I get the app?<i aria-hidden="true"></i></button></h3><div class="sss-cvp" id="cevap-2" role="region" aria-labelledby="soru-2"><div><p>Today COMEBACK. runs as a web app in closed beta. App Store and Google Play versions are planned for early 2027. Join the waitlist and we email you when your spot opens.</p></div></div></li><li><h3><button type="button" id="soru-3" aria-expanded="false" aria-controls="cevap-3">Do I need a gym?<i aria-hidden="true"></i></button></h3><div class="sss-cvp" id="cevap-3" role="region" aria-labelledby="soru-3"><div><p>No. Programs are built for a gym, your home or a park, around the equipment you have.</p></div></div></li><li><h3><button type="button" id="soru-4" aria-expanded="false" aria-controls="cevap-4">What is the program based on?<i aria-hidden="true"></i></button></h3><div class="sss-cvp" id="cevap-4" role="region" aria-labelledby="soru-4"><div><p>Published research, not trends. The rules for sets, load, frequency, protein and calories come from 14 sources: ACSM and ISSN position stands, WHO guidelines and meta-analyses. Each one is cited in the app where it is used, with a link.</p></div></div></li><li><h3><button type="button" id="soru-5" aria-expanded="false" aria-controls="cevap-5">What happens to my data?<i aria-hidden="true"></i></button></h3><div class="sss-cvp" id="cevap-5" role="region" aria-labelledby="soru-5"><div><p>Your health data is never used for advertising and never sold. You can delete your account, and everything in it, at any time.</p></div></div></li><li><h3><button type="button" id="soru-6" aria-expanded="false" aria-controls="cevap-6">Who is it for?<i aria-hidden="true"></i></button></h3><div class="sss-cvp" id="cevap-6" role="region" aria-labelledby="soru-6"><div><p>People who train, and people coming back to it. COMEBACK. is for ages 18 and up.</p></div></div></li></ul>
+</div></section>
 </main>
-<div class="yuzen" id="yuzen" aria-hidden="true"><a class="btn ana" href="/comeback/#/basvuru" data-app="#/basvuru" tabindex="-1"><span data-i="basvur4">Beta'ya başvur</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
 
 <footer>
-  <div class="ic">
-    <div class="ayak">
-      <div class="kt"><span class="k" data-i="fk1">Keşfet</span><nav aria-label="Sayfa bölümleri"><a href="#ozellikler" data-i="nav1b">Özellikler</a><a href="#hocalar" data-i="nav3b">Hocalar</a><a href="/comeback/#/topluluk/rehber" data-app="#/topluluk/rehber" data-i="f2">Rehber</a><a href="#sss" data-i="nav4b">Sorular</a></nav></div>
-      <div class="kt"><span class="k" data-i="fk2">Hesap</span><nav aria-label="Hesap"><a href="/comeback/#/basvuru" data-app="#/basvuru" data-i="basvur3">Beta'ya başvur</a><a href="/comeback/#/giris" data-app="#/giris" data-i="f1">Uygulamaya giriş</a><a href="/comeback/gizlilik.html" data-app="gizlilik.html" data-i="f3">Aydınlatma metni</a></nav></div>
-      <a class="kare" href="https://www.instagram.com/comeback.com.tr/" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM12 3.6c2.7 0 3 0 4.1.1 2.7.1 4 1.4 4.1 4.1.1 1.1.1 1.4.1 4.1s0 3-.1 4.1c-.1 2.7-1.4 4-4.1 4.1-1.1.1-1.4.1-4.1.1s-3 0-4.1-.1c-2.7-.1-4-1.4-4.1-4.1C3.7 15 3.6 14.7 3.6 12s0-3 .1-4.1C3.8 5.2 5.1 3.9 7.9 3.8 9 3.6 9.3 3.6 12 3.6zM12 2c-2.7 0-3.1 0-4.1.1C4.2 2.2 2.2 4.2 2.1 7.9 2 8.9 2 9.3 2 12s0 3.1.1 4.1c.1 3.7 2.1 5.7 5.8 5.8 1 .1 1.4.1 4.1.1s3.1 0 4.1-.1c3.7-.1 5.7-2.1 5.8-5.8.1-1 .1-1.4.1-4.1s0-3.1-.1-4.1c-.1-3.7-2.1-5.7-5.8-5.8C15.1 2 14.7 2 12 2z"/></svg>Instagram<small>@comeback.com.tr</small></a>
-      <span class="kare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.2v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.8 5.8 0 1 0 5 5.7V9a7.4 7.4 0 0 0 4.3 1.4V7.2a4.3 4.3 0 0 1-3.2-1.4z"/></svg>TikTok<small data-i="yk2">yakında</small></span>
-      <span class="kare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.6-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.3 1.3-2.7 1.3-2.8 0 0-2.4-.9-2.4-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg>App Store<small data-i="yk3">yakında</small></span>
-      <span class="kare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 2.3c-.3.3-.4.7-.4 1.2v17c0 .5.1.9.4 1.2l9.5-9.7zM14.2 13.1l2.9 3-11.6 6.6c-.4.2-.8.3-1.1.2zM17.5 9.3l3 1.7c1 .6 1 1.5 0 2.1l-3 1.7-3.2-3.2zM4.4 1.1c.3-.1.7 0 1.1.2l11.6 6.6-2.9 3z"/></svg>Google Play<small data-i="yk4">yakında</small></span>
-    </div>
-    <span class="dev-alt" aria-hidden="true">COMEBACK<span class="nokta">.</span></span>
-    <div class="alt-satir"><span>© 2026 COMEBACK.</span><span data-i="fsoz">Bıraktığın yerden başla.</span></div>
-  </div>
+<section class="kapanis" id="join" aria-labelledby="kapanis-b"><div class="kapanis-panel kobalt"><svg class="halka" viewBox="0 0 1000 1000" aria-hidden="true"><circle cx="500" cy="500" r="190"/><circle cx="500" cy="500" r="330"/><circle cx="500" cy="500" r="470"/></svg><div class="kapanis-ic">
+<h2 class="b1" id="kapanis-b">One more set<i class="nk">.</i></h2>
+<p class="g">Join the waitlist. Spots open in order, and we email you when yours is ready.</p>
+<div class="liste"><form novalidate data-uc="/api/comeback/hesap/bekleme" data-kaynak="site-en" data-tamam="You are on the list. We email you when your spot opens." data-tamam-sira="You are on the list, number {n} in line. We email you when your spot opens." data-gecersiz="Enter a valid email address." data-hata="The list did not answer. Try again in a minute." data-cok="Too many tries. Try again in an hour."><label class="gizli" for="eposta-2">Email address</label><input id="eposta-2" name="eposta" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Email address" required><button class="btn btn-m" type="submit">Join the waitlist<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form><p class="liste-durum" role="status" aria-live="polite"></p><p class="liste-not">We use your email only to tell you when your spot opens. <a href="privacy">Privacy</a></p></div>
+</div></div></section>
+<div class="alt"><div class="sar alt-ic">
+<a class="marka" href="#ust" aria-label="COMEBACK.">COMEBACK<i class="nk">.</i></a>
+<nav class="alt-bag" aria-label="Footer"><a href="privacy">Privacy</a><a href="terms">Terms</a><a href="https://cartemenusistemleri.com.tr/comeback/hesap-sil.html">Delete account</a><a href="https://cartemenusistemleri.com.tr/comeback/">Log in</a><a href="https://www.instagram.com/comeback.global/" rel="noopener">Instagram</a><a href="mailto:info@comebackglobal.com">Contact</a></nav>
+<p class="alt-hak">© 2026 COMEBACK.</p>
+</div></div>
 </footer>
-
-<script>
-(function () {
-  var APP = /(^|\.)comeback\.com\.tr$/.test(location.hostname) ? 'https://app.comeback.com.tr/' : '/comeback/';
-  document.querySelectorAll('[data-app]').forEach(function (a) { a.href = APP + a.getAttribute('data-app'); });
-  var azHareket = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // üst çubuk: gölge + karanlık bölümün üstündeyken karanlık
-  var ust = document.getElementById('ust');
-  var koyular = Array.from(document.querySelectorAll('[data-koyu]'));
-  var temaMeta = document.querySelector('meta[name=theme-color]');
-  var gece = null;
-  var kay = function () {
-    ust.classList.toggle('kaydi', window.scrollY > 8);
-    var y = ust.getBoundingClientRect().bottom - 1;
-    var alt = null; koyular.forEach(function (b) { var r = b.getBoundingClientRect(); if (r.top <= y && r.bottom > y) alt = b; });
-    var k = !!alt; var kb = !!(alt && alt.hasAttribute('data-kobalt'));
-    document.body.classList.toggle('ust-kobalt', kb);
-    if (k !== gece || kb !== ust._kb) { gece = k; ust._kb = kb; document.body.classList.toggle('ust-gece', k); if (temaMeta) temaMeta.setAttribute('content', kb ? '#2E4BFF' : k ? '#000000' : '#ECECE8'); }
-  };
-  window.addEventListener('scroll', kay, { passive: true }); window.addEventListener('resize', kay); kay();
-
-  // giriş filmi: sayfa yüklendikten sonra, sessiz döngü. Azaltılmış harekette ve veri tasarrufunda yalnız ilk kare.
-  var film = document.getElementById('girisFilm');
-  var tasarruf = navigator.connection && navigator.connection.saveData;
-  if (film && !azHareket && !tasarruf) {
-    var v = document.createElement('video');
-    v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.disablePictureInPicture = true; v.preload = 'metadata';
-    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.setAttribute('tabindex', '-1');
-    var ad = 'img/giris-film-' + (window.matchMedia('(min-width: 981px)').matches ? 'genis' : 'dikey');
-    [[ad + '.webm?v=1', 'video/webm; codecs="vp9"'], [ad + '.mp4?v=1', 'video/mp4']].forEach(function (k) { var x = document.createElement('source'); x.src = k[0]; x.type = k[1]; v.appendChild(x); });
-    v.addEventListener('playing', function () { v.classList.add('oynuyor'); });
-    var oynat = function () { var p = v.play(); if (p && p.catch) p.catch(function () { /* otomatik oynatma kapalı: kare kalır */ }); };
-    var yukle = function () { film.insertBefore(v, film.firstChild); oynat(); };
-    if (document.readyState === 'complete') setTimeout(yukle, 150); else window.addEventListener('load', function () { setTimeout(yukle, 150); });
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (l) { l.forEach(function (g) { if (!v.parentNode) return; if (g.isIntersecting) oynat(); else v.pause(); }); }).observe(film);
-    document.addEventListener('visibilitychange', function () { if (!v.parentNode) return; if (document.hidden) v.pause(); else oynat(); });
-  }
-
-
-  // yüzen başvuru çubuğu: sayfanın kendi başvuru düğmesi görünürken gizli
-  var yuzen = document.getElementById('yuzen'), eylemler = Array.from(document.querySelectorAll('[data-eylem], #son, footer')), gorunen = new Set();
-  var yuzenAyarla = function () { var g = !gorunen.size && window.scrollY > window.innerHeight * 0.6; yuzen.classList.toggle('gor', g); yuzen.setAttribute('aria-hidden', String(!g)); yuzen.querySelector('a').tabIndex = g ? 0 : -1; };
-  if ('IntersectionObserver' in window) { var yuzenIO = new IntersectionObserver(function (l) { l.forEach(function (g) { if (g.isIntersecting) gorunen.add(g.target); else gorunen.delete(g.target); }); yuzenAyarla(); }); eylemler.forEach(function (e) { yuzenIO.observe(e); }); }
-  window.addEventListener('scroll', function () { requestAnimationFrame(yuzenAyarla); }, { passive: true });
-
-  // haftalık söz: günlere dokun, söz değişsin
-  var GUNLER_TR = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'], GUNLER_EN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  var sozSecili = [0, 2, 4, 5], sozDil = 'tr';
-  var soz = document.getElementById('soz'), sozNot = document.getElementById('sozNot');
-  function sozCiz() {
-    var G = sozDil === 'en' ? GUNLER_EN : GUNLER_TR;
-    soz.innerHTML = G.map(function (g, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (sozSecili.indexOf(i) >= 0) + '">' + g + '<i aria-hidden="true"></i></button>'; }).join('');
-    var n = sozSecili.length;
-    sozNot.textContent = sozDil === 'en' ? (n ? 'Plan set: ' + n + ' days this week. The rest is on you.' : 'Tap the days you are coming.') : (n ? 'Plan hazır: bu hafta ' + n + ' gün. Gerisi sende.' : 'Geleceğin günlere dokun.');
-  }
-  soz.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var i = +b.dataset.i, j = sozSecili.indexOf(i); if (j >= 0) sozSecili.splice(j, 1); else sozSecili.push(i); sozCiz(); });
-  sozCiz();
-
-  // zil: seti bitir → dinlenme → zil (sayfadaki tek kurgulanmış an); ikinci sette yeni rekor (sayfadaki tek limon)
-  var zil = document.getElementById('zil'), zilBtn = document.getElementById('zilBtn'), zilSure = document.getElementById('zilSure'), zilDolu = document.getElementById('zilDolu'), zilDurum = document.getElementById('zilDurum'), zilSet = document.getElementById('zilSet'), zilRekor = document.getElementById('zilRekor');
-  var zilMetin = { tr: { dinlen: 'Dinlen. Sayaç senin yerine sayıyor.', bitti: 'Dinlenme bitti. Bir set daha.', son: 'Antrenman bitti. Bu setler sayıldı.', btn: 'Seti bitir', bekle: 'Dinleniyorsun…', tekrar: 'Baştan dene' }, en: { dinlen: 'Rest. The timer counts for you.', bitti: 'Rest is over. One more set.', son: 'Workout done. Those sets counted.', btn: 'Finish the set', bekle: 'Resting…', tekrar: 'Try again' } };
-  var zilSetNo = 3, zilCalisiyor = false, ses = null;
-  function zilCal() {
-    try {
-      ses = ses || new (window.AudioContext || window.webkitAudioContext)();
-      var t = ses.currentTime;
-      [[196, 0, 1.1, .10], [1318, .12, .9, .06], [1975, .12, .6, .025]].forEach(function (z) {
-        var o = ses.createOscillator(), g = ses.createGain(); o.type = 'sine'; o.frequency.value = z[0];
-        g.gain.setValueAtTime(0, t + z[1]); g.gain.linearRampToValueAtTime(z[3] * 2.4, t + z[1] + .01); g.gain.exponentialRampToValueAtTime(.0001, t + z[1] + z[2]);
-        o.connect(g); g.connect(ses.destination); o.start(t + z[1]); o.stop(t + z[1] + z[2] + .05);
-      });
-    } catch (e) { /* ses yok */ }
-    if (navigator.vibrate) navigator.vibrate(120);
-  }
-  zilBtn.addEventListener('click', function () {
-    var M = zilMetin[sozDil];
-    if (zilSetNo > 4) { zilSetNo = 3; zilSet.textContent = '3 / 4'; zilRekor.hidden = true; zilDurum.textContent = M.dinlen.replace(/.*/, sozDil === 'en' ? 'Ready? Tick the set.' : 'Hazırsan seti işaretle.'); zilBtn.textContent = M.btn; zilDolu.style.transition = 'none'; zilDolu.style.strokeDashoffset = 326.7; zilSure.textContent = '0:05'; return; }
-    if (zilCalisiyor) return;
-    if (zilSetNo === 4) { zilSetNo = 5; zilRekor.hidden = false; zilDurum.textContent = M.son; zilBtn.textContent = M.tekrar; zilCal(); return; }
-    zilCalisiyor = true; zilBtn.disabled = true; zilBtn.textContent = M.bekle; zilDurum.textContent = M.dinlen;
-    // ses kilidini kullanıcı dokunuşunda aç (iPhone)
-    try { ses = ses || new (window.AudioContext || window.webkitAudioContext)(); if (ses.state === 'suspended') ses.resume(); } catch (e) { /* yok */ }
-    var sure = azHareket ? 0 : 5, bas = performance.now();
-    zilDolu.style.transition = 'none'; zilDolu.style.strokeDashoffset = 0; void zilDolu.getBoundingClientRect();
-    zilDolu.style.transition = 'stroke-dashoffset ' + sure + 's linear'; zilDolu.style.strokeDashoffset = 326.7;
-    var tik = function () {
-      var kalan = Math.max(0, sure - (performance.now() - bas) / 1000); zilSure.textContent = '0:0' + Math.ceil(kalan);
-      if (kalan > 0) { requestAnimationFrame(tik); return; }
-      zilCalisiyor = false; zilBtn.disabled = false; zilSetNo = 4; zilSet.textContent = '4 / 4'; zilBtn.textContent = M.btn;
-      zilDurum.textContent = M.bitti; zil.classList.remove('calar'); void zil.offsetWidth; zil.classList.add('calar'); zilCal();
-    };
-    requestAnimationFrame(tik);
-  });
-
-  // açılış perdesi: dokununca geçilir, bitince kalkar
-  var perde = document.getElementById('perde');
-  if (perde && document.documentElement.classList.contains('perde-var')) {
-    var perdeBit = function () { if (perde.parentNode) perde.parentNode.removeChild(perde); };
-    perde.addEventListener('click', function () { perde.classList.add('gec'); setTimeout(perdeBit, 240); });
-    setTimeout(perdeBit, 2300);
-  } else if (perde) perde.parentNode.removeChild(perde);
-
-  // senin simgen: uygulamadaki yedi simge
-  var SIMGE = [['kobalt', 'Kobalt', 'ikon-kobalt'], ['gece', 'Gece', 'ikon'], ['krom', 'Krom', 'ikon-krom'], ['gunduz', 'Gündüz', 'ikon-gunduz'], ['beyaz', 'Beyaz', 'ikon-beyaz'], ['limon', 'Limon', 'ikon-limon'], ['tekrar', 'Tekrar', 'ikon-tekrar']];
-  var SIMGE_EN = { kobalt: 'Cobalt', gece: 'Night', krom: 'Chrome', gunduz: 'Day', beyaz: 'White', limon: 'Lime', tekrar: 'Reps' };
-  var simgeDizi = document.getElementById('simgeDizi'), simgeBuyuk = document.getElementById('simgeBuyuk'), simgeAd = document.getElementById('simgeAd'), simgeSec = 'kobalt';
-  function simgeCiz() {
-    simgeDizi.innerHTML = SIMGE.map(function (x) { var ad = sozDil === 'en' ? SIMGE_EN[x[0]] : x[1]; return '<button type="button" data-s="' + x[0] + '" aria-pressed="' + (x[0] === simgeSec) + '"><img src="/comeback/' + x[2] + '-192.png?v=20" width="56" height="56" alt="" loading="lazy">' + ad + '</button>'; }).join('');
-    var y = SIMGE.filter(function (x) { return x[0] === simgeSec; })[0]; simgeAd.textContent = sozDil === 'en' ? SIMGE_EN[y[0]] : y[1];
-  }
-  simgeDizi.addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b || b.dataset.s === simgeSec) return; simgeSec = b.dataset.s;
-    var y = SIMGE.filter(function (x) { return x[0] === simgeSec; })[0]; simgeBuyuk.src = '/comeback/' + y[2] + '-512.png?v=20';
-    simgeBuyuk.classList.remove('deg'); void simgeBuyuk.offsetWidth; simgeBuyuk.classList.add('deg'); simgeCiz();
-  });
-  simgeCiz();
-
-  // dil: bayraklı seçici
-  var BAYRAK = {
-    tr: '<svg viewBox="0 0 30 30"><rect width="30" height="30" fill="#E30A17"/><circle cx="12.2" cy="15" r="6.2" fill="#fff"/><circle cx="13.8" cy="15" r="5" fill="#E30A17"/><path fill="#fff" d="M17.6 15l4.7-1.5-2.9 4 0-4.9 2.9 4z"/></svg>',
-    en: '<svg viewBox="0 0 30 30"><rect width="30" height="30" fill="#012169"/><path d="M-4 0L34 30M34 0L-4 30" stroke="#fff" stroke-width="6"/><path d="M-4 0L34 30M34 0L-4 30" stroke="#C8102E" stroke-width="2.4"/><path d="M15 0v30M0 15h30" stroke="#fff" stroke-width="9"/><path d="M15 0v30M0 15h30" stroke="#C8102E" stroke-width="5"/></svg>'
-  };
-  document.querySelectorAll('[data-bayrak]').forEach(function (b) { b.innerHTML = BAYRAK[b.dataset.bayrak]; });
-  var dil = document.getElementById('dil'), dilBtn = document.getElementById('dilBtn');
-  var menuKapat = function () { dil.classList.remove('acik'); dilBtn.setAttribute('aria-expanded', 'false'); };
-  dilBtn.addEventListener('click', function (e) { e.stopPropagation(); var a = !dil.classList.contains('acik'); dil.classList.toggle('acik', a); dilBtn.setAttribute('aria-expanded', String(a)); if (a) dil.querySelector('[aria-checked="true"]').focus(); });
-  document.addEventListener('click', function (e) { if (!dil.contains(e.target)) menuKapat(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && dil.classList.contains('acik')) { menuKapat(); dilBtn.focus(); } });
-
-  var EN = {
-    nav1: 'Features', nav2: 'How it works', nav3: 'Coaches', nav4: 'FAQ', ustgir: 'Open the app',
-    hx1: 'Make the', hx3: 'Pick up where you left off.',
-    alt: 'It doesn\'t matter how long you\'ve been away or how far behind you feel. COMEBACK. <b>builds your program</b>, logs <b>every set</b> and stays with you <b>on your hardest days</b>.',
-    m_k: 'WHY COMEBACK.', m1: 'No one is watching.', m2: 'The gym is empty, your arms are shaking.', m3: 'You could quit. Everyone else did.', m4: 'But you didn\'t.', m5: 'Because you believed.', m6: 'You might be far behind. It\'s never too late.', m7: 'One more set.',
-    basvur: 'Apply for the beta', basvur2: 'Apply for the beta', girisyap: 'Log in',
-    durum: 'Closed beta is open · applications are approved in order', yakinda: 'Coming soon', yakinda2: 'Coming soon',
-    s1: '<b>190+</b> exercises', s2: '<b>369</b> foods', s3: '<b>6</b> sport-specific programs', s4: '<b>12</b> muscle guides', s5: 'Gym · home · no equipment · park', s6: 'Football · basketball · running · swimming · tennis · combat', s7: '<b>4</b> volume levels, <b>6</b> rest sounds',
-    cip1: 'New record', cip1a: 'Squat 85 kg × 6', cip2: 'Rest is over', cip2a: 'One more set', cip3: 'Lentil soup', cip3a: '~ 180 kcal · from a photo',
-    ozb: 'Everything in one app<span class="nokta">.</span>', ozp: 'A program builder, a calorie counter, a training log, chat with your coach and friendly competition. No need to try them one by one.',
-    p_b: 'A program built for you<span class="nokta">.</span>', p_p: 'Your age, weight, goal, how many days you can train, where you train and any injuries. Your program is built on these and grows with you week by week.',
-    p_1: '<b>Three ways:</b> let COMEBACK. build it, describe what you want to the AI, or write your own.',
-    p_2: '<b>Sport-specific:</b> strength and injury-prevention work for football, basketball, running, swimming, tennis and combat sports.',
-    p_3: '<b>Weekly plan:</b> on Sunday it asks "which days are you coming this week?" and spreads your workouts across them.',
-    p_4: '<b>Flexible days:</b> can\'t make it today? Take a day off and the program shifts by a day. Feel like legs? Swap the day.',
-    a_b: 'Set by set training<span class="nokta">.</span>', a_p: 'Last session\'s weight and reps are right there, the boxes come pre-filled. You lift and tick.',
-    a_1: '<b>Rest timer:</b> starts when you finish a set; 6 sounds and 4 volume levels, cuts in over your music, the phone vibrates.',
-    a_2: '<b>Drop sets, warm-ups, extra sets:</b> feeling strong? Add one more. Added by mistake? Delete it.',
-    a_3: '<b>Machine taken?</b> Skip the exercise or swap it for another one that trains the same muscle.',
-    a_4: '<b>When you finish:</b> how hard was it, what felt good, any pain? Your next session adapts.',
-    a_not: 'Rest 1:58<span>+30 s or skip</span>',
-    b_b: 'Calories from a photo<span class="nokta">.</span>', b_p: 'Snap your plate and it estimates what you ate. It reads labels on packaged food and knows Turkish cuisine.',
-    b_1: '<b>369 foods:</b> from lentil soup to tomatoes; pick from the list and adjust the grams.',
-    b_2: '<b>Your protein, your call:</b> low, moderate, high or your own gram target.',
-    b_3: '<b>Meal plan:</b> a daily plan built on your calorie target; log a meal with one tap when you eat it.',
-    b_4: '<b>Water and supplements:</b> glass by glass water, supplement tracking from creatine to vitamin D.',
-    i_b: 'See your progress<span class="nokta">.</span>', i_p: 'Streaks, a weight chart, records and badges. Where you started and where you are, on one screen.',
-    i_1: '<b>Body measurements:</b> left and right arm, leg, waist, chest; a chart for each.',
-    i_2: '<b>Leaderboard:</b> where do you rank among all members this week? Joining is up to you.',
-    i_3: '<b>AI coach:</b> reviews your program and answers your questions; you pick its style.',
-    t_b: 'Easier together<span class="nokta">.</span>', t_p: 'Training alone is hard. Do the same workout with a friend, ask in the forum, join a challenge.',
-    t_1: '<b>Jam:</b> train together with friends; when one finishes a set everyone\'s rest starts together, with a who-lifted-what table at the end.',
-    t_2: '<b>Guide:</b> short reads for every muscle group: how it works, sets per week, common mistakes.',
-    t_3: '<b>Send a program:</b> share your program with a friend by username.',
-    h_b: 'For coaches<span class="nokta">.</span>', h_p: 'Free your clients from paper and endless messages. Write the program once, see their workouts live, chat in the same place.',
-    h1b: 'Connect with a code', h1p: 'Your client enters your code and you see what they allow: program, workouts, weight and calorie summary.',
-    h2b: 'Send programs', h2p: 'Build a program from the exercise library and drop it into your client\'s app with one tap.',
-    h3b: 'Chat', h3p: 'Message your clients inside the app; read receipts and an unread badge mean nothing gets missed.',
-    n_b: 'Start in three steps<span class="nokta">.</span>', n_p: 'During the closed beta we approve every application by hand. Once approved there is nothing left to set up.',
-    n1b: 'Apply', n1p: 'Fill in your details: date of birth, height, weight, goal, sport and how many days you can train. Takes 3 minutes.',
-    n2b: 'Get approved', n2p: 'Once approved, log in with the same email and password. Your program and calorie target are ready and waiting.',
-    n3b: 'Start training', n3p: 'Add it to your home screen and it runs full screen like an app. It keeps logging even offline.',
-    bl_b: 'Science-based, simple<span class="nokta">.</span>', bl_p: 'Sets, reps and rest times follow sports science research. Weekly volume, progression rules and a lighter load after a break are built in. Not medical advice; if you have a health condition, talk to your doctor first.',
-    bl1b: 'Your data is yours', bl1p: 'Health data is only used to calculate your program. Delete your account and everything is permanently removed.',
-    bl2b: 'Respects injuries', bl2p: 'Pick a painful area and exercises that load it are swapped for safer ones.',
-    q_b: 'FAQ<span class="nokta">.</span>',
-    q1: 'Is it paid?', a1: 'It is free during the beta. We will let you know in advance once store pricing is decided.',
-    q2: 'Does it work on iPhone and Android?', a2: 'Yes. For now it opens in the browser; use "Add to Home Screen" and it runs full screen like an app. App Store and Google Play versions are on the way.',
-    q3: 'Do I need a gym?', a3: 'No. There are separate programs for the gym, home with dumbbells and bands, no equipment at all, or a park with pull-up and dip bars.',
-    q4: 'I have never trained. Is it for me?', a4: 'Yes. Choose "new" and you start with fewer sets, simpler exercises and a slower progression. The guide explains the logic behind every exercise.',
-    q5: 'Which languages?', a5: 'The app is in Turkish for now. An English version is in the works.',
-    q6: 'Can under-18s use it?', a6: 'No. COMEBACK. is for ages 18 and over.',
-    sn1: 'One more', sn2: 'set<span class="nokta">.</span>', son_p: 'The reps nobody sees are the ones that change you. Your program, your weight, your records, always with you. Be one of the first.',
-    mt1: 'TARGET', mt2: 'REST', mt3: 'THIS WEEK', girisyap2: 'Log in', basvur3: 'Apply for the beta',
-    fk1: 'EXPLORE', fk2: 'ACCOUNT', nav1b: 'Features', nav3b: 'Coaches', nav4b: 'FAQ', yk1: 'coming soon', yk2: 'coming soon', yk3: 'coming soon', yk4: 'coming soon', fsoz: 'Pick up where you left off.',
-    q7: 'I\'ve been away for a long time. Is it too late?', a7: 'No. It\'s never too late. If it sees you\'ve had a break, your first sessions start lighter; once your body catches up, you pick up where you left off.',
-    f1: 'Open the app', f2: 'Guide', f3: 'Privacy notice', basvur4: 'Apply for the beta',
-    alt: 'Your program is built, every set is logged. With you on your hardest days.',
-    ozp: 'Your program, your calories, every set and your hardest day. All in one place.',
-    z_b: 'The Bell<span class="nokta">.</span>', z_p: 'Finish the set and your rest starts. When time is up, the bell rings: one more set.', z_h: 'Squat', z_d: 'Ready? Tick the set.', z_btn: 'Finish the set', z_r: 'New record. You did this.',
-    s_b: 'Weekly Plan<span class="nokta">.</span>', s_p: 'You decide how many days you train this week. Your workouts are spread across them.',
-    d_b: 'Comeback Mode<span class="nokta">.</span>', d_p: 'Had a break? Your first sessions start lighter. Your body catches up.', d_s: '23 days. It doesn\'t matter.', d_once: 'Last lifted', d_simdi: 'Today',
-    b2_b: 'Hard Day<span class="nokta">.</span>', b2_p: 'No energy? Do the short version. One set still counts.', b2_dk: 'min', b2_h: 'exercises', b2_s: 'sets',
-    f_b: 'Calories from a photo<span class="nokta">.</span>', f_p: 'Snap your plate, we write the rest. It knows Turkish food.', f_y1: 'Lentil soup', f_y2: 'Bulgur pilaf', f_y3: 'Cacık',
-    x1b: 'A program for you.', x1p: 'Your goal, your space, your injuries. Gym, home or park.', x2b: 'Set by set.', x2p: 'Last time\'s weight and reps are already there.', x3b: 'Progress.', x3p: 'Streak, records, weight and measurements on one screen.', x4b: 'Jam.', x4p: 'Same workout as your friend, same rest.', x5b: 'Guide.', x5p: 'Every muscle group: how it works, how many sets.', x6b: 'Coach.', x6p: 'AI reviews your program and answers your questions.',
-    son_p: 'The reps nobody sees are the ones that change you. Be one of the first.', fk1: 'Explore', fk2: 'Account',
-    o_b: 'Focus screen<span class="nokta">.</span>', o_p: 'During your workout every exercise gets its own screen. Weight and reps in the middle, last time\'s numbers ready; finish the set and the timer starts.',
-    o_1: '<b>Dots show the way.</b> An empty ring is next, a filled dot is done.', o_2: '<b>Type the weight or nudge it with ±.</b> Not every machine goes up by 2.5 kg.', o_3: '<b>Machine taken?</b> Swap or add an exercise mid-workout.',
-    o_alt: 'COMEBACK. focus screen: Bench press, set 2, 52.5 kg and 6 reps, Finish the set button at the bottom',
-    sg_b: 'Your icon<span class="nokta">.</span>', sg_p: 'Pick the one that fits your home screen. The logo inside the app and the opening take on your colour too.',
-    k_b: 'No quitting here<span class="nokta">.</span>', k_p: 'COMEBACK. is for people who keep their word. The rule is simple: taking a break is fine, disappearing without a word is not.',
-    k1b: '30 days<span class="nokta">.</span>', k1p: 'No workout logged in 30 days and your membership is paused. Your data stays, your program waits for you.',
-    k2e: 'Break · 14 days', k2b: 'Taking a break? Say so<span class="nokta">.</span>', k2p: 'Holiday, illness, a busy stretch. Twice a year, up to 14 days; the clock stops while you are away.',
-    k3e: '2 in 7 days', k3b: 'Comeback<span class="nokta">.</span>', k3p: 'Paused? Train twice within 7 days. Coach, community, everything opens again. Pick up where you left off.'
-  };
-
-  var TR = {};
-  document.querySelectorAll('[data-i]').forEach(function (el) { TR[el.getAttribute('data-i')] = el.innerHTML; });
-  var BASLIK = { tr: document.title, en: 'Make the COMEBACK.' };
-  var ACIK = { tr: document.querySelector('meta[name=description]').content, en: 'COMEBACK. builds your training program, counts calories from a photo and logs every set. Train with friends, chat with your coach, learn every muscle group. Closed beta is open.' };
-  function uygula(d) {
-    var s = d === 'en' ? EN : TR;
-    document.querySelectorAll('[data-i]').forEach(function (el) { var k = el.getAttribute('data-i'); if (s[k] != null) el.innerHTML = s[k]; });
-    sozDil = d; sozCiz(); simgeCiz(); document.querySelectorAll('[data-i-alt]').forEach(function (im) { var k = im.getAttribute('data-i-alt'); if (!im._tr) im._tr = im.alt; im.alt = d === 'en' && EN[k] ? EN[k] : im._tr; }); if (!zilCalisiyor && zilSetNo < 5) { zilBtn.textContent = zilMetin[d].btn; }
-    document.documentElement.lang = d; document.title = BASLIK[d];
-    document.querySelector('meta[name=description]').content = ACIK[d];
-    document.getElementById('dilBayrak').innerHTML = BAYRAK[d]; document.getElementById('dilKod').textContent = d.toUpperCase();
-    document.querySelectorAll('[data-dil]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.dil === d)); });
-    manifestoBol();
-    try { localStorage.setItem('cb-dil', d); } catch (e) { /* yok */ }
-  }
-  // manifesto: satırları kelimelere böl, kaydırdıkça sırayla yak
-  var mani = document.getElementById('manifesto'), inanc = document.getElementById('inanc'), kelimeler = [];
-  function manifestoBol() {
-    mani.querySelectorAll('p').forEach(function (p) { p.innerHTML = p.textContent.trim().split(/\s+/).map(function (w) { return '<span class="w">' + w + '</span>'; }).join(' '); });
-    kelimeler = Array.from(mani.querySelectorAll('.w')); manifestoYak();
-  }
-  function manifestoYak() {
-    if (azHareket) { kelimeler.forEach(function (w) { w.classList.add('on'); }); return; }
-    var r = inanc.getBoundingClientRect(), boy = inanc.offsetHeight - window.innerHeight;
-    var o = Math.max(0, Math.min(1, -r.top / (boy * 0.85)));
-    var n = Math.round(o * kelimeler.length);
-    kelimeler.forEach(function (w, i) { w.classList.toggle('on', i < n); });
-  }
-  window.addEventListener('scroll', function () { requestAnimationFrame(manifestoYak); }, { passive: true });
-  // dev COMEBACK. yazısı: kapsayıcının genişliğine tam sığsın
-  function devSigdir() { document.querySelectorAll('.dev-alt').forEach(function (e) { var cs = getComputedStyle(e.parentElement); var w = e.parentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); e.style.fontSize = '200px'; e.style.fontSize = (200 * w / e.scrollWidth * 0.97) + 'px'; }); }
-  devSigdir(); window.addEventListener('resize', devSigdir); if (document.fonts) document.fonts.ready.then(devSigdir);
-
-  var q = new URLSearchParams(location.search).get('lang');
-  var kayitli = null; try { kayitli = localStorage.getItem('cb-dil'); } catch (e) { /* yok */ }
-  var ilk = q === 'en' || q === 'tr' ? q : kayitli || ((navigator.language || 'tr').toLowerCase().indexOf('tr') === 0 ? 'tr' : 'en');
-  document.getElementById('dilBayrak').innerHTML = BAYRAK.tr;
-  if (ilk === 'en') uygula('en'); else manifestoBol();
-  document.querySelectorAll('[data-dil]').forEach(function (b) { b.addEventListener('click', function () { uygula(b.dataset.dil); menuKapat(); dilBtn.focus(); }); });
-})();
-</script>
+<script src="site.js?v=2" defer></script>
 </body>
 </html>

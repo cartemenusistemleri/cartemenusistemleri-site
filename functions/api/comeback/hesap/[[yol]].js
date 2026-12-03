@@ -1,6 +1,7 @@
 // COMEBACK. — hesap ve veri eşitleme
 import { gmailGonder } from '../../eposta.js';
 import { AI_KULLANIM_SQL } from '../ai-ortak.js';
+import { isimHata } from '../suzgec.js';
 //   POST /api/comeback/hesap/basvuru { ad, eposta, sifre, yetiskin, riza, saglikRiza, kaynak, json } → beta başvurusu (hesap + profil; onaylanınca giriş)
 //   POST /api/comeback/hesap/kayit   { ad, eposta, sifre, yetiskin, riza, saglikRiza }
 //   POST /api/comeback/hesap/sil     { sifre, neden? }  → hesap ve bütün kayıtlar kalıcı silinir (neden isimsiz görüş olarak kalır)
@@ -151,19 +152,7 @@ const bugunTR = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 1
 const gunEkle = (t, n) => new Date(Date.parse(t + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const gunFark = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
 const jsonOku = (s, v) => { try { const o = JSON.parse(s); return o == null ? v : o; } catch (e) { return v; } };
-// isim, kullanıcı adı ve biyografi süzgeci: küfür, hakaret ve taklit (resmi hesap gibi görünme) engellenir
-const KUFUR = /(amk|orospu|siktir|sikerim|sikeyim|sikic|sikis|sikik|sikim|yarrak|yarak|ibne|pezevenk|kahpe|gavat|amina|amcik|anani|surtuk|kaltak|serefsiz|yavsak|got(u|un|veren))/;
-const KUFUR_KELIME = /(^|[^a-zçğıöşü])(sik|siki|aq|amk|oç|piç|göt)([^a-zçğıöşü]|$)/;
-const TAKLIT = /(comeback|admin|yonetic|yonetim|destek|resmi|official|moderat|anthropic)/;
-const sade = (v) => String(v || '').toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/[0@4]/g, (c) => ({ 0: 'o', '@': 'a', 4: 'a' }[c])).replace(/[1!]/g, 'i').replace(/3/g, 'e').replace(/\$/g, 's');
-function isimHata(v, kadiMi) {
-  const s = sade(v); const bitisik = s.replace(/[^a-z]/g, ''); const ham = String(v || '').toLocaleLowerCase('tr');
-  // kullanıcı adı tek parça: bitişik ara; isim ve biyografide kelime sınırına bak ("adam kaçtı" yanlışlıkla takılmasın)
-  if ((kadiMi ? KUFUR.test(bitisik) : s.split(/[^a-z]+/).some((w) => KUFUR.test(w))) || KUFUR_KELIME.test(ham)) return 'Bu ifade kullanılamaz.';
-  if (kadiMi && TAKLIT.test(bitisik)) return 'Resmi hesap gibi görünen adlar kullanılamaz.';
-  if (!kadiMi && /comeback|admin|yonetici|moderator/.test(bitisik)) return 'Resmi hesap gibi görünen adlar kullanılamaz.';
-  return '';
-}
+// isim, kullanıcı adı ve biyografi süzgeci (küfür, hakaret, resmi hesap taklidi) ortak modülde: ../suzgec.js
 const ILETISIM_H = /((\+?90|0)?[\s.-]?5\d{2}[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}|\bTR\s?\d{2}(\s?\d{4}){5}\s?\d{2}\b|[^\s@]+@[^\s@]+\.[a-z]{2,})/i;
 let uyelikHazir = false;
 async function uyelikTablo(db) {
@@ -659,9 +648,17 @@ async function onRequestIc(ctx, R) {
       }
       // kullanıcı arama (e-posta, ad, kullanıcı adı)
       if (alt === 'kullanicilar' && m === 'GET') {
-        const q = (new URL(req.url).searchParams.get('q') || '').trim().toLowerCase().replace(/[%_]/g, '').slice(0, 60); const L = '%' + q + '%';
-        const r = await db.prepare("SELECT k.id, k.ad, k.eposta, k.kullanici_adi, k.rol, k.olusturma, k.hoca_belge, k.ai_onay, (SELECT guncelleme FROM veriler v WHERE v.kullanici_id = k.id) son, (SELECT COUNT(*) FROM ceza c WHERE c.kullanici_id = k.id) ceza FROM kullanicilar k WHERE ?1 = '' OR lower(k.eposta) LIKE ?2 OR lower(k.ad) LIKE ?2 OR lower(coalesce(k.kullanici_adi, '')) LIKE ?2 ORDER BY k.olusturma DESC LIMIT 100").bind(q, L).all();
-        return json({ liste: (r.results || []).map((x) => Object.assign(x, { hoca_belge: jsonOku(x.hoca_belge, null), ai_onay: !!x.ai_onay })) });
+        // tara=1: bütün kullanıcılar süzgeçten geçer, yalnızca uygunsuz adı, ismi ya da biyografisi olanlar döner
+        const sp = new URL(req.url).searchParams; const tara = sp.get('tara') === '1';
+        const q = (sp.get('q') || '').trim().toLowerCase().replace(/[%_]/g, '').slice(0, 60); const L = '%' + q + '%';
+        const SEC = "SELECT k.id, k.ad, k.eposta, k.kullanici_adi, k.bio, k.rol, k.olusturma, k.hoca_belge, k.ai_onay, (SELECT guncelleme FROM veriler v WHERE v.kullanici_id = k.id) son, (SELECT COUNT(*) FROM ceza c WHERE c.kullanici_id = k.id AND c.tur != 'not') ceza, (SELECT COUNT(*) FROM ceza c WHERE c.kullanici_id = k.id AND c.tur IN ('uzak', 'kalici') AND (c.bitis IS NULL OR c.bitis > ?3)) kisitli FROM kullanicilar k ";
+        const r = tara
+          ? await db.prepare(SEC + "WHERE ?1 = ?1 AND ?2 = ?2 ORDER BY k.olusturma DESC LIMIT 5000").bind(q, L, Date.now()).all()
+          : await db.prepare(SEC + "WHERE ?1 = '' OR lower(k.eposta) LIKE ?2 OR lower(k.ad) LIKE ?2 OR lower(coalesce(k.kullanici_adi, '')) LIKE ?2 ORDER BY k.olusturma DESC LIMIT 100").bind(q, L, Date.now()).all();
+        const sorunlar = (x) => { if (x.rol === 'admin') return []; const o = []; if (x.kullanici_adi && isimHata(x.kullanici_adi, true)) o.push('kadi'); if (isimHata(x.ad, false)) o.push('ad'); if (x.bio && isimHata(x.bio, false)) o.push('bio'); return o; };
+        let liste = (r.results || []).map((x) => { const sorun = sorunlar(x); return Object.assign(x, { hoca_belge: jsonOku(x.hoca_belge, null), ai_onay: !!x.ai_onay, sorun, bio: sorun.indexOf('bio') >= 0 ? x.bio : undefined }); });
+        if (tara) liste = liste.filter((x) => x.sorun.length).slice(0, 300);
+        return json({ liste, tara });
       }
       return hata('Bulunamadı.', 404);
     }

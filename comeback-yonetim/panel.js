@@ -24,7 +24,7 @@
     ['ozet', 'Özet'], ['sikayet', 'Şikâyetler'], ['hoca', 'Hoca başvuruları'], ['kullanici', 'Kullanıcılar'],
     ['bekleme', 'Bekleme listesi'], ['gorus', 'Görüşler'], ['hata', 'Hatalar'], ['ai', 'Yapay zekâ'], ['demo', 'Demo hesap']
   ];
-  const V = { ben: null, ozet: null, sikayet: null, rapor: null, hoca: null, kullanici: null, bekleme: null, gorus: null, hata: null, ai: null, demo: null, q: '', secili: 0, sekme: 'bekliyor' };
+  const V = { ben: null, ozet: null, sikayet: null, rapor: null, hoca: null, kullanici: null, bekleme: null, gorus: null, hata: null, ai: null, demo: null, q: '', tara: false, secili: 0, sekme: 'bekliyor' };
   const bolum = () => { const b = (location.hash || '#ozet').slice(1); return BOLUM.some((x) => x[0] === b) ? b : 'ozet'; };
 
   /* ---------- giriş ---------- */
@@ -53,7 +53,7 @@
       const [sk, rp] = await Promise.all([iste(T + 'sikayetler'), iste(T + 'raporlar')]); V.sikayet = sk.j.liste || []; V.rapor = rp.j.liste || [];
     }
     if (b === 'hoca' && (zorla || !V.hoca)) V.hoca = (await iste(H + 'yonetim/hoca-basvurular')).j;
-    if (b === 'kullanici' && (zorla || !V.kullanici)) V.kullanici = (await iste(H + 'yonetim/kullanicilar?q=' + encodeURIComponent(V.q))).j.liste || [];
+    if (b === 'kullanici' && (zorla || !V.kullanici)) V.kullanici = (await iste(H + 'yonetim/kullanicilar?' + (V.tara ? 'tara=1' : 'q=' + encodeURIComponent(V.q)))).j.liste || [];
     if (b === 'bekleme' && (zorla || !V.bekleme)) V.bekleme = (await iste(H + 'yonetim/bekleme')).j.liste || [];
     if (b === 'gorus' && (zorla || !V.gorus)) V.gorus = (await iste(H + 'yonetim/gorusler')).j.liste || [];
     if (b === 'hata' && (zorla || !V.hata)) V.hata = (await iste(H + 'yonetim/hatalar')).j.liste || [];
@@ -131,12 +131,31 @@
     return sek + g;
   }
   const ROL_AD = { admin: 'Yönetici', koc: 'Hoca', uye: 'Üye', demo: 'Demo', aday: 'Aday' };
+  // kullanıcı satırı: süzgece takılan ad, isim ya da biyografi işaretlenir; her satırdan yazılabilir, uyarılabilir, kısıtlanabilir
+  const SORUN_AD = { kadi: 'kullanıcı adı', ad: 'isim', bio: 'biyografi' };
+  const AD_NEDEN = 'Kullanıcı adın topluluk kurallarına uymuyor. Yeni bir kullanıcı adı seç.';
   function kullaniciCiz() {
     const l = V.kullanici || [];
-    return '<form class="ara-cubuk" id="araForm" style="margin-bottom:12px;max-width:520px"><input type="search" name="q" placeholder="E-posta, ad ya da kullanıcı adı" value="' + esc(V.q) + '" aria-label="Kullanıcı ara"><button class="btn ana" type="submit" style="min-height:40px">Ara</button></form>' +
-      '<table><thead><tr><th>Kullanıcı</th><th>Rol</th><th>Kayıt</th><th>Son eşitleme</th><th>Ceza</th><th>Yapay zekâ onayı</th><th></th></tr></thead><tbody>' +
-      (l.length ? l.map((x) => '<tr><td><b>' + esc(x.ad) + '</b><span class="ik">' + esc(x.eposta) + (x.kullanici_adi ? ' · @' + esc(x.kullanici_adi) : '') + '</span></td><td>' + esc(ROL_AD[x.rol] || x.rol) + (x.rol === 'koc' ? (x.hoca_belge ? ' <span class="etiket kobalt">belgeli</span>' : ' <span class="etiket uyari">belgesiz</span>') : '') + '</td><td>' + gunTarih(x.olusturma) + '</td><td>' + (x.son ? once(x.son) : '—') + '</td><td class="num">' + (x.ceza || 0) + '</td><td>' + (x.ai_onay ? 'Var' : '—') + '</td><td style="text-align:right;white-space:nowrap">' +
-        (x.rol === 'koc' ? '<button class="btn" data-is="rol" data-eposta="' + esc(x.eposta) + '" data-rol="uye">Hocalığı kaldır</button> ' : '') + (x.ceza ? '<button class="btn" data-is="ceza-kaldir" data-k="' + esc(x.id) + '">Cezayı kaldır</button>' : '') + '</td></tr>').join('') : '<tr><td colspan="7" class="bos">Sonuç yok.</td></tr>') + '</tbody></table>';
+    const kb = (x, yazi, ek) => '<button class="btn' + (ek.tehlike ? ' tehlike' : '') + '" data-is="karar" data-k="' + esc(x.id) + '"' + (ek.ceza ? ' data-ceza="' + ek.ceza + '"' : '') + (ek.duzelt ? ' data-duzelt="' + ek.duzelt + '"' : '') + (ek.neden ? ' data-neden="' + esc(ek.neden) + '"' : '') + '>' + yazi + '</button>';
+    const eylem = (x) => {
+      if (x.rol === 'admin') return '';
+      const s = x.sorun || [];
+      return '<div class="eylem">' +
+        (s.indexOf('kadi') >= 0 ? kb(x, 'Adı sıfırla ve uyar', { duzelt: 'kadi', ceza: 'uyari', neden: AD_NEDEN }) : '') +
+        (s.indexOf('ad') >= 0 ? kb(x, 'İsmi gizle ve uyar', { duzelt: 'ad', ceza: 'uyari', neden: 'İsmin topluluk kurallarına uymuyor. Profilinden gerçek adını yaz.' }) : '') +
+        (s.indexOf('bio') >= 0 ? kb(x, 'Biyografiyi sil ve uyar', { duzelt: 'bio', ceza: 'uyari', neden: 'Biyografin topluluk kurallarına uymuyor. Yeniden yazabilirsin.' }) : '') +
+        kb(x, 'Yaz', { ceza: 'not' }) + kb(x, 'Uyar', { ceza: 'uyari' }) +
+        (x.kullanici_adi && s.indexOf('kadi') < 0 ? kb(x, 'Adı sıfırla', { duzelt: 'kadi', ceza: 'uyari', neden: AD_NEDEN }) : '') +
+        kb(x, '7 gün', { ceza: 'uzak' }) + kb(x, 'Kalıcı', { ceza: 'kalici', tehlike: true }) +
+        (x.kisitli ? '<button class="btn" data-is="ceza-kaldir" data-k="' + esc(x.id) + '">Kısıtlamayı kaldır</button>' : '') +
+        (x.rol === 'koc' ? '<button class="btn" data-is="rol" data-eposta="' + esc(x.eposta) + '" data-rol="uye">Hocalığı kaldır</button>' : '') + '</div>';
+    };
+    const durum = (x) => (x.sorun || []).map((k) => '<span class="etiket hata">Uygunsuz ' + SORUN_AD[k] + '</span>').join(' ') + (x.kisitli ? ' <span class="etiket uyari">Kısıtlı</span>' : '') + (x.sorun && x.sorun.indexOf('bio') >= 0 && x.bio ? '<span class="ik">“' + esc(x.bio) + '”</span>' : '');
+    return '<div class="ara-cubuk" style="margin-bottom:12px;flex-wrap:wrap"><form class="ara-cubuk" id="araForm" style="flex:1;min-width:260px;max-width:520px"><input type="search" name="q" placeholder="E-posta, ad ya da kullanıcı adı" value="' + esc(V.q) + '" aria-label="Kullanıcı ara"><button class="btn ana" type="submit" style="min-height:40px">Ara</button></form>' +
+      '<button class="btn" data-is="tara" aria-pressed="' + (V.tara ? 'true' : 'false') + '" style="min-height:40px">' + (V.tara ? 'Taramayı kapat' : 'Uygunsuz adları tara') + '</button></div>' +
+      (V.tara ? '<p class="ik" style="margin-bottom:12px">Bütün kullanıcıların kullanıcı adı, ismi ve biyografisi süzgeçten geçti. ' + (l.length ? l.length + ' hesap takıldı. Süzgeç yanılabilir; karar senin.' : 'Takılan hesap yok.') + ' “Adı sıfırla ve uyar” kullanıcı adını siler, kişiye nedenini gösterir ve yeni ad seçtirir.</p>' : '') +
+      '<table><thead><tr><th>Kullanıcı</th><th>Rol</th><th>Kayıt</th><th>Son eşitleme</th><th>Uyarı ve ceza</th><th>Durum</th><th></th></tr></thead><tbody>' +
+      (l.length ? l.map((x) => '<tr><td><b>' + esc(x.ad) + '</b><span class="ik">' + esc(x.eposta) + (x.kullanici_adi ? ' · @' + esc(x.kullanici_adi) : ' · kullanıcı adı yok') + '</span></td><td>' + esc(ROL_AD[x.rol] || x.rol) + (x.rol === 'koc' ? (x.hoca_belge ? ' <span class="etiket kobalt">belgeli</span>' : ' <span class="etiket uyari">belgesiz</span>') : '') + '</td><td>' + gunTarih(x.olusturma) + '</td><td>' + (x.son ? once(x.son) : '—') + '</td><td class="num">' + (x.ceza || 0) + '</td><td>' + (durum(x) || '—') + '</td><td>' + eylem(x) + '</td></tr>').join('') : '<tr><td colspan="7" class="bos">' + (V.tara ? 'Süzgece takılan hesap yok.' : 'Sonuç yok.') + '</td></tr>') + '</tbody></table>';
   }
   const HED = { yag: 'Kilo vermek', kas: 'Kas', guc: 'Güç', spor: 'Spor', donus: 'Geri dönüş' };
   const DUR = { bekliyor: 'Bekliyor', onayli: 'Onaylı', reddedildi: 'Reddedildi' };
@@ -201,11 +220,13 @@
     async mod(d) { await sonra(await iste(T + 'moderasyon', 'POST', { tur: d.tur, id: +d.id, gizli: d.gizli === '1' }), d.gizli === '1' ? 'Gizlendi.' : 'Kapatıldı: sorun yok.'); },
     async karar(d) {
       if (d.ceza === 'kalici' && !confirm('Bu kişi toplulukta kalıcı olarak paylaşım yapamayacak. Emin misin?')) return;
-      const neden = d.ceza ? (prompt('Kullanıcının göreceği neden (kısa):', 'Topluluk kurallarına aykırı içerik.') || '') : '';
+      const neden = d.ceza === 'not' ? (prompt('Kullanıcıya gidecek not (ana sayfasında bir kart olarak görür):', '') || '').trim()
+        : d.ceza ? (prompt('Kullanıcının göreceği neden (kısa):', d.neden || 'Topluluk kurallarına aykırı içerik.') || '').trim() : '';
       if (d.ceza && !neden) return;
       if (d.tur && d.id && d.ceza) await iste(T + 'moderasyon', 'POST', { tur: d.tur, id: +d.id, gizli: true });
-      await sonra(await iste(T + 'karar', 'POST', { rapor: d.rapor ? +d.rapor : 0, kullanici: d.k || '', duzelt: d.duzelt || '', ceza: d.ceza || '', neden }), d.ceza ? 'Ceza verildi.' : 'Kaydedildi.');
+      await sonra(await iste(T + 'karar', 'POST', { rapor: d.rapor ? +d.rapor : 0, kullanici: d.k || '', duzelt: d.duzelt || '', ceza: d.ceza || '', neden }), d.ceza === 'not' ? 'Not gönderildi.' : d.duzelt && d.ceza ? 'Düzeltildi, uyarı gönderildi.' : d.ceza === 'uyari' ? 'Uyarı gönderildi.' : d.ceza ? 'Kısıtlama verildi.' : 'Kaydedildi.');
     },
+    async tara() { V.tara = !V.tara; if (V.tara) V.q = ''; await yukle('kullanici', true); ciz(); },
     async 'ceza-kaldir'(d) { await sonra(await iste(T + 'ceza-kaldir', 'POST', { kullanici: d.k }), 'Ceza kaldırıldı.'); },
     async rol(d) { if (d.rol === 'uye' && !confirm('Hocalığı kaldırılsın mı? Öğrencilerin elindeki programlar kalır.')) return; await sonra(await iste(H + 'yonetim/rol', 'POST', { eposta: d.eposta, rol: d.rol }), 'Güncellendi.'); },
     async onay(d) { await sonra(await iste(H + 'yonetim/onay', 'POST', { eposta: d.eposta, durum: d.durum }), d.durum === 'onayli' ? 'Onaylandı; kişiye e-posta gitti.' : 'Kaydedildi.'); },
@@ -223,7 +244,7 @@
     if (el.tagName === 'BUTTON') { el.disabled = true; Promise.resolve(f(el.dataset, el)).finally(() => { el.disabled = false; }); } else f(el.dataset, el);
   });
   kok.addEventListener('submit', async (e) => {
-    if (e.target.id === 'araForm') { e.preventDefault(); V.q = String(new FormData(e.target).get('q') || ''); await yukle('kullanici', true); ciz(); }
+    if (e.target.id === 'araForm') { e.preventDefault(); V.q = String(new FormData(e.target).get('q') || ''); V.tara = false; await yukle('kullanici', true); ciz(); }
     if (e.target.id === 'demoForm') {
       e.preventDefault(); const f = new FormData(e.target); const tus = (e.submitter && e.submitter.value) || 'kaydet';
       const g = { eposta: String(f.get('eposta') || '').trim(), ad: String(f.get('ad') || ''), sifre: String(f.get('sifre') || '') };

@@ -30,7 +30,9 @@
 // Sosyal: GET ara?q= · GET arkadas · POST arkadas/<id> { islem: ekle|kabul|sil } · GET akis|kesfet?once= · POST gonderi { tur, veri, metin, gorunur, gorsel } · GET gonderi/<id>[/gorsel] · POST gonderi/<id>/saygi|sil|sikayet
 // Gelenler: GET bildirim → { istek, durt }
 // Gruplar (2–8 kişi): GET grup · POST grup { ad, hedef } · POST grup/katil { kod } · GET grup/<id> · POST grup/<id>/durt|jam|ekle|kod|duzen|ayril
-// Yönetim (admin): GET sikayetler · POST moderasyon { tur, id, gizli }
+// Yönetim (admin): GET sikayetler · GET raporlar · POST moderasyon { tur, id, gizli } · POST ceza-kaldir { kullanici }
+//   POST karar { rapor?, kullanici, duzelt?: kadi|foto|bio|ad, ceza?: uyari|uzak|kalici|not, neden }  (not = ceza değil, yönetimden kullanıcıya yazı)
+// Kullanıcı: GET ceza → { aktif, yeni } · POST ceza/goruldu { id? }
 
 const json = (v, d = 200) => new Response(JSON.stringify(v), { status: d, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const hata = (m, d) => json({ hata: m }, d);
@@ -135,7 +137,13 @@ async function onRequestIc(ctx, R) {
       const u = await db.prepare("SELECT id, tur, bitis, neden, zaman FROM ceza WHERE kullanici_id = ? AND goruldu = 0 ORDER BY zaman DESC LIMIT 3").bind(kim.id).all();
       return json({ aktif: cezaAktif ? { tur: cezaAktif.tur, bitis: cezaAktif.bitis, neden: cezaAktif.neden || '' } : null, yeni: u.results || [] });
     }
-    if (p[0] === 'ceza' && p[1] === 'goruldu' && m === 'POST') { await db.prepare('UPDATE ceza SET goruldu = 1 WHERE kullanici_id = ?').bind(kim.id).run(); return json({ ok: true }); }
+    // gövdede id varsa yalnızca o kayıt görüldü sayılır (sıradaki uyarı ya da not kaybolmasın); yoksa hepsi
+    if (p[0] === 'ceza' && p[1] === 'goruldu' && m === 'POST') {
+      const g = await govde(req) || {}; const cid = parseInt(g.id, 10) || 0;
+      if (cid) await db.prepare('UPDATE ceza SET goruldu = 1 WHERE kullanici_id = ? AND id = ?').bind(kim.id, cid).run();
+      else await db.prepare('UPDATE ceza SET goruldu = 1 WHERE kullanici_id = ?').bind(kim.id).run();
+      return json({ ok: true });
+    }
     /* ---------- ortak antrenman (jam) ---------- */
     // kod ile katılınır; herkes kendi ilerlemesini (hareket, set) yazar, diğerleri birkaç saniyede bir okur
     if (p[0] === 'jam') {
@@ -842,27 +850,31 @@ async function onRequestIc(ctx, R) {
         const t = TB[x.tur]; if (!t) continue;
         const h = await db.prepare('SELECT ' + t[1] + ' metin, gizli, kullanici_id FROM ' + t[0] + ' WHERE id = ?').bind(x.hedef_id).first();
         const k = h ? await db.prepare('SELECT ad, kullanici_adi FROM kullanicilar WHERE id = ?').bind(h.kullanici_id).first() : null;
-        const cz = h ? await db.prepare('SELECT COUNT(*) n FROM ceza WHERE kullanici_id = ?').bind(h.kullanici_id).first() : null;
+        const cz = h ? await db.prepare("SELECT COUNT(*) n FROM ceza WHERE kullanici_id = ? AND tur != 'not'").bind(h.kullanici_id).first() : null;
         out.push(Object.assign({}, x, { metin: h ? h.metin : null, gizli: h ? h.gizli : 0, sahip: h ? h.kullanici_id : null, sahipAd: k ? (k.kullanici_adi ? '@' + k.kullanici_adi : k.ad) : '', cezaSay: cz ? cz.n : 0 }));
       }
       return json({ liste: out });
     }
     if (p[0] === 'raporlar' && m === 'GET') {
       if (!admin) return hata('Yetkin yok.', 403);
-      const r = await db.prepare("SELECT r.*, h.ad had, h.kullanici_adi hkadi, e.kullanici_adi ekadi, e.ad ead, (SELECT COUNT(*) FROM ceza WHERE kullanici_id = r.hedef_kullanici) cezaSay FROM rapor r LEFT JOIN kullanicilar h ON h.id = r.hedef_kullanici LEFT JOIN kullanicilar e ON e.id = r.eden WHERE r.durum = 'acik' ORDER BY r.zaman DESC LIMIT 100").all();
+      const r = await db.prepare("SELECT r.*, h.ad had, h.kullanici_adi hkadi, e.kullanici_adi ekadi, e.ad ead, (SELECT COUNT(*) FROM ceza WHERE kullanici_id = r.hedef_kullanici AND tur != 'not') cezaSay FROM rapor r LEFT JOIN kullanicilar h ON h.id = r.hedef_kullanici LEFT JOIN kullanicilar e ON e.id = r.eden WHERE r.durum = 'acik' ORDER BY r.zaman DESC LIMIT 100").all();
       return json({ liste: (r.results || []).map((x) => { let kanit = null; try { kanit = JSON.parse(x.kanit || 'null'); } catch (e) { /* bozuk */ } return { id: x.id, tur: x.tur, neden: x.neden || '', zaman: x.zaman, kanit, hedef: x.hedef_kullanici, hedefAd: x.hkadi ? '@' + x.hkadi : (x.had || 'Silinmiş hesap'), eden: x.ekadi ? '@' + x.ekadi : (x.ead || ''), cezaSay: x.cezaSay || 0 }; }) });
     }
     // yönetici kararı: içerik/hesap düzeltme + isteğe bağlı ceza. ceza: uyari | uzak (7 gün) | kalici
+    // ceza 'not' ise ceza değildir: yönetimden kullanıcıya kısa bir yazı (aynı kartta, uyarı sayılmadan gösterilir)
     if (p[0] === 'karar' && m === 'POST') {
       if (!admin) return hata('Yetkin yok.', 403);
-      const g = await govde(req) || {}; const hedef = temiz(g.kullanici, 64); const neden = temiz(g.neden, 200) || 'Topluluk kurallarına aykırı içerik.';
+      const g = await govde(req) || {}; const hedef = temiz(g.kullanici, 64);
+      const neden = temiz(g.neden, g.ceza === 'not' ? 500 : 200) || (g.duzelt === 'kadi' ? 'Kullanıcı adın topluluk kurallarına uymuyor. Yeni bir kullanıcı adı seç.' : 'Topluluk kurallarına aykırı içerik.');
+      if (g.ceza === 'not' && !temiz(g.neden, 500)) return hata('Notu yaz.', 400);
+      if (hedef && (g.ceza || g.duzelt) && !(await db.prepare('SELECT id FROM kullanicilar WHERE id = ?').bind(hedef).first())) return hata('Kullanıcı bulunamadı.', 404);
       const adim = [];
       if (g.rapor) adim.push(db.prepare("UPDATE rapor SET durum = 'kapali' WHERE id = ?").bind(parseInt(g.rapor, 10) || 0));
       if (hedef && g.duzelt === 'kadi') adim.push(db.prepare('UPDATE kullanicilar SET kullanici_adi = NULL WHERE id = ?').bind(hedef));
       if (hedef && g.duzelt === 'foto') adim.push(db.prepare('UPDATE kullanicilar SET foto = NULL, foto_v = 0 WHERE id = ?').bind(hedef));
       if (hedef && g.duzelt === 'bio') adim.push(db.prepare('UPDATE kullanicilar SET bio = NULL WHERE id = ?').bind(hedef));
       if (hedef && g.duzelt === 'ad') adim.push(db.prepare("UPDATE kullanicilar SET ad = 'Üye' WHERE id = ?").bind(hedef));
-      if (hedef && ['uyari', 'uzak', 'kalici'].indexOf(g.ceza) >= 0) {
+      if (hedef && ['uyari', 'uzak', 'kalici', 'not'].indexOf(g.ceza) >= 0) {
         if (hedef === kim.id) return hata('Kendine ceza veremezsin.', 400);
         adim.push(db.prepare('INSERT INTO ceza (kullanici_id, tur, bitis, neden, zaman) VALUES (?, ?, ?, ?, ?)').bind(hedef, g.ceza, g.ceza === 'uzak' ? simdi + 7 * 864e5 : null, neden, simdi));
       }

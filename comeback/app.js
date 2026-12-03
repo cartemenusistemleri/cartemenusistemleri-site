@@ -1401,7 +1401,10 @@
     const a = cezaDurum.aktif; const y = (cezaDurum.yeni || [])[0];
     const tarih = (t) => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
     if (a) return '<div class="t ceza-kart"><b>' + (a.tur === 'kalici' ? 'Toplulukta paylaşım yapamazsın.' : tarih(a.bitis) + ' tarihine kadar toplulukta paylaşım yapamazsın.') + '</b><span class="ik">Neden: ' + esc(a.neden || 'Topluluk kurallarına aykırı içerik.') + ' Antrenmanların ve programın etkilenmez. Yanlışlık olduğunu düşünüyorsan Görüş bildir’den yaz.</span>' + (y ? '<button class="btn cerceve kucuk" data-act="ceza-tamam">Anladım</button>' : '') + '</div>';
-    if (y && y.tur === 'uyari') return '<div class="t ceza-kart"><b>Topluluk kuralları için bir uyarı aldın.</b><span class="ik">Neden: ' + esc(y.neden || 'Topluluk kurallarına aykırı içerik.') + ' Tekrarlanırsa 7 gün paylaşım yapamazsın.</span><button class="btn cerceve kucuk" data-act="ceza-tamam">Anladım</button></div>';
+    const kadiDugme = hesap.kadi ? '' : '<a class="btn siyah kucuk" href="#/profilim">Yeni kullanıcı adı seç</a>';
+    const tamam = (c) => '<span class="satir" style="gap:8px;flex-wrap:wrap;justify-content:flex-start">' + kadiDugme + '<button class="btn cerceve kucuk" data-act="ceza-tamam" data-id="' + (c.id || '') + '">Anladım</button></span>';
+    if (y && y.tur === 'not') return '<div class="t ceza-kart kobalt-k"><b>COMEBACK. ekibinden not.</b><span class="ik">' + esc(y.neden || '') + '</span>' + tamam(y) + '</div>';
+    if (y && y.tur === 'uyari') return '<div class="t ceza-kart"><b>Topluluk kuralları için bir uyarı aldın.</b><span class="ik">Neden: ' + esc(y.neden || 'Topluluk kurallarına aykırı içerik.') + ' Tekrarlanırsa 7 gün paylaşım yapamazsın.</span>' + tamam(y) + '</div>';
     return '';
   }
   function cezaYukle() { if (!hesap || cezaDurum) return; cezaDurum = {}; tistek('ceza').then((r) => { if (r.ok) { cezaDurum = r.j; if ((r.j.aktif || (r.j.yeni || []).length) && (!location.hash || location.hash === '#/' || location.hash.indexOf('#/g') === 0)) render(); } }).catch(() => { cezaDurum = null; }); }
@@ -1944,7 +1947,7 @@
   }
   function mesajAkis() {
     const L = tp.mesaj.liste; const sonBen = L.map((x) => x.ben).lastIndexOf(true);
-    return L.length ? L.map((x, i) => '<div class="koc-balon ' + (x.ben ? 'ben' : 'koc') + '"' + (x.ben ? '' : ' data-mid="' + x.id + '"') + '>' + esc(x.metin).replace(/\n/g, '<br>').replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">bağlantıyı aç</a>') + '<span class="mesaj-zaman">' + zamanOnce(x.zaman) + (x.ben && i === sonBen ? (x.okundu ? ' · Görüldü' : ' · Gönderildi') : '') + '</span></div>').join('') : bosEkran('Henüz mesaj yok', 'İlk mesajı sen yaz. Sorun, ağrın, sorduğun her şey burada kalır.');
+    return L.length ? L.map((x, i) => '<div class="koc-balon ' + (x.ben ? 'ben' : 'koc') + '"' + (x.ben ? '' : ' data-mid="' + x.id + '"') + '>' + esc(x.metin).replace(/\n/g, '<br>').replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">bağlantıyı aç</a>') + '<span class="mesaj-zaman">' + zamanOnce(x.zaman) + (x.ben && i === sonBen ? (x.okundu ? ' · Görüldü' : ' · Gönderildi') : '') + '</span></div>').join('') : bosEkran('Henüz mesaj yok', tp.mesaj.karsi && tp.mesaj.karsi.hoca ? 'İlk mesajı sen yaz. Sorun, ağrın, sorduğun her şey burada kalır.' : 'İlk mesajı sen yaz.');
   }
   // açık yazışmayı 5 sn'de bir sessizce yeniler; yazılan metne dokunmaz
   let mesajZaman = null;
@@ -4896,13 +4899,13 @@
     if (!mk.liste) { mkYukle(); return ust(geri('#/profil'), '<span class="alt">Mesajlar</span>') + '<h1 class="baslik">Mesajlar<span class="nokta">.</span></h1>' + iskelet(3); }
     const L = mk.liste;
     const govde = L.hata ? '<div class="t genis"><span>' + esc(L.hata) + '</span></div>'
-      : !L.length ? '<div class="t genis" style="gap:8px"><b style="font-size:17px">Henüz yazışman yok</b><span class="ik" style="line-height:1.5">' + (hocaMi() ? 'Öğrencilerin sana kodunla bağlandığında burada yazışabilirsin. Kodunu Hoca panelinde bulursun.' : 'Bir hocaya bağlandığında burada onunla yazışırsın. Hocandan aldığın kodu Menü’deki “Hocam” kutusuna yaz.') + '</span>' + (hocaMi() ? '<a class="btn siyah" href="#/hoca" style="align-self:flex-start;min-height:44px">Hoca paneline git</a>' : '<a class="btn siyah" href="#/profil" style="align-self:flex-start;min-height:44px">Hoca koduyla bağlan</a>') + '</div>'
+      : !L.length ? '<div class="t genis" style="gap:8px"><b style="font-size:17px">Gelen kutusu boş</b><span class="ik" style="line-height:1.5">' + (hocaMi() ? 'Öğrencilerinle ve arkadaşlarınla yazışmaların burada toplanır. Öğrencin kodunla bağlanınca ya da bir arkadaşının profilinde “Mesaj gönder” deyince yazışma açılır.' : 'Arkadaşlarınla ve hocanla yazışmaların burada toplanır. Bir arkadaşının profilinde “Mesaj gönder” de ya da hocanın koduyla bağlan.') + '</span><span class="satir" style="gap:8px;flex-wrap:wrap;justify-content:flex-start;margin-top:4px">' + (hocaMi() ? '<a class="btn siyah" href="#/hoca" style="min-height:44px">Hoca paneline git</a><a class="btn cerceve" href="#/arkadas" style="min-height:44px">Arkadaş ekle</a>' : '<a class="btn siyah" href="#/arkadas" style="min-height:44px">Arkadaş ekle</a><a class="btn cerceve" href="#/profil" style="min-height:44px">Hoca koduyla bağlan</a>') + '</span></div>'
       : '<div class="mn-kutu genis">' + L.map((x) => '<a class="mn-satir mk-satir' + (x.yeni ? ' yeni' : '') + '" href="#/mesaj/' + encodeURIComponent(x.id) + '">' + avatar(x.ad, x.id, x.foto, 'orta') +
         '<span class="mn-yazi"><b>' + esc(x.ad) + '<small>' + (x.hoca ? 'Hocan' : x.arkadas ? 'Arkadaşın' : 'Öğrencin') + '</small></b><span>' + (x.son ? (x.benden ? 'Sen: ' : '') + esc(x.son) : 'Henüz mesaj yok, ilk mesajı sen yaz.') + '</span></span>' +
         '<span class="mk-sag">' + (x.zaman ? '<span class="num">' + zamanOnce(x.zaman) + '</span>' : '') + (x.yeni ? '<i class="num" aria-label="' + x.yeni + ' okunmamış mesaj">' + x.yeni + '</i>' : '') + '</span></a>').join('') + '</div>';
     return ust(geri('#/profil')) +
       '<h1 class="baslik">Mesajlar<span class="nokta">.</span></h1>' +
-      '<p class="ik" style="padding:0 4px 6px">Hocanla ya da öğrencilerinle yazışmaların. Sadece birbirine bağlı kişiler yazışabilir.</p>' +
+      '<p class="ik" style="padding:0 4px 6px">' + (hocaMi() ? 'Öğrencilerinle ve arkadaşlarınla yazışmaların.' : 'Arkadaşlarınla ve hocanla yazışmaların.') + ' Yalnızca arkadaşın ya da bağlı olduğun kişiyle yazışabilirsin.</p>' +
       '<div class="izgara">' + govde + '</div>';
   }
 
@@ -5108,7 +5111,7 @@
       mSatir('#/bgecmis', 'gecmis', 'Beslenme geçmişi', 'Gün gün ne yedin, ne kadar')
     ]);
     if (kat === 'topluluk') return mGrup('', [
-      hesap ? mSatir('#/mesajlar', 'mesaj', 'Mesajlar', okunmamis ? okunmamis + ' okunmamış mesaj' : (hocaMi() ? 'Öğrencilerinle yazış' : 'Hocanla yazış'), okunmamis ? 'kobalt' : '', okunmamis) : '',
+      hesap ? mSatir('#/mesajlar', 'mesaj', 'Mesajlar', okunmamis ? okunmamis + ' okunmamış mesaj' : (hocaMi() ? 'Öğrencilerin ve arkadaşlarınla yazış' : 'Arkadaşlarınla ve hocanla yazış'), okunmamis ? 'kobalt' : '', okunmamis) : '',
       hesap ? (grindIzin() ? mSatir('#/g', 'topluluk', 'COMEBACK. Grind', 'Akış, Keşfet, mesajlar, profil', 'kobalt') : mSatir('#/topluluk', 'topluluk', 'Akış ve gruplar', 'Arkadaşların, Keşfet, grup')) : '',
       hesap ? mSatir('#/arkadas', 'kisi', 'Arkadaşlar', sos.istek ? sos.istek + ' yeni istek' : 'Ekle, istekleri gör', sos.istek ? 'limon' : '', sos.istek) : '',
       hocaMi() ? mSatir('#/hoca', 'ogrenci', 'Hoca paneli', 'Öğrencilerin, programlar, antrenmanlar') : '',
@@ -5167,7 +5170,7 @@
     if (sonRota !== 'bildirim') bildOnceki = bildGor();
     const l = [];
     if (sos.istek) l.push(['#/arkadas', 'ogrenci', sos.istek + ' arkadaşlık isteği', 'Bak, kabul et ya da geç', 'limon']);
-    if (okunmamis) l.push(['#/mesajlar', 'mesaj', okunmamis + ' okunmamış mesaj', hocaMi() ? 'Öğrencilerinden' : 'Hocandan', 'kobalt']);
+    if (okunmamis) l.push(['#/mesajlar', 'mesaj', okunmamis + ' okunmamış mesaj', 'Aç, oku', 'kobalt']);
     if (hocaDurum && hocaDurum.atanan) l.push(['#/hoca-program', 'program', 'Hocan program gönderdi', esc(hocaDurum.atanan.program.ad || 'Yeni program') + ' · bak, beğenirsen kabul et', 'koyu']);
     (gelenler || []).forEach((a) => l.push(['#/gelen/' + a.id, 'gonder', esc(a.gonderen) + ' sana program gönderdi', esc(a.program.ad || 'Program') + ' · bak, beğenirsen al', '']));
     bild.durt.forEach((d) => l.push(['#/topluluk/grup/' + encodeURIComponent(d.grup), 'jam', esc(d.ad) + ': Bekliyoruz.', esc(d.grupAd) + ' · ' + zamanOnce(d.zaman), d.zaman > bildOnceki ? 'limon' : '']));
@@ -6583,7 +6586,7 @@
       toast(engel ? 'Şikâyetin bize ulaştı ve kişiyi engelledin.' : 'Şikâyetin bize ulaştı. İnceleyeceğiz.');
       if (engel) { mk.liste = null; sos.akis = null; sos.kesfet = null; location.hash = S0.tur === 'mesaj' ? (grindIzin() ? '#/g/mesajlar' : '#/mesajlar') : '#/g'; } else render();
     },
-    async 'ceza-tamam'() { await tistek('ceza/goruldu', 'POST'); if (cezaDurum) cezaDurum.yeni = []; render(); },
+    async 'ceza-tamam'(el) { const id = +(el && el.dataset.id) || 0; await tistek('ceza/goruldu', 'POST', id ? { id } : {}); if (cezaDurum) cezaDurum.yeni = id ? (cezaDurum.yeni || []).filter((c) => c.id !== id) : []; render(); },
     'gr-yazi-gor'(el) { grYaziGor = el.dataset.deger; document.querySelectorAll('[data-act="gr-yazi-gor"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.deger === grYaziGor))); },
     async 'gr-yorum-sil'(el) { if (!grDetay || !grDetay.g) return; const r = await tistek('gonderi/' + grDetay.g.id + '/yorum/' + el.dataset.y + '/sil', 'POST'); if (!r.ok) { toast(r.j.hata || 'Silinemedi.'); return; } grDetay.yorum = grDetay.yorum.filter((y) => String(y.yid) !== el.dataset.y); grYorum = null; render(); },
     async 'gr-yorum-sikayet'(el) { if (!grDetay || !grDetay.g) return; const r = await tistek('gonderi/' + grDetay.g.id + '/yorum/' + el.dataset.y + '/sikayet', 'POST', { neden: 'uygunsuz' }); toast(r.ok ? 'Şikâyetin bize ulaştı. Teşekkürler.' : (r.j.hata || 'Gönderilemedi.')); },
