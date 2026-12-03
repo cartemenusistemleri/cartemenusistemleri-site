@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Örnek Kahve · Bostanlı · Karşıyaka</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Örnek Kahve: Kahve, ev yapımı tatlı ve kahvaltı. Bostanlı, Karşıyaka / İzmir">
+<meta name="theme-color" content="#F3ECE2">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Crect%20width%3D'64'%20height%3D'64'%20rx%3D'14'%20fill%3D'%231B120C'%2F%3E%3Ctext%20x%3D'32'%20y%3D'44'%20font-family%3D'Georgia%2Cserif'%20font-size%3D'36'%20text-anchor%3D'middle'%20fill%3D'%23F3ECE2'%3E%C3%96%3C%2Ftext%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{--kagit:#F3ECE2;--kagit2:#E9DFD1;--m:#22160E;--m2:#5A4636;--v:#6B4129;--koyu:#1B120C;--koyu2:#2A1C13;--acik:#F3ECE2;
+--bordo:#4A1826;--krem:#FFFDF6;--e:cubic-bezier(.23,1,.32,1);--serif:'Fraunces',Georgia,serif;--sans:'Figtree',-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--kagit);color:var(--m);font:400 17px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--v);outline-offset:3px;border-radius:4px}
+.w{width:min(1180px,100% - 40px);margin-inline:auto}
+.serit{position:sticky;top:0;z-index:20;background:var(--bordo);color:var(--krem);font-size:14px;line-height:1.35}
+.serit .w{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:9px 0}
+.serit a{color:var(--krem);font-weight:600;white-space:nowrap;text-underline-offset:3px}
+.ust{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.ust b{font:600 21px/1 var(--serif);letter-spacing:-.01em}
+.ust nav{display:flex;gap:26px;font-size:15px}
+.ust nav a{text-decoration:none;color:var(--m2)}
+.ust nav a:hover{color:var(--m)}
+.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:56px;align-items:end;padding:72px 0 120px}
+.semt{font-size:16px;color:var(--m2);margin:0 0 18px}
+h1{font:600 clamp(56px,10vw,148px)/.92 var(--serif);letter-spacing:-.035em;margin:0;text-wrap:balance}
+.destek{font-size:clamp(18px,1.6vw,21px);max-width:30ch;margin:26px 0 34px;color:var(--m)}
+.btnlar{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:999px;background:var(--koyu);color:var(--acik);text-decoration:none;font-weight:600;font-size:16px;transition:transform .14s var(--e),background-color .2s}
+.btn:active{transform:scale(.97)}
+.btn.ikinci{background:transparent;color:var(--m);box-shadow:inset 0 0 0 1.5px var(--m)}
+.bugun{background:var(--koyu);color:var(--acik);border-radius:28px;padding:34px 32px 30px}
+.bugun .ad{font-size:15px;opacity:.75;margin:0 0 6px}
+.bugun .saat{font:500 clamp(40px,4.4vw,58px)/1 var(--serif);letter-spacing:-.02em;margin:0;font-variant-numeric:tabular-nums}
+.durum{display:flex;align-items:center;gap:10px;margin-top:22px;font-size:16px;font-weight:500}
+.durum i{width:10px;height:10px;border-radius:50%;background:#7FB685;flex:none}
+.durum.kapali i{background:#C98C7E}
+.bugun .not{margin:16px 0 0;font-size:14px;opacity:.7}
+.menu{background:var(--koyu);color:var(--acik);padding:120px 0}
+.menu .w{display:grid;grid-template-columns:1fr auto;gap:72px;align-items:center}
+h2{font:600 clamp(40px,5.4vw,76px)/.98 var(--serif);letter-spacing:-.03em;margin:0 0 22px;text-wrap:balance}
+.menu p{font-size:19px;max-width:36ch;margin:0 0 16px;opacity:.9}
+.menu .kucuk{font-size:15px;opacity:.7}
+.tel{width:min(330px,82vw);aspect-ratio:9/18.5;border-radius:46px;background:#0c0806;padding:11px;box-shadow:0 30px 80px -30px rgba(0,0,0,.6)}
+.tel-ic{width:100%;height:100%;border-radius:36px;overflow:hidden;background:#3A121D;position:relative}
+.tel iframe{position:absolute;top:0;left:0;width:390px;border:0;display:block;transform-origin:0 0}
+.tel .yer{width:100%;height:100%;display:block}
+.tel .yer{display:grid;place-items:center;color:#FFFDF6;text-decoration:none;font:500 18px var(--sans);text-align:center;padding:24px}
+.tel-alt{margin-top:14px;font-size:14px;opacity:.7;text-align:center}
+.yer-sec{padding:120px 0}
+.yer-sec .w{display:grid;grid-template-columns:.85fr 1.15fr;gap:64px;align-items:start}
+.hafta{list-style:none;margin:8px 0 30px;padding:0;font-size:17px}
+.hafta li{display:flex;justify-content:space-between;gap:20px;padding:11px 0;border-bottom:1px solid color-mix(in srgb,var(--m) 14%,transparent);font-variant-numeric:tabular-nums}
+.hafta li.bu{font-weight:600;color:var(--v)}
+.adres{font-size:18px;margin:0 0 22px;max-width:34ch}
+.harita{border-radius:24px;overflow:hidden;background:var(--kagit2);aspect-ratio:4/3.2}
+.harita iframe{width:100%;height:100%;border:0;display:block}
+.sizin{background:var(--bordo);color:var(--krem);padding:120px 0}
+.sizin .w{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:start}
+.sizin h2{font-family:'Fraunces',serif}
+.sizin p{font-size:19px;max-width:38ch;margin:0 0 28px;color:#F3E8D0}
+.dahil{list-style:none;margin:0;padding:0;font-size:18px}
+.dahil li{padding:16px 0;border-top:1px solid rgba(255,253,246,.18)}
+.dahil li:last-child{border-bottom:1px solid rgba(255,253,246,.18)}
+.dahil b{display:block;font-weight:600;color:var(--krem)}
+.dahil span{color:#E6D6C7;font-size:16px}
+.sizin .btn{background:var(--krem);color:var(--bordo)}
+.sizin .btn.ikinci{background:transparent;color:var(--krem);box-shadow:inset 0 0 0 1.5px rgba(255,253,246,.7)}
+.ret{display:inline-block;margin-top:26px;font-size:14px;color:#E6D6C7}
+footer{padding:36px 0 48px;font-size:14px;color:var(--m2)}
+footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+@media (max-width:900px){
+  .hero,.menu .w,.yer-sec .w,.sizin .w{grid-template-columns:1fr}
+  .hero{padding:40px 0 88px;gap:40px}
+  .menu,.yer-sec,.sizin{padding:88px 0}
+  .menu .w{gap:48px}.tel{margin-inline:auto}
+  .ust nav{display:none}
+}
+@media (max-width:480px){
+  body{font-size:16px}
+  .serit .w{flex-direction:column;align-items:flex-start;gap:4px}
+  .btn{flex:1 1 auto;justify-content:center}
+  .bugun{padding:28px 24px 24px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="serit"><div class="w"><span>Önizleme: bu sayfa Örnek Kahve için Carte Menü Sistemleri tarafından hazırlandı, resmi site değildir.</span><a href="#sizin">Bu site sizin olsun</a></div></div>
+
+<header class="w ust"><b>Örnek Kahve</b><nav aria-label="Bölümler"><a href="#menu">Menü</a><a href="#saatler">Saatler</a><a href="#saatler">Konum</a></nav></header>
+
+<main>
+<section class="w hero" aria-labelledby="baslik">
+  <div>
+    <p class="semt">Bostanlı · Karşıyaka</p>
+    <h1 id="baslik">Örnek Kahve</h1>
+    <p class="destek">Kahve, ev yapımı tatlı ve kahvaltı, Bostanlı’da.</p>
+    <div class="btnlar">
+      <a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=38.4562,27.0968" rel="noopener">Yol tarifi al</a>
+      
+    </div>
+  </div>
+  <aside class="bugun" aria-live="polite">
+    <p class="ad" id="bugunAd">Bugün</p>
+    <p class="saat" id="bugunSaat">—</p>
+    <p class="durum" id="durum"><i></i><span>Saatler yükleniyor</span></p>
+    <p class="not">Saatler Google Haritalar'daki bilgiden alındı.</p>
+  </aside>
+</section>
+
+<section class="menu" id="menu" aria-labelledby="menuH">
+  <div class="w">
+    <div>
+      <h2 id="menuH">Menü, masadaki telefonda</h2>
+      <p>Masadaki karekodu okutan misafir menüyü fotoğraflarıyla, içerik ve alerjen bilgisiyle açar. Fiyatı siz telefondan değiştirirsiniz, menü anında güncellenir.</p>
+      <p class="kucuk">Telefondaki ekran Carte'nin örnek menüsüdür. Örnek Kahve menüsü kendi ürünleri ve fiyatlarıyla hazırlanır.</p>
+    </div>
+    <div>
+      <div class="tel"><div class="tel-ic" id="telIc"><a class="yer" id="telYer" href="/cafe-carte/?tema=acik" target="_blank" rel="noopener">Örnek menüyü aç</a></div></div>
+      <p class="tel-alt">Dokunun, gezinin: gerçek menü arayüzü</p>
+    </div>
+  </div>
+</section>
+
+<section class="yer-sec" id="saatler" aria-labelledby="saatH">
+  <div class="w">
+    <div>
+      <h2 id="saatH">Saatler ve konum</h2>
+      <ul class="hafta"><li data-gun="1"><span>Pazartesi</span><span>08.30 – 23.30</span></li><li data-gun="2"><span>Salı</span><span>08.30 – 23.30</span></li><li data-gun="3"><span>Çarşamba</span><span>08.30 – 23.30</span></li><li data-gun="4"><span>Perşembe</span><span>08.30 – 23.30</span></li><li data-gun="5"><span>Cuma</span><span>08.30 – 00.30</span></li><li data-gun="6"><span>Cumartesi</span><span>09.00 – 00.30</span></li><li data-gun="0"><span>Pazar</span><span>09.00 – 23.00</span></li></ul>
+      <p class="adres">Bostanlı, Karşıyaka / İzmir</p>
+      <div class="btnlar">
+        <a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=38.4562,27.0968" rel="noopener">Yol tarifi al</a>
+        
+      </div>
+    </div>
+    <div class="harita"><iframe title="Örnek Kahve harita konumu" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=38.4562,27.0968&z=16&hl=tr&output=embed"></iframe></div>
+  </div>
+</section>
+
+<section class="sizin" id="sizin" aria-labelledby="sizinH">
+  <div class="w">
+    <div>
+      <h2 id="sizinH">Bu site Örnek Kahve için hazır</h2>
+      <p>Beğenirseniz birkaç gün içinde <b>ornekkahve.com.tr</b> adresinde yayında olur: sizin fotoğraflarınız, ürünleriniz ve fiyatlarınızla.</p>
+      <div class="btnlar">
+        <a class="btn" href="mailto:cartemenusistemleri@gmail.com?subject=%C3%96rnek%20Kahve%20sitesi%20(ornek)&body=Merhaba%2C%20%C3%96rnek%20Kahve%20i%C3%A7in%20haz%C4%B1rlad%C4%B1%C4%9F%C4%B1n%C4%B1z%20%C3%B6nizlemeyi%20g%C3%B6rd%C3%BCm%20(ornek).%20Detaylar%C4%B1%20konu%C5%9Fal%C4%B1m.%0A%0A%C4%B0sim%3A%0ATelefon%3A%0A">Bu siteyi istiyorum</a>
+        <a class="btn ikinci" href="https://ig.me/m/cartemenusistemleri" rel="noopener">Instagram'dan yazın</a>
+      </div>
+      <a class="ret" href="mailto:cartemenusistemleri@gmail.com?subject=%C4%B0PTAL%20ornek&body=%C3%96rnek%20Kahve%20i%C3%A7in%20haz%C4%B1rlanan%20%C3%B6nizlemeyi%20kald%C4%B1r%C4%B1n%2C%20bu%20konuda%20tekrar%20yazmay%C4%B1n.">İlgilenmiyorum, önizlemeyi kaldırın</a>
+    </div>
+    <ul class="dahil">
+      <li><b>Alan adı ve yayın</b><span>ornekkahve.com.tr ya da sizin seçtiğiniz ad, güvenli bağlantıyla</span></li>
+      <li><b>Karekodlu dijital menü</b><span>Fotoğraf, içerik, alerjen ve dört dil</span></li>
+      <li><b>Fiyatları siz güncellersiniz</b><span>Telefondan, menüye anında yansır</span></li>
+      <li><b>Harita, telefon ve Instagram</b><span>Misafir tek dokunuşla yol tarifi alır ya da arar</span></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer><div class="w"><span>Örnek Kahve · Bostanlı, Karşıyaka / İzmir</span><span>Önizleme 17 Aralık tarihine kadar yayında · Carte Menü Sistemleri</span></div></footer>
+
+<script>
+(function(){
+  var H=[[["09:00","23:00"]],[["08:30","23:30"]],[["08:30","23:30"]],[["08:30","23:30"]],[["08:30","23:30"]],[["08:30","00:30"]],[["09:00","00:30"]]];
+  var G=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+  function dk(s){var p=s.split(':');return +p[0]*60+ +p[1]}
+  function n(s){return s.replace(':','.')}
+  var parca=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Istanbul',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+  var gunK={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6},g=0,su=0;
+  parca.forEach(function(x){if(x.type==='weekday')g=gunK[x.value];if(x.type==='hour')su+= +x.value*60;if(x.type==='minute')su+= +x.value});
+  var li=document.querySelector('.hafta li[data-gun="'+g+'"]');if(li)li.classList.add('bu');
+  var kutu=document.getElementById('durum');if(!kutu)return;
+  var bug=H[g];
+  document.getElementById('bugunAd').textContent='Bugün, '+G[g];
+  document.getElementById('bugunSaat').textContent=bug===null?'—':bug.length===0?'Kapalı':bug.map(function(r){return n(r[0])+' – '+n(r[1]==='24:00'?'00:00':r[1])}).join(', ');
+  function acikMi(gun,dakika,dun){var a=H[gun];if(!a)return null;for(var i=0;i<a.length;i++){var s=dk(a[i][0]),e=dk(a[i][1]);if(e<=s)e+=1440;var t=dun?dakika+1440:dakika;if(t>=s&&t<e)return a[i][1]}return null}
+  var kapanis=acikMi(g,su,false)||acikMi((g+6)%7,su,true);
+  var yazi=kutu.querySelector('span');
+  if(kapanis){yazi.textContent='Şu an açık · Kapanış '+n(kapanis==='24:00'?'00:00':kapanis)}
+  else{kutu.classList.add('kapali');var sonraki='';
+    if(bug&&bug.length){for(var i=0;i<bug.length;i++){if(dk(bug[i][0])>su){sonraki='Bugün '+n(bug[i][0])+' açılış';break}}}
+    if(!sonraki){for(var k=1;k<=7;k++){var d=H[(g+k)%7];if(d&&d.length){sonraki=(k===1?'Yarın ':G[(g+k)%7]+' ')+n(d[0][0])+' açılış';break}}}
+    yazi.textContent='Şu an kapalı'+(sonraki?' · '+sonraki:'')}
+})();
+(function(){
+  var yer=document.getElementById('telYer');if(!yer||!('IntersectionObserver' in window))return;
+  var io=new IntersectionObserver(function(e){if(!e[0].isIntersecting)return;io.disconnect();
+    var ic=document.getElementById('telIc'),f=document.createElement('iframe');f.src='/cafe-carte/?tema=acik';f.title='Örnek dijital menü';
+    function olc(){var s=ic.clientWidth/390;f.style.transform='scale('+s+')';f.style.height=(ic.clientHeight/s)+'px'}
+    yer.replaceWith(f);olc();addEventListener('resize',olc)},{rootMargin:'300px'});
+  io.observe(yer);
+})();
+</script>
+</body>
+</html>
