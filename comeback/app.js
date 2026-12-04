@@ -567,25 +567,26 @@
   const geri = (h, etiket) => '<a class="ikon-btn" data-geri="1" href="' + h + '" aria-label="' + (etiket || 'Geri') + '">' + IK.geri + '</a>';
 
   /* ---------- ekranlar ---------- */
-  /* karşılama: tek görsel (canlanan widget'lar), tek başlık, altta tek ana düğme, giriş ikincil */
+  /* karşılama: aile fotoğrafı (Batu'nun seçimi, 4 Aralık 2026). Açık renkli kartta iki sıra sporcu, üstte "geri dönüş" altı dilde;
+     tek başlık, altta tek ana düğme, giriş ikincil. Figürler img/aile (Dreamina, silüet stili, saydam kesim): önde koşu, boks, basketbol.
+     Ülke, kullanıcı ya da spor sayısı yazılmaz. Normal kayıt ekranı: "beta" sözü hiçbir yerde geçmez. */
+  const KR_DIL = [['en', 'The comeback.'], ['es', 'El regreso.'], ['fr', 'Le retour.'], ['tr', 'Geri dönüş.'], ['de', 'Das Comeback.'], ['ja', 'カムバック。']];
+  const KR_ARKA = [['basket-b', 'left:-7%;height:66%;bottom:15%'], ['kosu-b', 'left:19%;height:60%;bottom:19%'], ['boks-a', 'left:46%;height:62%;bottom:16%'], ['boks-b', 'left:74%;height:60%;bottom:17%']];
+  const KR_ON = [['kosu-a', 'left:-13%;height:75%;bottom:-9%'], ['basket-a', 'left:50%;height:83%;bottom:-10%'], ['boks-c', 'left:26%;height:67%;bottom:-11%;z-index:2']];
   function ekranKarsilama() {
-    const gun = ['P', 'S', 'Ç', 'P', 'C', 'C', 'P'];
-    const gorsel = '<div class="kr-gorsel" aria-hidden="true"><div class="kr-sahne">' +
-      '<div class="kr-w kr-plan"><div class="kr-wb"><span>Haftalık Plan</span><b class="num">4 / 4</b></div><div class="kr-gunler">' + gun.map((g, i) => '<i class="' + ([0, 1, 3, 5].indexOf(i) >= 0 ? 'on' : '') + '" style="--i:' + i + '"><span>' + g + '</span></i>').join('') + '</div></div>' +
-      '<div class="kr-w kr-zil"><svg viewBox="0 0 120 120"><circle class="iz" cx="60" cy="60" r="50"/><circle class="dolu" cx="60" cy="60" r="50"/></svg><div class="kr-zil-ic"><b class="num">1:30</b><span>Dinlenme</span></div></div>' +
-      '<div class="kr-w kr-set"><span class="kr-set-ad">Squat</span><div class="kr-satir"><span class="num">3</span><b class="num">80 kg × 6</b><i class="kr-tik"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></div></div>' +
-      '<span class="kr-cip">Yeni rekor · 80 kg</span>' +
-      '</div></div>';
+    const fig = (x) => '<img src="img/aile/' + x[0] + '.webp" alt="" decoding="async" style="' + x[1] + '">';
+    const gorsel = '<div class="kr-ai" aria-hidden="true"><div class="kr-ai-d">' + KR_DIL.map((x, i) => '<span lang="' + x[0] + '"' + (x[0] === 'tr' ? ' class="tr"' : '') + ' style="--i:' + i + '">' + x[1] + '</span>').join('') + '</div>' +
+      '<div class="kr-ai-a">' + KR_ARKA.map(fig).join('') + '</div><div class="kr-ai-o">' + KR_ON.map(fig).join('') + '</div></div>';
     const basvuruVar = S.basvuru && !hesap && !cevrimdisi;
-    return '<div class="kr">' + '<header class="ust kr-ust">' + logo + '</header>' + gorsel +
+    return '<div class="kr"><header class="ust kr-ust">' + logo + '</header>' + gorsel +
       '<div class="kr-alt"><h1 class="kr-baslik"><span class="mk">Make the</span><span>COMEBACK<span class="nokta">.</span></span></h1>' +
-      '<p class="kr-deger">Programın kurulur, her setin kaydedilir. En zor gününde bile yanında.</p>' +
+      '<p class="kr-deger">Her spordan. Her yerden. Tek aile.</p>' +
       '<p class="kr-kural"><b>Burada bırakmak yok.</b> 30 gün antrenman kaydı olmazsa üyelik askıya alınır; ara vereceksen haber vermen yeterli.</p>' +
       (basvuruVar ? '<div class="t kobalt" style="gap:6px"><span class="k">Başvurun alındı</span><span style="font-size:15px;font-weight:600;line-height:1.45">' + esc(S.basvuru.eposta) + ' ile başvurun inceleniyor. Onaylanınca e-postana haber gelir; aynı e-posta ve şifreyle giriş yaparsın.' + (S.basvuru.sira ? '</span><span class="ik num" style="color:inherit;opacity:.85">Başvururken sıran: ' + S.basvuru.sira + ' / ' + (S.basvuru.toplam || S.basvuru.sira) : '') + '</span></div>' : '') +
       '<div class="kr-eylem">' + (hesap || cevrimdisi ? '<a class="btn ana buyuk-btn" href="#/kurulum">Programımı oluştur' + IK.ok + '</a>'
-        : (basvuruVar ? '' : '<a class="btn ana buyuk-btn" href="#/basvuru">Beta’ya başvur' + IK.ok + '</a>') + '<a class="metin-btn kr-giris" href="#/giris">Zaten hesabım var ·&nbsp;<b>Giriş yap</b></a>') + '</div>' +
+        : (basvuruVar ? '' : '<a class="btn ana buyuk-btn" href="#/basvuru">Hesap oluştur' + IK.ok + '</a>') + '<a class="metin-btn kr-giris" href="#/giris">Zaten hesabım var ·&nbsp;<b>Giriş yap</b></a>') + '</div>' +
       (S.profil && !hesap && !cevrimdisi && !S.basvuru ? '<div class="uyari">Bu cihazda kayıtların var. Hesap oluşturursan hepsi hesabına aktarılır.</div>' : '') +
-      '<p class="kr-not">Kapalı beta · 18 yaş ve üstü' + (cevrimdisi ? ' · Sunucuya şu an ulaşılamıyor, kayıtların bu cihazda.' : '') + ' · <a href="#/topluluk/rehber">Kas grubu rehberi</a></p>' +
+      '<p class="kr-not">18 yaş ve üstü' + (cevrimdisi ? ' · Sunucuya şu an ulaşılamıyor, kayıtların bu cihazda.' : '') + ' · <a href="#/topluluk/rehber">Kas grubu rehberi</a></p>' +
       '</div></div>';
   }
 
@@ -611,7 +612,7 @@
     if (hesap) { location.hash = '#/'; return ''; }
     if (beklemeSonuc) {
       const onayli = beklemeSonuc === 'onayli';
-      return ust(geri('#/', 'Başa dön'), '<span class="alt">Kapalı beta</span>') +
+      return ust(geri('#/', 'Başa dön'), '<span class="alt">Bekleme listesi</span>') +
         '<h1 class="baslik">' + (onayli ? 'Onaylısın' : 'Listedesin') + '<span class="nokta">.</span></h1>' +
         '<div class="izgara"><div class="t ' + (onayli ? 'limon' : 'kobalt') + ' genis" style="gap:8px"><span class="k">' + (onayli ? 'Hazır' : 'Sıradasın') + '</span><span style="font-size:17px;font-weight:600;line-height:1.45">' +
         (onayli ? 'Bu e-postayla hemen hesap oluşturabilirsin.' : 'COMEBACK. şu an sınırlı sayıda kişiye açık. Yer açılınca başvurunu onaylarız; onaylandığında aynı e-postayla hesabını açarsın.') + '</span></div>' +
@@ -620,9 +621,9 @@
         (onayli ? '<a class="btn ana buyuk-btn" href="#/kayit">Hesap oluştur' + IK.ok + '</a>' : '<a class="btn cerceve" href="#/">Başa dön</a>');
     }
     const hedefler = [['yag', 'Kilo vermek'], ['kas', 'Kas yapmak'], ['guc', 'Güçlenmek'], ['spor', 'Sporuma hazırlanmak'], ['donus', 'Spora geri dönmek']];
-    return ust(geri('#/', 'Başa dön'), '<span class="alt">Kapalı beta</span>') +
-      '<h1 class="baslik">İlk sen dene<span class="nokta">.</span></h1>' +
-      '<p class="ik" style="padding:0 4px 6px;font-size:15px">COMEBACK. şu an kapalı betada. E-postanı bırak, yer açılınca seni içeri alalım.</p>' +
+    return ust(geri('#/', 'Başa dön'), '<span class="alt">Bekleme listesi</span>') +
+      '<h1 class="baslik">Yerini ayır<span class="nokta">.</span></h1>' +
+      '<p class="ik" style="padding:0 4px 6px;font-size:15px">E-postanı bırak, yer açılınca seni içeri alalım.</p>' +
       '<form data-form="bekleme" class="izgara" novalidate>' +
       '<label class="t genis alan"><span>Adın</span><input name="ad" autocomplete="given-name" maxlength="40" placeholder="Deniz" style="font-size:22px"></label>' +
       '<label class="t genis alan"><span>E-posta</span><input name="eposta" type="email" autocomplete="email" inputmode="email" required placeholder="ornek@eposta.com" style="font-size:20px;letter-spacing:-.01em"></label>' +
@@ -630,7 +631,7 @@
       '<label class="t genis alan"><span>Bizi nereden duydun? · isteğe bağlı</span><input name="kaynak" maxlength="60" placeholder="Instagram, arkadaşım, salonum…" value="' + esc(kaynakOn()) + '" style="font-size:17px"></label>' +
       '<p class="hata genis" id="formHata" role="alert" hidden></p>' +
       '<button class="btn ana buyuk-btn genis" type="submit" id="formBtn">Listeye katıl' + IK.ok + '</button>' +
-      '<p class="not genis" style="padding:0 4px">E-postanı yalnızca beta davetin ve COMEBACK. duyuruları için kullanırız. <a href="gizlilik.html" target="_blank" rel="noopener" style="color:var(--kobalt-yazi)">Aydınlatma metni</a></p>' +
+      '<p class="not genis" style="padding:0 4px">E-postanı yalnızca davetin ve COMEBACK. duyuruları için kullanırız. <a href="gizlilik.html" target="_blank" rel="noopener" style="color:var(--kobalt-yazi)">Aydınlatma metni</a></p>' +
       '</form>';
   }
 
@@ -769,9 +770,9 @@
     const tekli = (grup, liste, secili) => liste.map((x) => hap(grup, x[0], x[1], x[0] === secili)).join('');
     const dg = /^(\d{4})-(\d{2})-(\d{2})$/.exec(p.dogum || '') || [];
     const duzen = !basvuru && S.profil;
-    return ust(basvuru ? geri('#/', 'Başa dön') : duzen ? geri('#/profilim') : logo, '<span class="alt">' + (basvuru ? 'Kapalı beta başvurusu' : duzen ? 'Bilgilerim' : 'Program kurulumu') + '</span>') +
-      '<h1 class="baslik">' + (basvuru ? 'İlk sen dene' : duzen ? 'Bilgilerini güncelle' : 'Seni tanıyalım') + '<span class="nokta">.</span></h1>' +
-      (basvuru ? '<p class="ik" style="padding:0 4px 6px;font-size:15px;max-width:52ch">COMEBACK. şu an kapalı betada. Bilgilerini şimdi doldur; başvurun onaylanınca bu e-posta ve şifreyle giriş yaparsın, programın seni hazır bekler.</p>' : '') +
+    return ust(basvuru ? geri('#/', 'Başa dön') : duzen ? geri('#/profilim') : logo, '<span class="alt">' + (basvuru ? 'Hesap oluştur' : duzen ? 'Bilgilerim' : 'Program kurulumu') + '</span>') +
+      '<h1 class="baslik">' + (duzen ? 'Bilgilerini güncelle' : 'Seni tanıyalım') + '<span class="nokta">.</span></h1>' +
+      (basvuru ? '<p class="ik" style="padding:0 4px 6px;font-size:15px;max-width:52ch">Bilgilerini doldur. Hesabın onaylanınca bu e-posta ve şifreyle giriş yaparsın; programın seni hazır bekler.</p>' : '') +
       '<form data-form="kurulum"' + (basvuru ? ' data-mod="basvuru"' : '') + ' class="izgara" novalidate>' +
       '<label class="t genis alan"><span>Adın</span><input name="ad" autocomplete="given-name" maxlength="30" value="' + esc(p.ad) + '" placeholder="Deniz" style="font-size:24px"></label>' +
       (basvuru ? '<label class="t genis alan"><span>E-posta</span><input name="eposta" type="email" autocomplete="email" inputmode="email" required placeholder="ornek@eposta.com" style="font-size:20px;letter-spacing:-.01em" value="' + esc(p.eposta || '') + '"></label>' + sifreAlani('sifre', 'new-password', 'Şifre · en az 8 karakter') + sifreAlani('sifre2', 'new-password', 'Şifre tekrar') : '') +
@@ -2083,6 +2084,20 @@
       '<label class="mini koc-ad"><span>İstersen kendi koyduğun bir isim</span><input id="kocAd" maxlength="20" value="' + esc(t.ad) + '" placeholder="Koçunun adı" autocomplete="off"></label>' +
       '<button class="btn ana" data-act="koc-kaydet">Bu koçla devam et' + IK.ok + '</button></div>';
   }
+  // Premium ekranı (Batu'nun seçimi, 4 Aralık 2026: açık zemin, Aylık / Yıllık geçişli tek fiyat kutusu).
+  // Satın alma mağaza sürümüyle bağlanır; o güne kadar ekran hiçbir yerden bağlı değil (#/premium). Android'de gizli kalır.
+  // Fiyat ve içerik: claude/comeback-fiyatlandirma.md. Önce aylık plan; yıllıkta 7 gün ücretsiz deneme.
+  // Siyah sahne yok; yapay aciliyet, geri sayım, sahte indirim yok.
+  const PR_PLAN = { ay: { ad: 'Aylık', fiyat: '₺199,99', alt: 'Her ay yenilenir.', tus: 'Premium’a geç' }, yil: { ad: 'Yıllık', fiyat: '₺1.199,99', alt: 'Ayda ₺99,99. İlk 7 gün ücretsiz.', tus: '7 gün ücretsiz başla' } };
+  const PR_SATIR = [['Otomatik ilerleme', 'Yükün zamanı gelince kendiliğinden artar.'], ['Uyarlanan kalori', 'Hedefin her hafta tartına göre yenilenir.'], ['Haftalık koç raporu', 'Ne iyi gitti, gelecek hafta ne değişiyor.'], ['Grup, mesaj, yorum', 'Grind’de konuşursun.']];
+  function ekranPremium() {
+    const p = PR_PLAN[prPlan] || PR_PLAN.ay;
+    return '<div class="pr">' + ust(geri('#/')) + '<span class="pr-etiket">COMEBACK<span class="nokta">.</span> Premium</span><h1 class="pr-baslik">İlerlemen durmasın<span class="nokta">.</span></h1>' +
+      '<ul class="pr-liste">' + PR_SATIR.map((x) => '<li>' + IK.tik + '<span><b>' + x[0] + '.</b>' + x[1] + '</span></li>').join('') + '</ul>' +
+      '<div class="pr-tek"><div class="pr-seg" role="radiogroup" aria-label="Plan" style="--i:' + (prPlan === 'yil' ? 1 : 0) + '">' + ['ay', 'yil'].map((k) => '<button data-act="pr-plan" data-p="' + k + '" role="radio" aria-checked="' + (prPlan === k) + '">' + PR_PLAN[k].ad + '</button>').join('') + '</div><b class="pr-fiyat">' + p.fiyat + '</b><span class="pr-alt">' + p.alt + '</span></div>' +
+      '<button class="btn ana buyuk-btn" data-act="pr-al"><span class="pr-tus">' + p.tus + '</span>' + IK.ok + '</button>' +
+      '<p class="pr-not">İstediğin zaman iptal edersin. Ücretsiz sürüm hep açık: sınırsız antrenman kaydı ve 3 program. Sağlık verin reklam için kullanılmaz.</p></div>';
+  }
   function ekranKoc() {
     if (!S.profil) return ekranKarsilama();
     if (!S.kocSec || kocSecAcik) {
@@ -2641,6 +2656,7 @@
   }
   // program ekranının yan işleri: tek kartta satırlar, dokununca altında açılır
   let pdBolum = '';
+  let prPlan = 'ay';
   function pdYanKart(pr, an, yorum) {
     const on = pHoca ? [] : hisOneriler(30); const bos = !pr.gunler.some((g) => g.hareketler.length);
     const acik = pdBolum || (!pHoca && (bos || pAnlatYuk || pAnlatNot) ? 'kur' : '') || (pYorumYuk ? 'yorum' : '');
@@ -5656,6 +5672,7 @@
     else if (parca[0] === 'gecmis') { html = ekranGecmis(parca[1]); sekme = 'ilerleme'; }
     else if (parca[0] === 'bgecmis') { html = ekranBesGecmis(parca[1]); sekme = 'beslenme'; }
     else if (parca[0] === 'kisi' && parca[1]) { if (parca[2] === 'onizle' && sonRota !== parca.join('/')) delete kisiOnbellek[decodeURIComponent(parca[1])]; html = ekranKisi(decodeURIComponent(parca[1]), parca[2] === 'onizle'); sekme = 'profil'; }
+    else if (parca[0] === 'premium') html = ekranPremium();
     else if (parca[0] === 'koc') { html = ekranKoc(); sekme = 'bugun'; }
     else if (parca[0] === 'hoca-ol') { if (sonRota !== 'hoca-ol') { hb.veri = null; hb.yeniden = false; } html = ekranHocaOl(); sekme = 'profil'; }
     else if (parca[0] === 'hoca-avatar') { html = ekranHocaAvatar(); sekme = 'profil'; }
@@ -5687,7 +5704,7 @@
     perdeAyar();
     temaUygula(); simgeUygula();
     if (hesap) okunmamisBaslat(); navRozet(); araSus(); sesEkle(); krIlerleme();
-    const menu = acik && !!S.profil && ['kurulum', 'kayit', 'giris', 'bekleme', 'sifre', 'eposta', 'veda'].indexOf(parca[0]) < 0;
+    const menu = acik && !!S.profil && ['kurulum', 'kayit', 'giris', 'bekleme', 'sifre', 'eposta', 'veda', 'premium'].indexOf(parca[0]) < 0;
     const odakTam = !!app.querySelector('.od');
     document.body.classList.toggle('odak-tam', odakTam);
     nav.hidden = !menu || odakTam; app.classList.toggle('tam', !menu || odakTam);
@@ -6378,6 +6395,16 @@
     'pd-gunsil'(el) { const g = ptaslak.gunler[+el.dataset.g]; if (g.hareketler.length && el.dataset.onay !== '1') { el.dataset.onay = '1'; toast(g.ad + ' silinsin mi? Onaylamak için tekrar bas.'); return; } ptaslak.gunler.splice(+el.dataset.g, 1); render(); },
     'pd-hafta'(el) { ptaslak.gunler[+el.dataset.g].hafta = +el.dataset.h; ptaslak.gunler.sort((a, b) => a.hafta - b.hafta); render(); },
     'pd-gunekle'() { const bos = [0, 1, 2, 3, 4, 5, 6].find((h) => !ptaslak.gunler.some((g) => g.hafta === h)); if (bos == null) return; ptaslak.gunler.push({ id: 'ozel-' + kimlik(), gid: 'ozel', ad: 'Gün ' + String.fromCharCode(65 + ptaslak.gunler.length), hafta: bos, bolge: 'ozel', hareketler: [] }); ptaslak.gunler.sort((a, b) => a.hafta - b.hafta); render(); },
+    // Plan geçişi: ekran yeniden çizilmez; hap kayar, fiyat ve düğme yazısı yumuşakça değişir.
+    'pr-plan'(el) {
+      const yeni = el.dataset.p === 'yil' ? 'yil' : 'ay'; if (yeni === prPlan) return; prPlan = yeni; const p = PR_PLAN[yeni];
+      const kok = el.closest('.pr'); const seg = kok && kok.querySelector('.pr-seg'); if (!seg) { render(); return; }
+      seg.style.setProperty('--i', yeni === 'yil' ? 1 : 0);
+      seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.p === yeni)));
+      const yaz = (s, t) => { const e = kok.querySelector(s); if (!e) return; e.textContent = t; e.classList.remove('pr-gec'); void e.offsetWidth; e.classList.add('pr-gec'); };
+      yaz('.pr-fiyat', p.fiyat); yaz('.pr-tek .pr-alt', p.alt); yaz('.pr-tus', p.tus);
+    },
+    'pr-al'() { toast('Premium mağaza sürümüyle açılır.'); },
     'pd-bolum'(el) {
       const b = el.dataset.b; pdBolum = pdBolum === b ? '' : b;
       if (pdBolum === 'oneri') { const on = hisOneriler(30); if (on.length) { S.ayar = S.ayar || {}; S.ayar.oneriGor = kisaKimlik(on.join('|')); kaydet(); } }

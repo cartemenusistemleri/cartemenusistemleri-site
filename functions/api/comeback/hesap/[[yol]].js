@@ -341,7 +341,7 @@ async function onRequestIc(ctx, R) {
       if (g.kosul !== true) return hata('Kullanım koşullarını kabul etmen gerekiyor.', 400);
       if (!(await sinir(db, R, 'kayit:' + ip, 5, 3600))) return hata('Çok fazla deneme yapıldı. Bir saat sonra tekrar dene.', 429);
       const beta = await db.prepare('SELECT durum FROM bekleme WHERE eposta = ?').bind(eposta).first();
-      if (!beta || beta.durum !== 'onayli') return json({ hata: beta ? 'Beta başvurun alındı, onaylanınca kayıt olabileceksin.' : 'COMEBACK. şu an kapalı betada. Önce bekleme listesine katıl.', beta: beta ? 'bekliyor' : 'yok' }, 403);
+      if (!beta || beta.durum !== 'onayli') return json({ hata: beta ? 'Başvurun alındı, onaylanınca kayıt olabileceksin.' : 'Kayıt şu an sırayla açılıyor. Önce bekleme listesine katıl.', beta: beta ? 'bekliyor' : 'yok' }, 403);
       const var_ = await db.prepare('SELECT id FROM kullanicilar WHERE eposta = ?').bind(eposta).first();
       if (var_) return hata('Bu e-postayla zaten bir hesap var. Giriş yapmayı dene.', 409);
       const id = crypto.randomUUID(); const tuz = hex(rastgele(16)); const simdi = Date.now();
@@ -551,7 +551,7 @@ async function onRequestIc(ctx, R) {
         if (durum === 'onayli' && (!once || once.durum !== 'onayli')) {
           const k = await db.prepare('SELECT ad FROM kullanicilar WHERE eposta = ?').bind(eposta).first();
           const site = new URL(req.url).origin + '/comeback/#/' + (k ? 'giris' : 'kayit');
-          await bilgiPostasi(env, eposta, (k && k.ad) || (once && once.ad) || '', 'COMEBACK. · içeridesin', 'Kapalı beta başvurun onaylandı. ' + (k ? 'Başvururken belirlediğin e-posta ve şifreyle giriş yapabilirsin: ' : 'Bu e-postayla hesabını oluşturabilirsin: ') + site + ' · Make the COMEBACK.');
+          await bilgiPostasi(env, eposta, (k && k.ad) || (once && once.ad) || '', 'COMEBACK. · içeridesin', 'Başvurun onaylandı. ' + (k ? 'Başvururken belirlediğin e-posta ve şifreyle giriş yapabilirsin: ' : 'Bu e-postayla hesabını oluşturabilirsin: ') + site + ' · Make the COMEBACK.');
         }
         return json({ ok: true });
       }
