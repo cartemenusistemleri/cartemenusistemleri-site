@@ -57,7 +57,11 @@ function cerezOku(req) {
   const m = c.match(new RegExp('(?:^|;\\s*)' + CEREZ + '=([A-Za-z0-9_-]+)'));
   return m ? m[1] : null;
 }
-const cerezYaz = (token, sn) => CEREZ + '=' + token + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=' + sn;
+// Mağaza uygulaması (iOS/Android) isteklerini telefonun kendi HTTP katmanından gönderir ve 'x-cb-uygulama' başlığını ekler.
+// O istemcide çerez tarayıcıda değil telefonun çerez kutusunda durur; farklı adresli uygulama sayfası yüzünden düşmesin diye SameSite=None.
+// Web'den gelen girişler eskisi gibi SameSite=Lax.
+const yerelIstemci = (r) => !!(r && /^(ios|android)$/.test(r.headers.get('x-cb-uygulama') || ''));
+const cerezYaz = (token, sn, r) => CEREZ + '=' + token + '; Path=/; HttpOnly; Secure; SameSite=' + (yerelIstemci(r) ? 'None' : 'Lax') + '; Max-Age=' + sn;
 
 async function oturumAc(db, kullaniciId) {
   const token = b64url(rastgele(32));
@@ -326,7 +330,7 @@ async function onRequestIc(ctx, R) {
         return json({ ok: true, durum: 'bekliyor', sira: s1 ? s1.n : null, toplam: s2 ? s2.n : null }, 201);
       }
       const token = await oturumAc(db, id);
-      return json({ ok: true, durum: 'onayli', kullanici: { id, ad, eposta, rol: 'uye' } }, 201, { 'set-cookie': cerezYaz(token, OTURUM_SN) });
+      return json({ ok: true, durum: 'onayli', kullanici: { id, ad, eposta, rol: 'uye' } }, 201, { 'set-cookie': cerezYaz(token, OTURUM_SN, req) });
     }
 
     if (yol === 'kayit' && m === 'POST') {
@@ -353,7 +357,7 @@ async function onRequestIc(ctx, R) {
         .bind(id, eposta, ad, await sifreHash(sifre, tuz), tuz, 'uye', simdi, simdi, simdi).run();
       await db.prepare('UPDATE kullanicilar SET kosul_onay = ? WHERE id = ?').bind(simdi, id).run();
       const token = await oturumAc(db, id);
-      return json({ kullanici: { id, ad, eposta, rol: 'uye' } }, 201, { 'set-cookie': cerezYaz(token, OTURUM_SN) });
+      return json({ kullanici: { id, ad, eposta, rol: 'uye' } }, 201, { 'set-cookie': cerezYaz(token, OTURUM_SN, req) });
     }
 
     // Web'den hesap silme: uygulamayı silmiş biri de hesabını ve bütün verisini kaldırabilsin (Google Play şartı)
@@ -367,7 +371,7 @@ async function onRequestIc(ctx, R) {
       const neden = String(g.neden || '').trim().replace(/[<>]/g, '').slice(0, 600);
       if (neden) { try { await db.prepare('INSERT INTO gorusler (kullanici_id, tur, metin, ekran, cihaz, zaman) VALUES (NULL, ?, ?, ?, ?, ?)').bind('diger', 'Hesabını web\'den sildi · ' + neden, 'hesap-sil-web', '', Date.now()).run(); } catch (e) { /* görüş yazılamasa da silme sürer */ } }
       await db.batch(hesapSilAdimlari(db, k.id));
-      return json({ ok: true }, 200, { 'set-cookie': cerezYaz('', 0) });
+      return json({ ok: true }, 200, { 'set-cookie': cerezYaz('', 0, req) });
     }
 
     if (yol === 'giris' && m === 'POST') {
@@ -385,7 +389,7 @@ async function onRequestIc(ctx, R) {
       await db.prepare('DELETE FROM giris_deneme WHERE anahtar = ? OR bitis < ?').bind('giris-e:' + eposta, Date.now()).run();
       await db.prepare('DELETE FROM oturumlar WHERE kullanici_id = ? AND bitis < ?').bind(k.id, Date.now()).run();
       const token = await oturumAc(db, k.id);
-      return json({ kullanici: { id: k.id, ad: k.ad, eposta: k.eposta, rol: k.rol, kadi: k.kullanici_adi || null } }, 200, { 'set-cookie': cerezYaz(token, OTURUM_SN) });
+      return json({ kullanici: { id: k.id, ad: k.ad, eposta: k.eposta, rol: k.rol, kadi: k.kullanici_adi || null } }, 200, { 'set-cookie': cerezYaz(token, OTURUM_SN, req) });
     }
 
     // Şifre sıfırlama: hesabın var olup olmadığı dışarıya sızmasın diye cevap her durumda aynı
@@ -433,13 +437,13 @@ async function onRequestIc(ctx, R) {
       ]);
       if (k.rol === 'aday') return json({ ok: true, durum: 'bekliyor' });
       const yeni = await oturumAc(db, k.id);
-      return json({ ok: true, kullanici: { id: k.id, ad: k.ad, eposta: k.eposta, rol: k.rol, kadi: k.kullanici_adi || null } }, 200, { 'set-cookie': cerezYaz(yeni, OTURUM_SN) });
+      return json({ ok: true, kullanici: { id: k.id, ad: k.ad, eposta: k.eposta, rol: k.rol, kadi: k.kullanici_adi || null } }, 200, { 'set-cookie': cerezYaz(yeni, OTURUM_SN, req) });
     }
 
     if (yol === 'cikis' && m === 'POST') {
       const token = cerezOku(req);
       if (token) await db.prepare('DELETE FROM oturumlar WHERE token_hash = ?').bind(await ozet(token)).run();
-      return json({ ok: true }, 200, { 'set-cookie': cerezYaz('', 0) });
+      return json({ ok: true }, 200, { 'set-cookie': cerezYaz('', 0, req) });
     }
 
     if (yol === 'bekleme' && m === 'POST') {
@@ -851,7 +855,7 @@ async function onRequestIc(ctx, R) {
       const neden = String(g.neden || '').trim().replace(/[<>]/g, '').slice(0, 600);
       if (neden) { try { await db.prepare('INSERT INTO gorusler (kullanici_id, tur, metin, ekran, cihaz, zaman) VALUES (NULL, ?, ?, ?, ?, ?)').bind('diger', 'Hesabını sildi · ' + neden, 'hesap-sil', '', Date.now()).run(); } catch (e) { /* görüş yazılamasa da silme sürer */ } }
       await db.batch(hesapSilAdimlari(db, kim.id));
-      return json({ ok: true }, 200, { 'set-cookie': cerezYaz('', 0) });
+      return json({ ok: true }, 200, { 'set-cookie': cerezYaz('', 0, req) });
     }
 
     // Antrenman geçmişi: cihaz son 120 günü kendinde tutar, hepsi burada saklanır
