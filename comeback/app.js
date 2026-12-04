@@ -772,7 +772,7 @@
     const duzen = !basvuru && S.profil;
     return ust(basvuru ? geri('#/', 'Başa dön') : duzen ? geri('#/profilim') : logo, '<span class="alt">' + (basvuru ? 'Hesap oluştur' : duzen ? 'Bilgilerim' : 'Program kurulumu') + '</span>') +
       '<h1 class="baslik">' + (duzen ? 'Bilgilerini güncelle' : 'Seni tanıyalım') + '<span class="nokta">.</span></h1>' +
-      (basvuru ? '<p class="ik" style="padding:0 4px 6px;font-size:15px;max-width:52ch">Bilgilerini doldur. Hesabın onaylanınca bu e-posta ve şifreyle giriş yaparsın; programın seni hazır bekler.</p>' : '') +
+      (basvuru ? '<p class="ik" style="padding:0 4px 6px;font-size:15px;max-width:52ch">Birkaç bilgi yeter. Programın buna göre kurulur.</p>' : '') +
       '<form data-form="kurulum"' + (basvuru ? ' data-mod="basvuru"' : '') + ' class="izgara" novalidate>' +
       '<label class="t genis alan"><span>Adın</span><input name="ad" autocomplete="given-name" maxlength="30" value="' + esc(p.ad) + '" placeholder="Deniz" style="font-size:24px"></label>' +
       (basvuru ? '<label class="t genis alan"><span>E-posta</span><input name="eposta" type="email" autocomplete="email" inputmode="email" required placeholder="ornek@eposta.com" style="font-size:20px;letter-spacing:-.01em" value="' + esc(p.eposta || '') + '"></label>' + sifreAlani('sifre', 'new-password', 'Şifre · en az 8 karakter') + sifreAlani('sifre2', 'new-password', 'Şifre tekrar') : '') +
@@ -7495,7 +7495,7 @@
       delete S.basvuruTaslak;
       if (r.j.durum === 'onayli' && r.j.kullanici) {
         S = st; hesap = r.j.kullanici; cevrimdisi = false; kaydet(true); paylasimYukle();
-        toast('Başvurun zaten onaylıydı. Hoş geldin, ' + hesap.ad + '.'); git('#/plan'); return;
+        toast('Hoş geldin, ' + hesap.ad + '.'); git('#/plan'); return;
       }
       S = bos(); S.basvuru = Object.assign({ eposta, zaman: Date.now() }, r.j.sira ? { sira: r.j.sira, toplam: r.j.toplam } : {}); kaydet(true);
       toast('Başvurun alındı.'); git('#/');

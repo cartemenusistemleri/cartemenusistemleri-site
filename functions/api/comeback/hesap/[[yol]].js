@@ -282,7 +282,9 @@ async function onRequestIc(ctx, R) {
 
   try {
     await uyelikTablo(db);
-    // Beta başvurusu: hesap + profil tek seferde. Onay gelene kadar rol 'aday' (giriş yapamaz); onaylanınca aynı şifreyle girer, profili hazırdır.
+    // Kayıt: hesap + profil tek seferde. Normal uygulamada (COMEBACK_KAYIT=acik) hesap doğrudan açılır ve oturum başlar.
+    // Değişken yokken (bu adresteki deneme dönemi) onay gelene kadar rol 'aday' kalır; onaylanınca aynı şifreyle girilir, profil hazırdır.
+    const kayitAcik = env.COMEBACK_KAYIT === 'acik';
     if (yol === 'basvuru' && m === 'POST') {
       const g = await govde(req); if (!g) return hata('Geçersiz istek.', 400);
       const ad = String(g.ad || '').trim().replace(/[<>]/g, '').slice(0, 40);
@@ -309,7 +311,8 @@ async function onRequestIc(ctx, R) {
       await db.prepare('UPDATE bekleme SET ad = ?, kaynak = COALESCE(NULLIF(?, \'\'), kaynak) WHERE eposta = ?').bind(ad, kisa(g.kaynak, 60), eposta).run();
       const b = await db.prepare('SELECT durum FROM bekleme WHERE eposta = ?').bind(eposta).first();
       if (b && b.durum === 'reddedildi') return hata('Bu e-postayla yapılan başvuru şu an onaylanmadı.', 403);
-      const onayli = b && b.durum === 'onayli';
+      const onayli = kayitAcik || (b && b.durum === 'onayli');
+      if (kayitAcik) await db.prepare("UPDATE bekleme SET durum = 'onayli', onay_zamani = ? WHERE eposta = ? AND durum = 'bekliyor'").bind(simdi, eposta).run();
       const id = crypto.randomUUID(); const tuz = hex(rastgele(16));
       await db.batch([
         db.prepare('INSERT INTO kullanicilar (id, eposta, ad, sifre_hash, tuz, rol, onay_zamani, saglik_onay, olusturma) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
@@ -341,7 +344,8 @@ async function onRequestIc(ctx, R) {
       if (g.kosul !== true) return hata('Kullanım koşullarını kabul etmen gerekiyor.', 400);
       if (!(await sinir(db, R, 'kayit:' + ip, 5, 3600))) return hata('Çok fazla deneme yapıldı. Bir saat sonra tekrar dene.', 429);
       const beta = await db.prepare('SELECT durum FROM bekleme WHERE eposta = ?').bind(eposta).first();
-      if (!beta || beta.durum !== 'onayli') return json({ hata: beta ? 'Başvurun alındı, onaylanınca kayıt olabileceksin.' : 'Kayıt şu an sırayla açılıyor. Önce bekleme listesine katıl.', beta: beta ? 'bekliyor' : 'yok' }, 403);
+      if (kayitAcik && beta && beta.durum === 'reddedildi') return hata('Bu e-postayla kayıt şu an açılamıyor.', 403);
+      if (!kayitAcik && (!beta || beta.durum !== 'onayli')) return json({ hata: beta ? 'Başvurun alındı, onaylanınca kayıt olabileceksin.' : 'Kayıt şu an sırayla açılıyor. Önce bekleme listesine katıl.', beta: beta ? 'bekliyor' : 'yok' }, 403);
       const var_ = await db.prepare('SELECT id FROM kullanicilar WHERE eposta = ?').bind(eposta).first();
       if (var_) return hata('Bu e-postayla zaten bir hesap var. Giriş yapmayı dene.', 409);
       const id = crypto.randomUUID(); const tuz = hex(rastgele(16)); const simdi = Date.now();
