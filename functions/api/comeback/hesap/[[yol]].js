@@ -89,6 +89,14 @@ function yabanciKaynak(req) {
   const o = req.headers.get('origin'); if (!o) return false;
   try { return new URL(o).host !== new URL(req.url).host; } catch (e) { return true; }
 }
+// Tanıtım sitesi ayrı bir yerden (comebackglobal.com) sunulursa bekleme formu buraya başka kökenden gelir.
+// Yalnız bu uç, yalnız bu kökenler; çerez kabul edilmez (credentials başlığı yok), yanıtta kişisel bilgi dönmez.
+const SITE_KOKEN = ['https://comebackglobal.com', 'https://www.comebackglobal.com'];
+function siteKoken(req, params) {
+  const yol = (Array.isArray(params && params.yol) ? params.yol : [params && params.yol]).filter(Boolean).join('/');
+  const o = req.headers.get('origin');
+  return yol === 'bekleme' && SITE_KOKEN.indexOf(o) >= 0 ? o : '';
+}
 async function govde(req) {
   if ((req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase() !== 'application/json') return null;
   try { return await req.json(); } catch (e) { return null; }
@@ -270,7 +278,7 @@ async function onRequestIc(ctx, R) {
   const yol = (Array.isArray(params.yol) ? params.yol : [params.yol]).filter(Boolean).join('/');
   const ip = req.headers.get('cf-connecting-ip') || 'yok';
   const m = req.method;
-  if (yabanciKaynak(req)) return hata('İzin verilmeyen kaynak.', 403);
+  if (yabanciKaynak(req) && !siteKoken(req, params)) return hata('İzin verilmeyen kaynak.', 403);
 
   try {
     await uyelikTablo(db);
@@ -897,8 +905,12 @@ async function onRequestIc(ctx, R) {
 // sınıra takılınca istemciye ne kadar sonra yenileneceğini bildir (uygulama bilgilendirme kartı gösterir)
 export async function onRequest(ctx) {
   const R = {};
-  const yanit = await onRequestIc(ctx, R);
+  const sk = siteKoken(ctx.request, ctx.params);
+  if (sk && ctx.request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'access-control-allow-origin': sk, 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400', vary: 'origin' } });
+  const ic = await onRequestIc(ctx, R);
+  // tanıtım sitesinin formu: tarayıcı yanıtı okuyabilsin
+  const yanit = sk ? (() => { const h = new Headers(ic.headers); h.set('access-control-allow-origin', sk); h.set('vary', 'origin'); return new Response(ic.body, { status: ic.status, headers: h }); })() : ic;
   if (yanit.status !== 429 || !R.s) return yanit;
   let g = {}; try { g = await yanit.clone().json(); } catch (e) { /* boş */ }
-  return new Response(JSON.stringify(Object.assign(g, { sinir: R.s })), { status: 429, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'retry-after': String(Math.max(1, Math.ceil((R.s.yenilenme - Date.now()) / 1000))) } });
+  return new Response(JSON.stringify(Object.assign(g, { sinir: R.s })), { status: 429, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'retry-after': String(Math.max(1, Math.ceil((R.s.yenilenme - Date.now()) / 1000))) }, sk ? { 'access-control-allow-origin': sk, vary: 'origin' } : {}) });
 }

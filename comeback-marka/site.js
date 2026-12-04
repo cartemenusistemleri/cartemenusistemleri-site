@@ -80,7 +80,11 @@
       const v = giris.value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { yaz(m.gecersiz, true); giris.focus(); return; }
       f.classList.add('bekliyor'); yaz('', false);
       try {
-        const r = await fetch(m.uc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ eposta: v, kaynak: m.kaynak }) });
+        const gonder = (uc) => fetch(uc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ eposta: v, kaynak: m.kaynak }) });
+        const jsonMu = (x) => (x.headers.get('content-type') || '').indexOf('application/json') >= 0;
+        let r = null; try { r = await gonder(m.uc); } catch (err) { r = null; }
+        // Site uygulamanın sunucusundan ayrı bir yerde duruyorsa bu adreste uç yoktur (yanıt JSON değildir): asıl sunucuya gönder
+        if ((!r || !jsonMu(r)) && location.hostname !== 'cartemenusistemleri.com.tr' && m.uc.charAt(0) === '/') r = await gonder('https://cartemenusistemleri.com.tr' + m.uc);
         const j = await r.json().catch(() => ({}));
         if (r.ok && j && j.ok) { $$('.liste').forEach((k) => { k.classList.add('tamam'); const s = $('.liste-durum', k); s.classList.remove('hata'); s.textContent = j.sira ? m.tamamSira.replace('{n}', j.sira) : m.tamam; }); }
         else yaz(r.status === 429 ? m.cok : (r.status === 400 ? m.gecersiz : m.hata), true);
