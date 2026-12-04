@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>COMEBACK. hareket motoru</title>
+<style>html,body{margin:0;background:#ECECE8}canvas{display:block}</style></head>
+<body><canvas id="c" width="720" height="720"></canvas>
+<script type="module">
+import { sahneKur, toplamSure } from './motor.js';
+import { HAREKETLER } from './hareketler.js';
+let S = null, H = null;
+window.kur = (ad, tema, px) => { S = sahneKur(document.getElementById('c'), tema, 1); S.boyut(px, px); H = HAREKETLER[ad]; S.cercevele(H); return toplamSure(H); };
+window.kare = (t) => { S.ciz(H, t); return document.getElementById('c').toDataURL('image/png'); };
+window.hazir = true;
+</script></body></html>
