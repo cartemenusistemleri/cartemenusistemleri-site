@@ -1484,7 +1484,7 @@
     return '<details class="t genis tum ac-kutu kaynak-kutu"><summary><b>Dayandığımız kaynaklar</b><span class="ik">' + tum.length + ' bilimsel kaynak</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>' +
       (sec.length ? '<span class="k">Bu programın kuralları · ' + sec.length + '</span><ul class="madde kaynak">' + sec.map(li).join('') + '</ul>' : '') +
       (K.KAYNAK_KONU || []).map((g) => { const l = tum.filter((k) => K.KAYNAK[k].konu === g[0]); return l.length ? '<span class="k">' + g[1] + ' · ' + l.length + '</span><ul class="madde kaynak">' + l.map(li).join('') + '</ul>' : ''; }).join('') +
-      '<p class="ik">Her kaynak yayıncı kaydıyla tek tek eşleştirildi. Liste genel bilgi içindir; sağlık sorunun varsa bir uzmana danış.</p></details>';
+      '<p class="ik">Her bağlantı kaynağın kendi yayın kaydına gider. Liste genel bilgi içindir; sağlık sorunun varsa bir uzmana danış.</p></details>';
   }
   const okuSatir = () => '<a class="t gr-oku-satir" href="#/g/oku"><span class="yigin" style="gap:2px"><b>Oku</b><span class="ik">Kısa yazılar: antrenman, beslenme, kas grupları</span></span>' + IK.ok + '</a>';
   function ekranMakale(id) {
