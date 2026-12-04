@@ -2841,6 +2841,10 @@ body.az-hareket .canli{animation:none}
 .foto-adim li.su{color:var(--murekkep);font-weight:800}
 .foto-adim li.su i{box-shadow:inset 0 0 0 2px var(--kobalt);animation:faNabiz 1.1s ease-in-out infinite}
 @keyframes faNabiz{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.72);opacity:.55}}
+.is-kart li{animation:isGir .32s var(--ease) both}
+@keyframes isGir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.is-kart li{animation:none}}
+.koc-bakis{display:block;align-self:flex-start;max-width:36ch;margin:-2px 0 0 4px}
 .fa-cubuk{display:flex;gap:4px}
 .fa-cubuk i{flex:1;height:4px;border-radius:2px;background:var(--iz)}
 .fa-cubuk i.dolu{background:var(--kobalt)}

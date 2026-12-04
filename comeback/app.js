@@ -614,7 +614,7 @@
       return ust(geri('#/', 'Başa dön'), '<span class="alt">Kapalı beta</span>') +
         '<h1 class="baslik">' + (onayli ? 'Onaylısın' : 'Listedesin') + '<span class="nokta">.</span></h1>' +
         '<div class="izgara"><div class="t ' + (onayli ? 'limon' : 'kobalt') + ' genis" style="gap:8px"><span class="k">' + (onayli ? 'Hazır' : 'Sıradasın') + '</span><span style="font-size:17px;font-weight:600;line-height:1.45">' +
-        (onayli ? 'Bu e-postayla hemen hesap oluşturabilirsin.' : 'COMEBACK. şu an küçük bir grupla deneniyor. Yer açılınca başvurunu onaylayacağız; onaylandığında aynı e-postayla hesap oluşturabileceksin.') + '</span></div>' +
+        (onayli ? 'Bu e-postayla hemen hesap oluşturabilirsin.' : 'COMEBACK. şu an sınırlı sayıda kişiye açık. Yer açılınca başvurunu onaylarız; onaylandığında aynı e-postayla hesabını açarsın.') + '</span></div>' +
         (!onayli && beklemeSira && beklemeSira.sira ? '<div class="t num"><span class="k">Sıran</span><span class="orta">' + beklemeSira.sira + '</span><span class="ik">' + (beklemeSira.toplam || beklemeSira.sira) + ' kişi bekliyor</span></div>' : '') +
         (!onayli ? '<div class="t' + (beklemeSira && beklemeSira.sira ? '' : ' genis') + '" style="gap:6px"><span class="k">Sonra ne olacak</span><span class="ik" style="line-height:1.5">Onaylanınca e-postana haber gelir. Davetler sırayla, küçük gruplar hâlinde açılır.</span></div>' : '') + '</div>' +
         (onayli ? '<a class="btn ana buyuk-btn" href="#/kayit">Hesap oluştur' + IK.ok + '</a>' : '<a class="btn cerceve" href="#/">Başa dön</a>');
@@ -1994,6 +1994,59 @@
   /* ---------- koç (yapay zekâ) ---------- */
   let kocYuk = false; let kocAcil = false;
   const KOC_HIZLI = ['Dizimde ağrı var, antrenmana devam edeyim mi?', 'Bugün çok yorgun ve isteksizim.', 'Bu hareketi yaparken belimde zorlanma hissettim.', 'Antrenmandan önce ve sonra ne yemeliyim?'];
+  // Bekleme anında yapılan işi göster: koçun o istekte gerçekten gördüğü veriler satır satır belirir.
+  // Satırlar istek gövdesiyle aynı veriden türetilir; uydurma adım ya da yapay bekleme yok. (Fotoğraflı öğünde aynı kalıp: fotoAdimlar)
+  const isBas = {};
+  const isSayi = (n) => Number(n || 0).toLocaleString('tr-TR');
+  function isKart(anahtar, baslik, satirlar, son, alt) {
+    const gecen = Date.now() - (isBas[anahtar] || Date.now()); const l = satirlar.filter(Boolean);
+    const gec = (i) => ' style="animation-delay:' + Math.max(0, i * 300 - gecen) + 'ms"';
+    return '<div class="t foto-adim is-kart" role="status" aria-live="polite"><b class="fa-bas">' + esc(baslik) + '<span class="nokta">.</span></b><ol>' +
+      l.map((x, i) => '<li class="ok"' + gec(i) + '><i aria-hidden="true"></i><span>' + esc(x) + '</span></li>').join('') +
+      '<li class="su"' + gec(l.length) + '><i aria-hidden="true"></i><span>' + esc(son) + '</span></li></ol>' + (alt ? '<span class="ik">' + esc(alt) + '</span>' : '') + '</div>';
+  }
+  function kurKart() {
+    const p = pProfil() || {}; const ekip = K.ORTAM[p.ortam] ? K.ORTAM[p.ortam].ekipman : null; const sak = p.sakatlik || [];
+    const uygun = Object.keys(K.HAREKET).filter((id) => { const h = K.HAREKET[id]; return (!ekip || h.ekipman.every((e) => ekip.indexOf(e) >= 0)) && !sak.some((b) => (h.kontra || []).indexOf(b) >= 0); }).length;
+    const sakAd = sak.map((b) => (K.SAKATLIK.find((x) => x[0] === b) || [b, b])[1]); const say = (o) => Object.keys(o || {}).length;
+    const son4 = Object.keys(S.gunluk || {}).filter((k) => S.gunluk[k].antrenman && k >= tarihKey(new Date(Date.now() - 28 * 864e5))).length;
+    const notSay = pBlok ? Math.min(10, hisler(42).length) : 0;
+    return isKart('kur', pBlok ? 'Koç bloğunu planlıyor' : 'Koç programını kuruyor', [
+      String(pAnlat || '').trim() ? 'Yazdığın istek' : '',
+      'Profilin: ' + [HEDEF_AD[p.hedef], p.gun ? 'haftada ' + p.gun + ' gün' : '', K.ORTAM[p.ortam] ? K.ORTAM[p.ortam].ad.toLocaleLowerCase('tr') : ''].filter(Boolean).join(', '),
+      sakAd.length ? 'Hassas bölgelerin: ' + sakAd.join(', ').toLocaleLowerCase('tr') : '',
+      (ekip ? 'Ekipmanına uyan ' : 'Kütüphanedeki ') + uygun + ' hareket',
+      pBlok && say(S.rekor) ? 'Rekorların: ' + Math.min(20, say(S.rekor)) + ' hareket' : '',
+      pBlok && son4 ? 'Son 4 hafta: ' + son4 + ' antrenman' : '',
+      notSay ? 'Antrenman sonu notların: ' + notSay : ''
+    ], pBlok ? pBlok + ' haftalık plan yazılıyor' : 'Program yazılıyor');
+  }
+  function bpKart() {
+    const h = S.hedef || {}; const t = bpTaslak || {};
+    const dunyaDa = !/^tr/i.test(navigator.language || 'tr') || /pasta|sushi|burrito|taco|curry|köri|ramen|meksika|italyan|japon|hint/i.test(t.not || '');
+    const yemek = D.YEMEK.filter((y) => dunyaDa || y.kat !== 'dunya').length;
+    return isKart('bp', 'Koç beslenme programını yazıyor', [
+      h.kcal ? 'Hedefin: ' + isSayi(h.kcal) + ' kcal, ' + isSayi(h.protein) + ' g protein' : '',
+      (t.gun || 3) + ' gün, günde ' + (t.ogun || 4) + ' öğün',
+      String(t.not || '').trim() ? 'Yazdığın tercihler' : '',
+      'Besin listesi: ' + isSayi(yemek) + ' yemek'
+    ], 'Öğünler yazılıyor', '20 saniye kadar sürer.');
+  }
+  function kocBakis() {
+    const b = kocBaglam(); const l = [];
+    if (b.program.length) l.push('programın');
+    if (b.son_antrenmanlar.length) l.push('son ' + b.son_antrenmanlar.length + ' antrenmanın');
+    if (b.antrenman_sonu_notlari.length) l.push(b.antrenman_sonu_notlari.length + ' antrenman notun');
+    if (b.bugun.yenen_kcal) l.push('bugün yediğin ' + isSayi(b.bugun.yenen_kcal) + ' kcal');
+    if ((b.profil.sakatlik || []).length) l.push('hassas bölgelerin');
+    if (b.takviyeler.length) l.push('takviyelerin');
+    return 'Koç şunlara bakıyor: ' + (l.length ? 'profilin, ' + l.join(', ') : 'profilin ve hedefin') + '.';
+  }
+  function oneriBakis() {
+    const g = gun(); const tp = toplam(g.ogun); const h = S.hedef || {};
+    const kk = Math.round((h.kcal || 0) - tp.k); const kp = Math.round((h.protein || 0) - tp.p);
+    return OGUN_AD[ogunTuru()] + ' için bakıyor: ' + (kk > 0 ? 'kalan ' + isSayi(kk) + ' kcal' : 'kalori hedefin doldu') + (kp > 0 ? ', ' + isSayi(kp) + ' g protein' : '') + (g.ogun.length ? '; bugünkü ' + g.ogun.length + ' kayıt' : '') + '.';
+  }
   function kocBaglam() {
     const p = S.profil || {};
     const son = Object.keys(S.gunluk).sort().reverse().filter((k) => S.gunluk[k].antrenman).slice(0, 5).map((k) => ({ tarih: k, ad: S.gunluk[k].antrenman.ad, set: S.gunluk[k].antrenman.set, dk: S.gunluk[k].antrenman.dk }));
@@ -2048,7 +2101,7 @@
       '<div class="t koyu" style="gap:6px"><span style="font-size:15px;line-height:1.5">Sakatlık, ağrı, yorgunluk, program ya da beslenme: aklına takılanı yaz. Programını ve son antrenmanlarını bilerek cevap verir.</span><span class="ik" style="color:var(--koyu-ikincil)">Doktor değildir, teşhis koymaz. Göğüs ağrısı, nefes darlığı, bayılma gibi durumlarda antrenmanı bırak ve 112’yi ara.</span></div>' +
       (kocAcil ? '<div class="koc-acil" role="alert"><b>Bu belirti acil olabilir.</b> Antrenmanı hemen bırak. Kendini iyi hissetmiyorsan <a href="tel:112">112’yi ara</a> ya da en yakın acile git.</div>' : '') +
       '<div class="koc-akis" id="kocAkis" aria-live="polite">' + (l.length ? l.map(balon).join('') : '<div class="haplar">' + KOC_HIZLI.map((q) => '<button class="hap" data-act="koc-hizli" data-metin="' + esc(q) + '">' + esc(q) + '</button>').join('') + '</div>') +
-      (kocYuk ? '<div class="koc-balon koc yaziyor" aria-label="Koç yazıyor"><i></i><i></i><i></i></div>' : '') + '</div>' +
+      (kocYuk ? '<div class="koc-balon koc yaziyor" aria-label="Koç yazıyor"><i></i><i></i><i></i></div><span class="ik koc-bakis">' + esc(kocBakis()) + '</span>' : '') + '</div>' +
       '<form data-form="koc" class="koc-yaz" novalidate><label class="gizli" for="kocMetin">Koça mesajın</label><textarea id="kocMetin" name="metin" rows="1" maxlength="1200" placeholder="Örnek: Squat yaparken dizimin içi ağrıdı." ' + (kocYuk ? 'disabled' : '') + '></textarea><button class="btn ana" type="submit" aria-label="Gönder" ' + (kocYuk ? 'disabled' : '') + '>' + IK.ok + '</button></form>' +
       (l.length ? '<button class="metin-btn" data-act="koc-temizle" style="align-self:center;color:var(--ikincil)">Sohbeti temizle</button>' : '');
   }
@@ -2223,7 +2276,8 @@
       '<div class="yigin"><span class="ik">Kaç günlük döngü?</span><div class="haplar">' + [3, 5, 7].map((n) => '<button class="hap" data-act="bp-sec" data-tur="gun" data-deger="' + n + '" aria-pressed="' + (bpTaslak.gun === n) + '">' + n + ' gün</button>').join('') + '</div></div>' +
       '<div class="yigin"><span class="ik">Günde kaç öğün?</span><div class="haplar">' + [3, 4, 5].map((n) => '<button class="hap" data-act="bp-sec" data-tur="ogun" data-deger="' + n + '" aria-pressed="' + (bpTaslak.ogun === n) + '">' + n + ' öğün</button>').join('') + '</div></div>' +
       '<label class="alan"><span class="ik">Tercihlerin · isteğe bağlı</span><textarea data-in="bp-not" rows="3" maxlength="600" placeholder="Ör. Balık sevmem, kahvaltıda yumurta olsun, öğlen iş yerinde dışarıda yiyorum, bütçe dostu olsun.">' + esc(bpTaslak.not) + '</textarea></label>' +
-      '<button class="btn ana" data-act="bp-hazirla"' + (bpYuk ? ' disabled' : '') + '>' + (bpYuk ? 'Hazırlanıyor… (20 sn kadar)' : b ? 'Yeniden hazırla' : 'Programımı hazırla') + IK.ok + '</button>' +
+      (bpYuk ? bpKart() : '') +
+      '<button class="btn ana" data-act="bp-hazirla"' + (bpYuk ? ' disabled' : '') + '>' + (bpYuk ? 'Hazırlanıyor' : b ? 'Yeniden hazırla' : 'Programımı hazırla') + IK.ok + '</button>' +
       '<span class="ik">Günlük ' + sayi(h.kcal) + ' kcal ve ' + h.protein + ' g protein hedefine göre, listemizdeki yemeklerle hazırlanır. Hedefini <a href="#/hedef" style="color:var(--kobalt-yazi);font-weight:700">buradan</a> değiştirebilirsin.</span></div>';
     if (!b) return ust(geri('#/beslenme'), '<span class="alt">Beslenme programı</span>') + '<h1 class="baslik">Beslenme programı<span class="nokta">.</span></h1><div class="izgara">' + form + '<p class="not genis">Genel bilgidir; bir hastalığın, alerjin ya da özel bir diyetin varsa bir diyetisyene danış.</p></div>';
     const bi = bpBugunIdx(); const si = bpSec == null ? bi : bpSec; const d = b.gunler[si];
@@ -2251,7 +2305,7 @@
     // Türkçe kullanan için dünya mutfağı listeye girmez (liste kısa ve isabetli kalsın); başka dilde kullanan hepsini görür
     const dunyaDa = !/^tr/i.test(navigator.language || 'tr') || /pasta|sushi|burrito|taco|curry|köri|ramen|meksika|italyan|japon|hint/i.test(bpTaslak.not || '');
     const yemekler = D.YEMEK.filter((y) => dunyaDa || y.kat !== 'dunya').map((y) => [y.ad, Math.round(y.k), Math.round(y.p * 10) / 10, Math.round(y.kh * 10) / 10, Math.round(y.y * 10) / 10, y.g]);
-    bpYuk = true; render();
+    bpYuk = true; isBas.bp = Date.now(); render();
     try {
       const r = await fetch('/api/comeback/koc', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tur: 'bplan', gun: bpTaslak.gun, ogun: bpTaslak.ogun, not: bpTaslak.not, hedef: { kcal: h.kcal, protein: h.protein, karb: h.karb, yag: h.yag, amac: S.profil.hedef }, yemekler }) });
       const j = await r.json().catch(() => ({}));
@@ -2297,7 +2351,8 @@
       '<label class="alan" style="margin-top:10px"><span class="gizli">İsteğin</span><textarea id="pdAnlat" data-in="pd-anlat" rows="4" maxlength="1200" placeholder="Ör. Haftada 4 gün, itiş-çekiş-bacak. Omuzlarım geri kalmış, onlara biraz daha ağırlık ver. Antrenman en fazla 1 saat sürsün, deadlift sevmiyorum.">' + esc(pAnlat) + '</textarea></label>' +
       '<div class="haplar blok-sec" role="radiogroup" aria-label="Süre">' + [[0, 'Tek hafta'], [4, 'Blok · 4 hafta'], [6, '6 hafta'], [8, '8 hafta']].map((x) => '<button type="button" class="hap" role="radio" data-act="pd-blok" data-deger="' + x[0] + '" aria-checked="' + (pBlok === x[0]) + '" aria-pressed="' + (pBlok === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
       (pBlok ? '<span class="ik">Haftadan haftaya ilerler: önce hacim, sonra yoğunluk, sonda hafifletme. Rekorların, son ağırlıkların, hareket notların ve antrenman sonu hislerin koça kendiliğinden gider.</span>' : '') +
-      '<button class="btn ana" data-act="pd-kur"' + (pAnlatYuk ? ' disabled' : '') + '>' + (pAnlatYuk ? (pBlok ? 'Bloğun planlanıyor…' : 'Programın kuruluyor…') : pBlok ? pBlok + ' haftalık bloğumu planla' : (bos ? 'Programımı kur' : 'Bu isteğe göre baştan kur')) + IK.ok + '</button>' +
+      (pAnlatYuk ? kurKart() : '') +
+      '<button class="btn ana" data-act="pd-kur"' + (pAnlatYuk ? ' disabled' : '') + '>' + (pAnlatYuk ? (pBlok ? 'Planlanıyor' : 'Kuruluyor') : pBlok ? pBlok + ' haftalık bloğumu planla' : (bos ? 'Programımı kur' : 'Bu isteğe göre baştan kur')) + IK.ok + '</button>' +
       '<span class="ik">Ortamına ve sakatlıklarına uygun hareketlerden kurar. Sonra istediğin gibi düzenleyip kaydedersin.' + (bos ? '' : ' Şu anki taslağın yerine geçer.') + '</span></details>';
   }
   async function programKur() {
@@ -2308,7 +2363,7 @@
     const katalog = Object.keys(K.HAREKET).map((id) => K.HAREKET[id]).filter((h) => (!ekip || h.ekipman.every((e) => ekip.indexOf(e) >= 0)) && !sak.some((b) => (h.kontra || []).indexOf(b) >= 0))
       .map((h) => [h.id, h.ad, bolgeAd(h), h.ekipman.map((e) => K.EKIPMAN[e]).join('+')]);
     const profil = { cinsiyet: p.cinsiyet === 'k' ? 'kadın' : 'erkek', yas: p.yas, hedef: p.hedef, deneyim: p.deneyim, ortam: p.ortam, gun: p.gun, spor: p.spor, sakatlik: sak.map((b) => (K.SAKATLIK.find((x) => x[0] === b) || [b, b])[1]) };
-    pAnlatYuk = true; pAnlatNot = ''; render();
+    pAnlatYuk = true; pAnlatNot = ''; isBas.kur = Date.now(); render();
     try {
       const gecmis = pBlok ? {
         rekor: Object.keys(S.rekor || {}).slice(0, 20).map((id) => [(D.HAREKET[id] || { ad: id }).ad, S.rekor[id].kg, S.rekor[id].tekrar]),
@@ -2979,7 +3034,7 @@
     const h = K.HAREKET[id]; const d = D.HAREKET[id];
     if (!h || !d) return ust(geri(hareketDonus || '#/antrenman'), '<span class="alt">Hareket</span>') + '<h1 class="baslik">Hareket bulunamadı<span class="nokta">.</span></h1><div class="izgara">' + bosEkran('Bu hareket kütüphanede yok', 'Adı değişmiş ya da kaldırılmış olabilir. Kayıtların duruyor.', '<a class="btn ana kucuk" href="#/antrenman">Antrenmana dön' + IK.ok + '</a>') + '</div>';
     const geriYol = hareketDonus || '#/antrenman';
-    const gor = hareketGorsel(id) || '<figure class="hs-foto bos" aria-label="Fotoğraf yakında"><span class="hs-foto-ad">' + esc(h.ad) + '<span class="nokta">.</span></span><span class="ik">Doğru duruş fotoğrafı yakında burada.</span></figure>';
+    const gor = hareketGorsel(id) || '<figure class="hs-foto bos" aria-label="' + esc(h.ad) + '"><span class="hs-foto-ad">' + esc(h.ad) + '<span class="nokta">.</span></span></figure>';
     const kas = (l, cls) => l.map((m) => '<span class="hs-kas ' + cls + '">' + esc(K.KAS[m] || m) + '</span>').join('');
     const ek = (h.ekipman || []).map((e) => (K.EKIPMAN || {})[e] || e).join(' · ');
     const son = S.son[id]; const rek = S.rekor[id]; const gec = (S.hgec || {})[id] || [];
@@ -3772,7 +3827,7 @@
     const tur = ogunTuru();
     const baslik = tur === 'aksam' ? 'Akşam ne yesem?' : tur === 'kahvalti' ? 'Kahvaltıda ne yesem?' : tur === 'ogle' ? 'Öğlen ne yesem?' : 'Ara öğün ne olsun?';
     if (!oneri && !oneriYuk) return '';
-    let ic = '<span class="ik" style="color:var(--koyu-ikincil)">' + (oneriYuk ? 'Kalan kalorine ve proteinine göre bakıyor…' : 'Şu an öneri gelmedi. Biraz sonra tekrar dene.') + '</span>';
+    let ic = '<span class="ik" style="color:var(--koyu-ikincil)">' + (oneriYuk ? esc(oneriBakis()) : 'Şu an öneri gelmedi. Biraz sonra tekrar dene.') + '</span>';
     if (oneri && oneri.liste.length) ic = oneri.liste.map((x, i) => '<div class="oneri"><div class="satir"><b>' + esc(x.ad) + '</b><button class="btn beyaz kucuk-btn" data-act="oneri-ekle" data-i="' + i + '">Ekle</button></div><span class="ik num" style="color:var(--koyu-ikincil)">~' + sayi(x.k) + ' kcal · P ' + sayi(x.p) + ' g · ' + sayi(x.g) + ' g</span>' + (x.tarif ? '<p class="oneri-tarif">' + esc(x.tarif) + '</p>' : '') + '</div>').join('') + aiOy('yemek', 'o' + kisaKimlik(oneri.liste.map((x) => x.ad).join('|')), oneri.liste.map((x) => x.ad).join(' / '), true);
     return '<div class="t koyu genis" style="gap:10px"><div class="satir"><span class="k">' + baslik + '</span>' + (oneri ? '<button class="metin-btn kucuk-metin" data-act="oneri" style="color:var(--mavi-gece)">Başka öner</button>' : '') + '</div>' + ic +
       '</div>';
@@ -4690,7 +4745,7 @@
     const turler = [['oneri', 'Öneri'], ['hata', 'Hata'], ['begeni', 'Beğendim'], ['diger', 'Diğer']];
     return ust(geri('#/profil'), '<span class="alt">Görüş bildir</span>') +
       '<h1 class="baslik">Ne düşünüyorsun<span class="nokta">.</span></h1>' +
-      '<p class="ik" style="padding:0 4px 6px;font-size:15px">COMEBACK. şu an deneme sürümünde. Yazdığın her şeyi okuyoruz.</p>' +
+      '<p class="ik" style="padding:0 4px 6px;font-size:15px">Yazdığın her şeyi okuyoruz.</p>' +
       '<form data-form="gorus" class="izgara" novalidate>' +
       '<div class="t genis"><span class="k">Konu</span><div class="haplar">' + turler.map((x) => '<button type="button" class="hap" data-act="gorus-tur" data-deger="' + x[0] + '" aria-pressed="' + (x[0] === gorusTur) + '">' + x[1] + '</button>').join('') + '</div></div>' +
       '<label class="t genis alan"><span>Mesajın</span><textarea name="metin" rows="6" maxlength="2000" required placeholder="Örnek: Barkod okurken kamera geç açılıyor." style="font:inherit;font-size:17px;line-height:1.5;border:0;background:transparent;resize:vertical;color:inherit;outline:none;width:100%"></textarea></label>' +
