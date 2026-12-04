@@ -2433,12 +2433,12 @@
     const a = hatAyar(); const p = { tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Istanbul'), takviye: [] };
     // önümüzdeki 14 günün planlı antrenmanları (haftalık plan + takvim değişiklikleri)
     const gunler = {}; for (let i = 0; i < 14; i++) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i); const g = gunIcin(d); const k = tarihKey(d); if (g && !(S.gunluk[k] && S.gunluk[k].antrenman)) gunler[k] = g.ad; }
-    if (a.su) p.su = { bas: a.suBas, bit: a.suBit, aralik: a.suAralik };
+    if (a.su) { p.su = { bas: a.suBas, bit: a.suBit, aralik: a.suAralik }; try { p.su.hedef = suHedef(); } catch (e) { /* hedef yoksa metin hedefsiz gider */ } }
     if (a.antrenman && Object.keys(gunler).length) p.antrenman = { saat: a.antrenmanSaat, gunler };
     if (a.takviye) (S.takviye || []).forEach((t) => {
       const z = t.zaman || 'sabah';
-      if (z === 'once' || z === 'sonra') { if (Object.keys(gunler).length) p.takviye.push({ ad: t.ad, saat: saatEkle(a.antrenmanSaat, z === 'once' ? -30 : 90), gunler: Object.keys(gunler) }); }
-      else p.takviye.push({ ad: t.ad, saat: a[z] || a.sabah });
+      if (z === 'once' || z === 'sonra') { if (Object.keys(gunler).length) p.takviye.push({ ad: t.ad, doz: t.doz || '', saat: saatEkle(a.antrenmanSaat, z === 'once' ? -30 : 90), gunler: Object.keys(gunler) }); }
+      else p.takviye.push({ ad: t.ad, doz: t.doz || '', saat: a[z] || a.sabah });
     });
     return p;
   }
@@ -3469,9 +3469,11 @@
   const bildirimVar = () => 'Notification' in window && 'serviceWorker' in navigator;
   // uygulama arka plandayken dinlenme bitince tek bildirim; uygulama açıkken asla (servis çalışanı süreyi tutar, geri dönünce iptal)
   const dinBildirimAcik = () => bildirimVar() && Notification.permission === 'granted' && (S.ayar || {}).dinBildirim !== false;
+  // bildirimde "Sırada …": sıradaki bitmemiş hareketin adı; bulunamazsa boş (bildirim "Bir set daha." der)
+  function dinSirada() { try { const s = S.seans; if (!s) return ''; const hl = seansHareket(s); const ks = seansAnahtar({ hareketler: hl }); const h = hl[odakAdimNo(s, hl, ks)]; return h ? ((D.HAREKET[h.id] || {}).ad || '') : ''; } catch (e) { return ''; } }
   function dinArkaPlan() {
     const sw = navigator.serviceWorker && navigator.serviceWorker.controller; if (!sw) return;
-    if (document.visibilityState === 'hidden' && dinlenme && dinlenme.bitis > Date.now() + 1500 && dinBildirimAcik()) sw.postMessage({ tur: 'dinlenme', bitis: dinlenme.bitis });
+    if (document.visibilityState === 'hidden' && dinlenme && dinlenme.bitis > Date.now() + 1500 && dinBildirimAcik()) sw.postMessage({ tur: 'dinlenme', bitis: dinlenme.bitis, sirada: dinSirada() });
     else sw.postMessage({ tur: 'dinlenme-iptal' });
   }
   let iptalOnay = false; let bitirOnay = false; let bitirZaman = 0;

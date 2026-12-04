@@ -1,6 +1,6 @@
 /* COMEBACK. — çevrimdışı çalışma: uygulama kabuğu önbellekte, veriler cihazda (localStorage) ve bağlantı gelince hesapla eşitlenir */
-const SURUM = 'cb-v104';
-const KABUK = ['./', 'app.css?v=86', 'data.js?v=10', 'kutuphane.js?v=14', 'motor.js?v=16', 'rehber.js?v=1', 'makale.js?v=1', 'app.js?v=99', 'gizlilik.html', 'kosullar.html', 'ikon-192.png?v=20'];
+const SURUM = 'cb-v105';
+const KABUK = ['./', 'app.css?v=86', 'data.js?v=10', 'kutuphane.js?v=14', 'motor.js?v=16', 'rehber.js?v=1', 'makale.js?v=1', 'app.js?v=100', 'gizlilik.html', 'kosullar.html', 'ikon-192.png?v=20'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(SURUM).then((c) => c.addAll(KABUK)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((l) => Promise.all(l.filter((k) => k !== SURUM).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
@@ -44,7 +44,7 @@ self.addEventListener('message', (e) => {
       dinIptal = null;
       try {
         const l = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-        if (!l.some((c) => c.visibilityState === 'visible')) await self.registration.showNotification('Dinlenme bitti.', { body: 'Bir set daha.', tag: 'cb-dinlenme', renotify: true, icon: 'ikon-kobalt-192.png?v=20', badge: 'favicon-96.png?v=20', data: {} });
+        if (!l.some((c) => c.visibilityState === 'visible')) await self.registration.showNotification('Dinlenme bitti.', { body: v.sirada ? 'Sırada ' + String(v.sirada).slice(0, 60) + '.' : 'Bir set daha.', tag: 'cb-dinlenme', renotify: true, icon: simge('dinlenme'), badge: rozet('dinlenme'), data: {} });
       } catch (x) { /* olmadı */ }
       bitti();
     }, kalan);
@@ -52,7 +52,11 @@ self.addEventListener('message', (e) => {
   }));
 });
 // hatırlatıcılar (su, takviye, antrenman): sunucudan gelen Web Push
+// Türe göre simge: kobalt zeminde beyaz çizgi; rozet tek renk (Android durum çubuğu). Bilinmeyen türde uygulama simgesi.
+const TUR_SIMGE = ['su', 'takviye', 'antrenman', 'dinlenme'];
+const simge = (t) => (TUR_SIMGE.indexOf(t) >= 0 ? 'bildirim/' + t + '-192.png?v=1' : 'ikon-kobalt-192.png?v=20');
+const rozet = (t) => (TUR_SIMGE.indexOf(t) >= 0 ? 'bildirim/' + t + '-rozet-96.png?v=1' : 'favicon-96.png?v=20');
 self.addEventListener('push', (e) => {
   let v = {}; try { v = e.data ? e.data.json() : {}; } catch (x) { v = { metin: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(v.baslik || 'COMEBACK.', { body: v.metin || '', icon: 'ikon-kobalt-192.png?v=20', badge: 'favicon-96.png?v=20', tag: 'cb-' + (v.tur || 'hatirlat'), renotify: true, data: { url: v.url || '/comeback/' } }));
+  e.waitUntil(self.registration.showNotification(v.baslik || 'COMEBACK.', { body: v.metin || '', icon: simge(v.simge || v.tur), badge: rozet(v.simge || v.tur), tag: 'cb-' + (v.tur || 'hatirlat'), renotify: true, data: { url: v.url || '/comeback/' } }));
 });

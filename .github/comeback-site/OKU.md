@@ -20,3 +20,6 @@ SURUM=3 node .github/comeback-site/kur.mjs
 
 ## Alan adı
 comebackglobal.com aynı Pages projesine bağlanır; Cloudflare'de bir "URL yeniden yazma" kuralı kök yolları `/comeback-marka/` altına çevirir (`/api/comeback/` ve `/comeback-marka/` hariç). Bağlar bu yüzden görelidir: site hem `cartemenusistemleri.com.tr/comeback-marka/` hem `comebackglobal.com/` altında çalışır. Yasal sayfa bağları uzantısızdır (`privacy`, `terms`).
+
+## Hoca paneli
+`comeback-marka/hoca/` elle yazılır (kur.mjs üretmez). Hareket adları `node .github/comeback-site/hoca-adlar.mjs` ile `comeback/kutuphane.js` dosyasından `hoca/hareket-ad.js` içine kopyalanır; kütüphaneye hareket eklenince yeniden çalıştır ve `hoca/index.html` içindeki `hareket-ad.js?v=` sürümünü artır.

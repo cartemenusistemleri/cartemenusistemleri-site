@@ -94,19 +94,20 @@ function zamaniGelen(plan, son, simdi) {
   const an = (d) => gunBas + d * 60000;
   const ici = (d) => d != null && an(d) > son && an(d) <= simdi;
   const l = [];
-  const a = plan.antrenman; if (a && a.gunler && a.gunler[y.gun] && ici(dk(a.saat))) l.push({ tur: 'antrenman', baslik: 'Bugün antrenman günü', metin: String(a.gunler[y.gun]).slice(0, 60) + ' seni bekliyor. Planına sadık kal.', url: '/comeback/#/antrenman' });
-  (Array.isArray(plan.takviye) ? plan.takviye.slice(0, 20) : []).forEach((t) => { if (Array.isArray(t.gunler) && t.gunler.indexOf(y.gun) < 0) return; if (ici(dk(t.saat))) l.push({ tur: 'takviye', baslik: 'Takviye zamanı', metin: String(t.ad || 'Takviye').slice(0, 40) + ' almayı unutma.', url: '/comeback/#/takviye' }); });
-  const s = plan.su; if (s) { const b = dk(s.bas), e = dk(s.bit), ar = Math.max(30, Math.min(360, +s.aralik || 120)); if (b != null && e != null) for (let d = b; d <= e; d += ar) if (ici(d)) { l.push({ tur: 'su', baslik: 'Su vakti', metin: 'Bir bardak su iç. Gün boyu azar azar.', url: '/comeback/#/' }); break; } }
+  const a = plan.antrenman; if (a && a.gunler && a.gunler[y.gun] && ici(dk(a.saat))) l.push({ tur: 'antrenman', baslik: 'Bugün ' + String(a.gunler[y.gun]).slice(0, 40) + '.', metin: 'Hazır olduğunda başla.', url: '/comeback/#/antrenman' });
+  (Array.isArray(plan.takviye) ? plan.takviye.slice(0, 20) : []).forEach((t) => { if (Array.isArray(t.gunler) && t.gunler.indexOf(y.gun) < 0) return; if (ici(dk(t.saat))) { const doz = String(t.doz || '').trim().slice(0, 24); l.push({ tur: 'takviye', baslik: String(t.ad || 'Takviye').slice(0, 40) + '.', metin: (doz ? doz + '. ' : '') + 'Bugünkü doz bekliyor.', url: '/comeback/#/takviye' }); } });
+  const s = plan.su; if (s) { const b = dk(s.bas), e = dk(s.bit), ar = Math.max(30, Math.min(360, +s.aralik || 120)); if (b != null && e != null) for (let d = b; d <= e; d += ar) if (ici(d)) { { const hedef = +s.hedef > 0 && +s.hedef <= 8000 ? (Math.round(+s.hedef / 100) / 10).toFixed(1).replace('.', ',') : ''; l.push({ tur: 'su', baslik: 'Su.', metin: 'Bir bardak iç.' + (hedef ? ' Günlük hedef ' + hedef + ' L.' : ''), url: '/comeback/#/' }); } break; } }
   if (!l.length) return null;
   if (l.length === 1) return l[0];
-  return { tur: 'coklu', baslik: l[0].baslik, metin: l.map((x) => x.metin).join(' '), url: l[0].url };
+  // aynı anda birden çok hatırlatma: tek bildirim; başlıkta adları, simge ilkinin
+  return { tur: 'coklu', simge: l[0].tur, baslik: l.slice(0, 3).map((x) => x.baslik).join(' '), metin: l.length === 2 ? 'İkisi de bekliyor.' : 'Hepsi bekliyor.', url: l[0].url };
 }
 function planTemizle(p) {
   if (!p || typeof p !== 'object') return null;
   const saat = (x) => (dk(x) != null ? String(x) : null);
   const o = { tz: String(p.tz || 'Europe/Istanbul').slice(0, 60) };
-  if (p.su && saat(p.su.bas) && saat(p.su.bit)) o.su = { bas: p.su.bas, bit: p.su.bit, aralik: Math.max(30, Math.min(360, +p.su.aralik || 120)) };
-  o.takviye = (Array.isArray(p.takviye) ? p.takviye : []).filter((t) => t && saat(t.saat)).slice(0, 20).map((t) => { const o2 = { saat: t.saat, ad: String(t.ad || '').replace(/[<>]/g, '').slice(0, 40) }; if (Array.isArray(t.gunler)) o2.gunler = t.gunler.filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k)).slice(0, 21); return o2; });
+  if (p.su && saat(p.su.bas) && saat(p.su.bit)) { o.su = { bas: p.su.bas, bit: p.su.bit, aralik: Math.max(30, Math.min(360, +p.su.aralik || 120)) }; const h = Math.round(+p.su.hedef || 0); if (h >= 500 && h <= 8000) o.su.hedef = h; }
+  o.takviye = (Array.isArray(p.takviye) ? p.takviye : []).filter((t) => t && saat(t.saat)).slice(0, 20).map((t) => { const o2 = { saat: t.saat, ad: String(t.ad || '').replace(/[<>]/g, '').slice(0, 40) }; const dz = String(t.doz || '').replace(/[<>]/g, '').trim().slice(0, 24); if (dz) o2.doz = dz; if (Array.isArray(t.gunler)) o2.gunler = t.gunler.filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k)).slice(0, 21); return o2; });
   if (p.antrenman && saat(p.antrenman.saat) && p.antrenman.gunler && typeof p.antrenman.gunler === 'object') {
     const g = {}; Object.keys(p.antrenman.gunler).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k)).slice(0, 21).forEach((k) => { g[k] = String(p.antrenman.gunler[k]).replace(/[<>]/g, '').slice(0, 60); });
     o.antrenman = { saat: p.antrenman.saat, gunler: g };
