@@ -3135,7 +3135,7 @@
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw Object.assign(new Error('yok'), { name: 'Desteklenmiyor' });
       const [akis, mod] = await Promise.all([
         navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: km.on ? 'user' : 'environment', width: { ideal: 640 }, height: { ideal: 480 } } }),
-        km.mod ? Promise.resolve(km.mod) : import(kmKok() + 'sayac.js?v=1')
+        km.mod ? Promise.resolve(km.mod) : import(kmKok() + 'sayac.js?v=2')
       ]);
       km.mod = mod; km.akis = akis;
       if (!km.model) { const m = await mod.modelYukle(kmKok()); km.model = m.lm; km.islemci = m.islemci; }

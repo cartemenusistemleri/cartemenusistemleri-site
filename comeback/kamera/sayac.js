@@ -70,7 +70,7 @@ let modelSoz = null;
 export function modelYukle(kok) {
   if (modelSoz) return modelSoz;
   modelSoz = (async () => {
-    const v = await import(kok + 'vision_bundle.mjs');
+    const v = await import(kok + 'vision_bundle.js');
     const fs = await v.FilesetResolver.forVisionTasks(kok.replace(/\/$/, ''));
     const kur = (delegate) => v.PoseLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: kok + 'pose_landmarker_lite.task', delegate }, runningMode: 'VIDEO', numPoses: 1, minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
     try { return { lm: await kur('GPU'), islemci: 'GPU' }; } catch (e) { return { lm: await kur('CPU'), islemci: 'CPU' }; }
