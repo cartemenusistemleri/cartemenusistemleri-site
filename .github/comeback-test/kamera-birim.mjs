@@ -104,6 +104,44 @@ dene('pull-apart yarım açılış sayılmaz', 'acilma', 0, dalga(4, 0.9, 2.3, 1
 dene('step-up 10 (30 cm ≈ uyluğun 0,65 katı)', 'basamak', 0, dalga(10, 0, 0.14, 12, 6, 30).map((y) => basamakKare(y)), 10);
 dene('yerinde hafif sallanma step-up sayılmaz', 'basamak', 0, dalga(8, 0, 0.02, 10, 3, 30).map((y) => basamakKare(y)), 0);
 { const s = new Sayac('diz'); let t = 0; for (const a of dalga(5, 172, 90, 15)) { t += 33; s.isle(yan({ diz: a, vis: 0.2 }), 1, t); } n++; console.log((s.sayi === 0 ? '✓ ' : '✗ ') + 'noktalar görünmüyorken sayım yok'); hep = hep && s.sayi === 0; }
+// ikinci tur kuralları
+dene('leg press yandan 8 (165° → 85°)', 'bacakIt', 0, dalga(8, 165, 85, 14).map((a) => yan({ diz: g(a) })), 8);
+dene('leg press sığ (145°) sayılmaz', 'bacakIt', 0, dalga(4, 165, 145, 14).map((a) => yan({ diz: g(a, 3) })), 0);
+dene('leg curl 8 (172° → 80°)', 'bacakBuk', 0, dalga(8, 172, 80, 12).map((a) => yan({ diz: g(a) })), 8);
+dene('leg extension 10 (90° → 170°)', 'bacakUzat', 0, dalga(10, 90, 170, 12).map((a) => yan({ diz: g(a, 4) })), 10);
+dene('leg extension yarım (135°) sayılmaz', 'bacakUzat', 0, dalga(4, 90, 135, 12).map((a) => yan({ diz: g(a, 3) })), 0, { yarim: 4 });
+dene('bird dog 8 (kalça 90° → 170°)', 'kalcaUzat', 0, dalga(8, 90, 170, 12).map((a) => yan({ kalca: g(a, 4), diz: 170 })), 8);
+dene('kablo crunch 8 (160° → 95°)', 'karin', 0, dalga(8, 160, 95, 12).map((a) => yan({ kalca: g(a, 4), diz: 90 })), 8);
+dene('düz kol pulldown 8 (125° → 15°)', 'kolIndir', 0, dalga(8, 125, 15, 12).map((a) => kol(g(a), g(a), 'yan')), 8);
+dene('dambıl pullover 8 (90° → 165°)', 'pullover', 0, dalga(8, 90, 165, 12).map((a) => kol(g(a, 4), g(a, 4), 'yan')), 8);
+dene('kablo crossover 10 (açık → kapalı)', 'kapanma', 0, dalga(10, 3.2, 0.5, 10).map((o) => acilmaKare(o + (rnd() - 0.5) * 0.1)), 10);
+dene('kablo crossover yarım kapanış sayılmaz', 'kapanma', 0, dalga(4, 3.2, 1.9, 10).map((o) => acilmaKare(o)), 0, { yarim: 4 });
+{ const dizKare = (oran) => { const lm = bos(); lm[I.lK] = nk(0.45, 0.6); lm[I.rK] = nk(0.55, 0.6); lm[I.lZ] = nk(0.5 - 0.05 * oran, 0.68); lm[I.rZ] = nk(0.5 + 0.05 * oran, 0.68); return lm; };
+  dene('abduktor makinesi 8', 'dizAc', 0, dalga(8, 0.9, 2.8, 10).map((o) => dizKare(o + (rnd() - 0.5) * 0.08)), 8);
+  dene('adduktor makinesi 8', 'dizKapa', 0, dalga(8, 2.8, 0.9, 10).map((o) => dizKare(o + (rnd() - 0.5) * 0.08)), 8); }
+{ const bacak = (a) => { const lm = bos(); const r = a * Math.PI / 180; lm[I.lK] = nk(0.47, 0.55); lm[I.rK] = nk(0.53, 0.55); lm[I.lZ] = nk(0.47, 0.78); lm[I.rZ] = nk(0.53 + Math.sin(r) * 0.23, 0.55 + Math.cos(r) * 0.23); return lm; };
+  dene('glute kickback 8 (3° → 38°)', 'bacakAc', 0, dalga(8, 3, 38, 10).map((a) => bacak(g(a, 3))), 8);
+  dene('bacak hafif oynarken (15°) sayılmaz', 'bacakAc', 0, dalga(6, 3, 15, 10).map((a) => bacak(g(a, 2))), 0); }
+{ const el = (v, yat) => { const lm = bos(); for (const [s, x] of [['l', 0.45], ['r', 0.55]]) { if (yat) { lm[I[s + 'O']] = nk(0.3, 0.6); lm[I[s + 'K']] = nk(0.6, 0.6); lm[I[s + 'B']] = nk(0.3, 0.6 - v * 0.3); } else { lm[I[s + 'O']] = nk(x, 0.3); lm[I[s + 'K']] = nk(x, 0.6); lm[I[s + 'B']] = nk(x, 0.3 - v * 0.3); } } return lm; };
+  dene('sağlık topu yere vurma 6 (baş üstü → kalça altı)', 'yukaridanAsagi', 0, dalga(6, 0.5, -1.3, 6).map((v) => el(v)), 6);
+  dene('woodchop alttan başlar 5', 'yukaridanAsagi', 0, (() => { const l = []; for (let i = 0; i < 10; i++) l.push(-1.2); for (let k = 0; k < 5; k++) { for (let i = 1; i <= 10; i++) l.push(-1.2 + 1.6 * i / 10); for (let i = 1; i <= 10; i++) l.push(0.4 - 1.6 * i / 10); } return l; })().map((v) => el(v)), 5);
+  dene('dambıl fly yatarak 8', 'yatarakEl', 0, dalga(8, 1.2, 0.12, 12).map((v) => el(v + (rnd() - 0.5) * 0.04, true)), 8);
+  dene('dambıl fly yarım iniş sayılmaz', 'yatarakEl', 0, dalga(4, 1.2, 0.5, 12).map((v) => el(v, true)), 0, { yarim: 4 }); }
+{ const rot = (r, yan_) => { const lm = bos(); lm[I.lO] = nk(0.42, 0.3); lm[I.rO] = nk(0.58, 0.3); lm[I.lD] = nk(0.4, 0.5); lm[I.lB] = nk(0.4, 0.68); lm[I.rD] = nk(0.6, 0.5); lm[I.rB] = yan_ ? nk(0.6, 0.5 - r * 0.2) : nk(0.6 + r * 0.2, 0.5); return lm; };
+  dene('dış rotasyon ayakta 8 (çalışmayan kol sarkıyor)', 'disRot', 0, dalga(8, -0.85, 0.5, 10).map((r) => rot(r + (rnd() - 0.5) * 0.05)), 8);
+  dene('dış rotasyon yarım (kameraya kadar) sayılmaz', 'disRot', 0, dalga(4, -0.85, 0, 10).map((r) => rot(r)), 0, { yarim: 4 });
+  dene('dış rotasyon yan yatarak 8', 'disRotYan', 0, dalga(8, -0.8, 0.6, 10).map((r) => { const lm = rot(r, true); lm[I.lD] = nk(0.4, 0.5, 0); lm[I.lB] = nk(0.4, 0.68, 0); return lm; }), 8); }
+{ const silk = (k) => { const lm = bos(); lm[0] = nk(0.5, 0.22); lm[I.lO] = nk(0.38, 0.4 - k + (rnd() - 0.5) * 0.004); lm[I.rO] = nk(0.62, 0.4 - k + (rnd() - 0.5) * 0.004); return lm; };
+  dene('shrug 8 (omuz 4 birim yükselir)', 'silkme', 0, dalga(8, 0, 0.04, 8, 3, 30).map((k) => silk(k)), 8);
+  dene('omuz titrerken shrug sayılmaz', 'silkme', 0, dalga(8, 0, 0.006, 8, 3, 30).map((k) => silk(k)), 0); }
+dene('calf raise 10 (kalça uyluğun 0,14 katı yükselir)', 'topuk', 0, dalga(10, 0, 0.03, 8, 3, 30).map((y) => basamakKare(y)), 10);
+dene('yerinde durma calf raise sayılmaz', 'topuk', 0, dalga(8, 0, 0.003, 8, 3, 30).map((y) => basamakKare(y)), 0);
+{ const tw = (d) => { const lm = bos(); lm[I.lO] = nk(0.42, 0.35); lm[I.rO] = nk(0.58, 0.35); lm[I.lB] = nk(0.5 + d * 0.16 - 0.02, 0.5); lm[I.rB] = nk(0.5 + d * 0.16 + 0.02, 0.5); return lm; };
+  const sal = (n, gen, kare) => { const l = []; for (let i = 0; i < 10; i++) l.push(0); let y = 0; for (let k = 0; k < n; k++) { const h = k % 2 ? -gen : gen; for (let i = 1; i <= kare; i++) l.push(y + (h - y) * i / kare); y = h; l.push(h, h); } return l; };
+  dene('Russian twist 12 dokunuş', 'donus', 0, sal(12, 1, 10).map((d) => tw(d + (rnd() - 0.5) * 0.06)), 12);
+  dene('Russian twist hızlı (12 kare/sn) 10', 'donus', 0, sal(10, 1, 3).map((d) => tw(d)), 10, { dt: 83 });
+  dene('eller ortada oynarken twist sayılmaz', 'donus', 0, sal(10, 0.25, 6).map((d) => tw(d)), 0); }
+dene('amut şınavı 5 (dirsek 170° → 85°)', 'amut', 0, dalga(5, 170, 85, 14).map((a) => { const lm = govdeDirsek(g(a), true); lm.forEach((p) => { p.y = 1 - p.y; }); return lm; }), 5);
 // harita bütünlüğü
 { const ids = Object.keys(K.HAREKET); const say = { iyi: 0, dene: 0, sure: 0, yok: 0 }; let sorun = [];
   ids.forEach((id) => { const b = kameraBilgi(id, K.HAREKET[id].tip); say[b.durum]++; if (b.kural && !KURAL[b.kural]) sorun.push(id + ': kural yok ' + b.kural); if (b.durum !== 'sure' && !HARITA[id]) sorun.push(id + ': haritada yok'); });

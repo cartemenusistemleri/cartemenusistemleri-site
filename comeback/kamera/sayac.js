@@ -24,13 +24,21 @@ const YER = {
   karsi: 'Telefonu göğüs hizasına, karşına koy. Belden yukarısı görünsün.',
   yan: 'Telefonu bel hizasına, yanına koy. Yandan, tüm vücudun görünsün.',
   yer: 'Telefonu yere, yanına koy. Yandan, tüm vücudun görünsün.',
-  her: 'Telefonu bel hizasına koy; karşından ya da yandan. Tüm vücudun görünsün.'
+  her: 'Telefonu bel hizasına koy; karşından ya da yandan. Tüm vücudun görünsün.',
+  makine: 'Telefonu makinenin yanına, bel hizasına koy. Yandan; kalça, diz ve ayak bileği görünsün.',
+  sehpa: 'Telefonu sehpanın yanına, sehpa hizasına koy. Yandan, tüm vücudun görünsün.',
+  yakin: 'Telefonu göğüs hizasına, karşına koy. Baş ve omuzlar yakından görünsün; başını sabit tut.'
 };
 
 /* asagi: bu değerin altı tam tekrar · yukari: bu değerin üstü başlangıç/bitiş · yarim: buraya inip asagi'ya varmadan dönmek yarım tekrar
    bir: iki tarafı birleştirme (ort, min = en çok çalışan taraf, iyi = en iyi görünen taraf) · taraf: sağ ve sol ayrı sayılabilir
    kisalma: iki nokta arasındaki dikey mesafenin ayaktaki hâline oranı (karşıdan bakınca açı yanıltır; bu oran derinliği verir)
-   alttan: hareket alt uçtan da başlayabilir (yerden deadlift, alttan başlayan pres) */
+   alttan: hareket alt uçtan da başlayabilir (yerden deadlift, alttan başlayan pres)
+   ozel: açı yerine başka ölçü · acilma: iki nokta arası mesafenin taban genişliğine oranı (kapali: kapanırken sayılır)
+   yukselme: kalçanın yükselişi (oran: tam sayılan yükseliş, uyluk boyuna oranla) · bacakArasi: iki uyluk arasındaki açı
+   elYuk: elin omuza göre yüksekliği (gövde boyuna oranla; v1 başlangıç, v0 tam) · onKol: ön kolun dirsekten sapması (dış rotasyon)
+   silkme: omuz ile burun arası dikey mesafe · salinim: ellerin orta çizgiden sağa sola gidişi (her yön bir sayılır)
+   cevir: görüntü modele baş aşağı çevrilerek verilir (amut) */
 export const KURAL = {
   diz: { ad: 'Squat', uc: 'diz', bir: 'ort', kisalma: { cift: ['Kalca', 'Diz'], taban: 90 }, asagi: 130, yukari: 160, yarim: 150, uyari: 'Daha derin.', yer: YER.her },
   hamle: { ad: 'Lunge', uc: 'diz', bir: 'min', kisalma: { cift: ['Kalca', 'Diz'], taban: 90 }, asagi: 125, yukari: 160, yarim: 150, uyari: 'Daha derin.', yer: YER.yan },
@@ -48,7 +56,27 @@ export const KURAL = {
   cekYatay: { ad: 'Row', uc: 'dirsek', bir: 'min', asagi: 110, yukari: 150, yarim: 135, uyari: 'Sonuna kadar çek.', yer: YER.yan },
   bacakKaldir: { ad: 'Bacak kaldırma', uc: 'kalca', bir: 'ort', asagi: 120, yukari: 155, yarim: 140, uyari: 'Daha yukarı.', yer: YER.yan },
   acilma: { ad: 'Pull-apart / ters fly', ozel: 'acilma', asagi: 60, yukari: 140, yarim: 110, uyari: 'Sonuna kadar aç.', yer: YER.karsi },
-  basamak: { ad: 'Step-up / kutu', ozel: 'yukselme', asagi: 70, yukari: 135, yarim: 110, uyari: 'Tam çık.', yer: YER.her }
+  basamak: { ad: 'Step-up / kutu', ozel: 'yukselme', asagi: 70, yukari: 135, yarim: 110, uyari: 'Tam çık.', yer: YER.her },
+  // ikinci tur (5 Aralık): makineler, kablolar, küçük ve dönme hareketleri. Hiçbiri gerçek kamerayla denenmedi.
+  bacakIt: { ad: 'Leg press / hack squat', uc: 'diz', bir: 'min', asagi: 115, yukari: 155, yarim: 140, uyari: 'Daha derin.', yer: YER.makine },
+  bacakBuk: { ad: 'Leg curl', uc: 'diz', bir: 'min', asagi: 110, yukari: 150, yarim: 135, uyari: 'Sonuna kadar bük.', yer: YER.makine },
+  bacakUzat: { ad: 'Leg extension / Nordic', uc: 'diz', ters: true, bir: 'min', asagi: 35, yukari: 65, yarim: 50, uyari: 'Bacağı tam uzat.', yer: YER.makine },
+  kalcaUzat: { ad: 'Bird dog / dead bug', uc: 'kalca', ters: true, bir: 'min', asagi: 35, yukari: 65, yarim: 50, uyari: 'Bacağı tam uzat.', yer: YER.yer },
+  karin: { ad: 'Kablo crunch', uc: 'kalca', bir: 'ort', asagi: 110, yukari: 140, yarim: 125, uyari: 'Daha çok kıvrıl.', yer: YER.yan },
+  kolIndir: { ad: 'Düz kol pulldown / pullover makinesi', uc: 'omuz', bir: 'min', asagi: 40, yukari: 95, yarim: 70, uyari: 'Kalçaya kadar indir.', yer: YER.yan },
+  pullover: { ad: 'Dambıl pullover', uc: 'omuz', ters: true, bir: 'min', asagi: 35, yukari: 75, yarim: 55, uyari: 'Başın arkasına kadar indir.', yer: YER.sehpa },
+  kapanma: { ad: 'Kablo crossover / pec deck', ozel: 'acilma', kapali: true, asagi: 40, yukari: 110, yarim: 80, uyari: 'Elleri önde birleştir.', yer: YER.karsi },
+  dizAc: { ad: 'Abduktor makinesi', ozel: 'acilma', nokta: 'Diz', tabanN: 'Kalca', olcek: 1.8, asagi: 60, yukari: 140, yarim: 100, uyari: 'Sonuna kadar aç.', yer: 'Telefonu makinenin karşısına, diz hizasına koy. Kalça ve dizler görünsün.' },
+  dizKapa: { ad: 'Adduktor makinesi', ozel: 'acilma', nokta: 'Diz', tabanN: 'Kalca', olcek: 1.8, kapali: true, asagi: 40, yukari: 110, yarim: 80, uyari: 'Dizleri birleştir.', yer: 'Telefonu makinenin karşısına, diz hizasına koy. Kalça ve dizler görünsün.' },
+  bacakAc: { ad: 'Kickback / yana bacak açma', ozel: 'bacakArasi', tam: 45, asagi: 80, yukari: 135, yarim: 110, uyari: 'Bacağı daha çok aç.', yer: 'Telefonu bel hizasına koy. Geriye itişte yandan, yana açışta karşıdan; iki bacak da görünsün.' },
+  yukaridanAsagi: { ad: 'Woodchop / top vurma', ozel: 'elYuk', v0: -1, v1: 0.6, alttan: true, asagi: 40, yukari: 105, yarim: 70, uyari: 'Sonuna kadar indir.', yer: YER.her },
+  yatarakEl: { ad: 'Dambıl fly (yatarak)', ozel: 'elYuk', v0: 0.05, v1: 1, asagi: 60, yukari: 140, yarim: 100, uyari: 'Daha aşağı aç.', yer: YER.sehpa },
+  disRot: { ad: 'Dış rotasyon (ayakta)', ozel: 'onKol', r0: -0.6, r1: 0.35, bir: 'min', asagi: 50, yukari: 130, yarim: 90, uyari: 'Sonuna kadar çevir.', yer: YER.karsi },
+  disRotYan: { ad: 'Dış rotasyon (yan yatarak)', ozel: 'onKol', eksen: 'y', r0: -0.5, r1: 0.4, bir: 'iyi', asagi: 50, yukari: 130, yarim: 90, uyari: 'Sonuna kadar çevir.', yer: 'Telefonu yere, karşına koy. Yüzün kameraya dönük, tüm vücudun görünsün.' },
+  silkme: { ad: 'Shrug', ozel: 'silkme', asagi: 60, yukari: 140, yarim: 100, uyari: 'Omuzları kulağa çek.', yer: YER.yakin },
+  topuk: { ad: 'Calf raise / pogo', ozel: 'yukselme', oran: 0.13, asagi: 70, yukari: 135, yarim: 110, uyari: 'Parmak ucuna tam çık.', yer: 'Telefonu bel hizasına, sabit bir yere koy. Tüm vücudun görünsün; yerinden oynama.' },
+  donus: { ad: 'Russian twist', ozel: 'salinim', esik: 45, asagi: 0, yukari: 0, yarim: 0, uyari: '', yer: 'Telefonu yere, karşına koy. Omuzlar ve eller görünsün.' },
+  amut: { ad: 'Amut şınavı', uc: 'dirsek', bir: 'iyi', cevir: true, asagi: 115, yukari: 150, yarim: 135, uyari: 'Daha aşağı.', yer: YER.yer }
 };
 
 /* Hareket → kural. durum: iyi = rahat okunması beklenir · dene = kural var, zor koşul (yerde yatış, alet ya da makine kapatması)
@@ -56,55 +84,52 @@ export const KURAL = {
 const I = (kural, ek) => Object.assign({ kural, durum: 'iyi' }, ek);
 const D = (kural, neden, ek) => Object.assign({ kural, durum: 'dene', neden }, ek);
 const Y = (neden) => ({ durum: 'yok', neden });
-const MAKINE = 'Makinenin kolları ve pedleri vücudu kapatır.';
-const KUCUK = 'Hareket çok küçük; telefon kamerası güvenilir ayırt edemez.';
-const DONME = 'Dönme hareketi; tek kameradan okunmaz.';
 const SONRA = 'Kuralı henüz yazılmadı.';
 export const HARITA = {
   // göğüs
   bench: D('gogus', 'Yatarak; bar ve sehpa kapatabilir. Yandan çek.'), db_bench: D('gogus', 'Yatarak; sehpa kapatabilir. Yandan çek.'), machine_chest: D('gogus', 'Makine; yandan dirsek görünmeli.'),
   db_floor: D('gogus', 'Yerde yatış; yandan çek.'), pushup: I('sinav'), pushup_incline: I('sinav'), park_pushup: I('sinav'), pushup_decline: I('sinav'), diamond: I('sinav'),
-  smith_bench: D('gogus', 'Yatarak; makine kapatabilir.'), pec_deck: Y(MAKINE), cable_fly: Y(SONRA), db_fly: Y('Yatarak, kollar yana açılır; tek kameradan derinlik okunmaz.'), band_chest_press: D('gogus', 'Ayakta; yandan çek.'),
+  smith_bench: D('gogus', 'Yatarak; makine kapatabilir.'), pec_deck: D('kapanma', 'Makine; karşıdan çek. Pedler ön kolu kapatabilir.'), cable_fly: D('kapanma', 'Karşıdan çek; eller önde birleşir.'), db_fly: D('yatarakEl', 'Sehpada yatarak; yandan çek. Elin omuza göre yüksekliği izlenir.'), band_chest_press: D('gogus', 'Ayakta; yandan çek.'),
   incline_db: D('gogus', 'Eğimli sehpa; yandan çek.'), incline_bb: D('gogus', 'Eğimli sehpa; yandan çek.'), landmine: D('pres', 'Tek kol, öne doğru itiş.'), machine_incline: D('gogus', 'Makine; yandan dirsek görünmeli.'), smith_incline: D('gogus', 'Makine kapatabilir.'),
   // omuz
   ohp: I('pres'), db_ohp: I('pres'), arnold: I('pres'), kb_press: I('pres'), band_ohp: I('pres'), machine_shoulder: D('pres', 'Makine; karşıdan kollar görünmeli.'),
-  pike_pushup: D('sinav', 'Kalça yukarıda; yandan çek.'), hs_pushup: Y('Baş aşağı duruşu model güvenilir okumaz.'), dips: D('dips', 'Paralel bar; yandan çek.'),
+  pike_pushup: D('sinav', 'Kalça yukarıda; yandan çek.'), hs_pushup: D('amut', 'Baş aşağı; görüntü ters çevrilip okunur. Yandan çek.'), dips: D('dips', 'Paralel bar; yandan çek.'),
   lateral: I('yan'), band_lateral: I('yan'), cable_lateral: D('yan', 'Tek kol, kablo.'), machine_lateral: D('yan', 'Makine pedleri kolu kapatabilir.'), cable_upright: D('yan', 'Dirsek yükselişi izlenir.'),
-  facepull: Y(SONRA), band_pullapart: D('acilma', 'Karşıdan; eller omuz hizasında.'), rear_fly: D('acilma', 'Öne eğik; karşıdan çek.'), ytw: Y('Yüzüstü yatış; kollar gövdenin arkasında kalır.'), rear_delt_machine: Y(MAKINE), cable_rear_fly: Y(SONRA),
-  ext_rot: Y(DONME), prone_er: Y(DONME), db_ext_rot: Y(DONME),
+  facepull: D('cekYatay', 'Kablo; yandan çek.'), band_pullapart: D('acilma', 'Karşıdan; eller omuz hizasında.'), rear_fly: D('acilma', 'Öne eğik; karşıdan çek.'), ytw: Y('Yüzüstü; kollar yerden birkaç santim kalkar ve gövdenin arkasında kalır.'), rear_delt_machine: D('acilma', 'Makine; karşıdan çek.'), cable_rear_fly: D('acilma', 'Kablo; karşıdan çek.'),
+  ext_rot: D('disRot', 'Karşıdan çek; dirsek gövdede, ön kol dışa döner.', { iki: true }), prone_er: Y('Yüzüstü; ön kol birkaç santim döner, yerde kalır.'), db_ext_rot: D('disRotYan', 'Yan yatarak; yüzün kameraya dönük.', { iki: true }),
   // triceps
   bench_dips: I('dips'), pushdown: D('itis', 'Kablo; karşıdan ya da yandan.'), band_pushdown: D('itis', 'Bant; karşıdan ya da yandan.'), rope_pushdown: D('itis', 'Kablo; karşıdan ya da yandan.'), db_kickback: D('itis', 'Öne eğik; yandan çek.', { iki: true }),
   oh_ext: D('uzatma', 'Yandan çek; ön kol başın arkasına iner.'), cable_oh_ext: D('uzatma', 'Yandan çek.'), skull: D('uzatma', 'Yatarak; yandan çek.'),
-  machine_triceps: D('dips', 'Makine; yandan dirsek görünmeli.'), triceps_press_machine: D('dips', 'Makine; yandan dirsek görünmeli.'), triceps_machine: Y(MAKINE), close_bench: D('gogus', 'Yatarak; bar ve sehpa kapatabilir.'),
+  machine_triceps: D('dips', 'Makine; yandan dirsek görünmeli.'), triceps_press_machine: D('dips', 'Makine; yandan dirsek görünmeli.'), triceps_machine: D('itis', 'Makine; yandan dirsek görünmeli.'), close_bench: D('gogus', 'Yatarak; bar ve sehpa kapatabilir.'),
   // sırt
   row: D('cekYatay', 'Öne eğik; yandan çek.'), cs_row: D('cekYatay', 'Sehpa gövdeyi kapatabilir.'), cable_row: D('cekYatay', 'Oturarak; yandan çek.'), machine_row: D('cekYatay', 'Makine; yandan dirsek görünmeli.'),
   db_row: D('cekYatay', 'Tek kol; çalışan kol kameraya dönük.', { iki: true }), kb_row: D('cekYatay', 'Tek kol; çalışan kol kameraya dönük.', { iki: true }), inverted_row: D('cekYatay', 'Yandan çek.'), table_row: D('cekYatay', 'Masa gövdeyi kapatabilir.'), band_row: I('cekYatay'), tbar: D('cekYatay', 'Öne eğik; yandan çek.'),
   pullup: I('cekDikey'), chinup: I('cekDikey'), assisted_pullup: I('cekDikey'), negative_pullup: D('cekDikey', 'Yalnız iniş sayılır.'), band_pulldown: I('cekDikey'),
   lat: D('cekDikey', 'Makine; arkadan ya da karşıdan.'), close_lat: D('cekDikey', 'Makine; arkadan ya da karşıdan.'), machine_pulldown: D('cekDikey', 'Makine; arkadan ya da karşıdan.'), assisted_machine: D('cekDikey', 'Makine platformu bacakları kapatır; kollar görünmeli.'),
-  straight_pulldown: Y(SONRA), machine_pullover: Y(MAKINE), db_pullover: Y('Yatarak, kollar başın arkasına gider.'), cable_pullover_rope: Y(SONRA),
-  db_shrug: Y(KUCUK), bb_shrug: Y(KUCUK),
+  straight_pulldown: D('kolIndir', 'Kablo; yandan çek. Kol düz iner.'), machine_pullover: D('kolIndir', 'Makine; yandan çek. Pedler dirseği kapatabilir.'), db_pullover: D('pullover', 'Sehpada yatarak; yandan çek.'), cable_pullover_rope: D('kolIndir', 'Kablo; yandan çek. Kol düz iner.'),
+  db_shrug: D('silkme', 'Hareket birkaç santim; yakından, karşıdan çek. Baş sabit kalmalı.'), bb_shrug: D('silkme', 'Hareket birkaç santim; yakından, karşıdan çek. Baş sabit kalmalı.'),
   // biceps
   curl: I('curl'), hammer: I('curl'), bb_curl: I('curl'), band_curl: I('curl'), cable_curl: D('curl', 'Kablo; karşıdan.'), rope_hammer: D('curl', 'Kablo; karşıdan.'), incline_curl: D('curl', 'Eğimli sehpa; yandan çek.'),
-  preacher: Y('Ped kolu kapatır.'), machine_curl: Y(MAKINE),
+  preacher: D('curl', 'Yandan çek; ped üst kolu kapatır, ön kol görünmeli.'), machine_curl: D('curl', 'Makine; yandan çek, ön kol görünmeli.'),
   // bacak
   squat: I('diz'), front_squat: I('diz'), box_squat: I('diz'), goblet: I('diz'), goblet_box: I('diz'), bw_squat: I('diz'), chair_squat: I('diz'), kb_goblet: I('diz'), band_squat: I('diz'),
-  smith_squat: D('diz', 'Makine çerçevesi kapatabilir.'), spanish_squat: D('diz', 'Geriye yaslanarak; yandan çek.'), squat_jump: D('diz', 'Hızlı; sıçrama.'), legpress: Y(MAKINE), hack: Y(MAKINE),
+  smith_squat: D('diz', 'Makine çerçevesi kapatabilir.'), spanish_squat: D('diz', 'Geriye yaslanarak; yandan çek.'), squat_jump: D('diz', 'Hızlı; sıçrama.'), legpress: D('bacakIt', 'Makine; yandan çek. Diz ve ayak bileği görünmeli.'), hack: D('bacakIt', 'Makine; yandan çek. Omuz pedleri üst gövdeyi kapatır.'),
   split_squat: I('hamle', { iki: true }), bw_split: I('hamle', { iki: true }), rev_lunge: I('hamle', { iki: true }), lateral_lunge: D('hamle', 'Yana adım; karşıdan çek.', { iki: true }), lunge: D('hamle', 'Yürüyerek kadrajdan çıkılır; yerinde yap.', { iki: true }),
   step_up: D('basamak', 'Kalçanın yükselişi izlenir.', { iki: true }), bw_step_up: D('basamak', 'Kalçanın yükselişi izlenir.', { iki: true }), box_jump: D('basamak', 'Kutuya çıkış izlenir.'),
   deadlift: D('mentese', 'Plakalar bacağı kapatabilir; yandan çek.', { alttan: true }), sumo_deadlift: D('mentese', 'Plakalar bacağı kapatabilir; yandan çek.', { alttan: true }), kb_deadlift: I('mentese', { alttan: true }),
   rdl: D('mentese', 'Plakalar kapatabilir; yandan çek.'), db_rdl: I('mentese'), good_morning: D('mentese', 'Yandan çek.'), kb_swing: D('mentese', 'Hızlı, savurma.'), back_ext: D('mentese', 'Makine bacakları kapatır.'), cable_pullthrough: D('mentese', 'Kablo; yandan çek.'),
   sl_rdl: D('mentese', 'Tek bacak; yandan çek.', { iki: true }), sl_rdl_bw: D('mentese', 'Tek bacak; yandan çek.', { iki: true }),
   glute_bridge: D('kopru', 'Yerde yatış; yandan çek.'), sl_bridge: D('kopru', 'Yerde yatış; yandan çek.', { iki: true }), db_hipthrust: D('kopru', 'Yandan çek.'), hipthrust: D('kopru', 'Bar kalçayı kapatabilir; yandan çek.'),
-  hipthrust_machine: Y(MAKINE), glute_kickback: Y(SONRA), glute_machine: Y(MAKINE),
-  legcurl: Y(MAKINE), seated_legcurl: Y(MAKINE), legext: Y(SONRA), nordic: Y(SONRA), slider_curl: Y(SONRA),
-  calf: Y(KUCUK), sl_calf: Y(KUCUK), seated_calf: Y(MAKINE), legpress_calf: Y(MAKINE), machine_calf: Y(MAKINE),
-  copenhagen: Y(SONRA), copenhagen_kisa: Y(SONRA), adductor_machine: Y(MAKINE), band_walk: Y('Yana adımlar; kadraj dışına çıkılır.'), side_lying_abd: Y(SONRA), abductor_machine: Y(MAKINE), cable_abduction: Y(SONRA),
+  hipthrust_machine: D('kopru', 'Makine kemeri kalçayı kapatabilir; yandan çek.'), glute_kickback: D('bacakAc', 'Kablo; yandan çek. İki uyluk arasındaki açı izlenir.', { iki: true }), glute_machine: D('bacakAc', 'Makine; yandan çek. İki uyluk arasındaki açı izlenir.', { iki: true }),
+  legcurl: D('bacakBuk', 'Makine; yandan çek. Ped bileği kapatabilir.'), seated_legcurl: D('bacakBuk', 'Makine; yandan çek. Ped bileği kapatabilir.'), legext: D('bacakUzat', 'Makine; yandan çek.'), nordic: D('bacakUzat', 'Diz üstü; yandan çek. Gövdenin öne inişi diz açısından okunur.'), slider_curl: D('bacakBuk', 'Yerde yatış; yandan çek.'),
+  calf: D('topuk', 'Hareket birkaç santim; kalçanın yükselişi izlenir.'), sl_calf: D('topuk', 'Hareket birkaç santim; kalçanın yükselişi izlenir.', { iki: true }), seated_calf: Y('Oturarak; yalnız topuk birkaç santim kalkar, ped dizi kapatır.'), legpress_calf: Y('Yalnız ayak ucu birkaç santim oynar; kızak ayağı kapatır.'), machine_calf: D('topuk', 'Makine; hareket birkaç santim. Kalçanın yükselişi izlenir.'),
+  copenhagen: Y('Yan plank duruşunda kalça birkaç santim inip kalkar; güvenilir ayırt edilmez.'), copenhagen_kisa: Y('Yan plank duruşunda kalça birkaç santim inip kalkar; güvenilir ayırt edilmez.'), adductor_machine: D('dizKapa', 'Makine; karşıdan çek. Dizler arası mesafe izlenir.'), band_walk: Y('Yana adımlarla kadrajdan çıkılır.'), side_lying_abd: D('bacakAc', 'Yan yatarak; yüzün kameraya dönük.', { iki: true }), abductor_machine: D('dizAc', 'Makine; karşıdan çek. Dizler arası mesafe izlenir.'), cable_abduction: D('bacakAc', 'Kablo; karşıdan çek.', { iki: true }),
   // karın
   leg_raise: D('bacakKaldir', 'Yerde yatış; yandan çek.'), hanging_raise: D('bacakKaldir', 'Barda asılı; yandan çek.'), bar_leg_raise: D('bacakKaldir', 'Barda asılı; yandan çek.'),
-  crunch: Y(KUCUK), deadbug: Y('Karşılıklı kol ve bacak; yerde yatış.'), birddog: Y('Karşılıklı kol ve bacak.'), cable_crunch: Y(SONRA), ab_machine: Y(MAKINE),
-  pallof: Y('Hareket yok denecek kadar küçük; direnç tutulur.'), band_pallof: Y('Hareket yok denecek kadar küçük; direnç tutulur.'), woodchop: Y(DONME), band_woodchop: Y(DONME), russian_twist: Y(DONME), mb_rot_throw: Y(DONME),
+  crunch: Y('Omuzlar yerden birkaç santim kalkar; yerde yatarken güvenilir ayırt edilmez.'), deadbug: D('kalcaUzat', 'Yerde yatış; yandan çek. Uzanan bacak sayılır.', { iki: true }), birddog: D('kalcaUzat', 'Dört ayak; yandan çek. Uzanan bacak sayılır.', { iki: true }), cable_crunch: D('karin', 'Diz üstü; yandan çek.'), ab_machine: Y('Oturarak gövde 20–30 derece kıvrılır; pedler göğsü ve kolları kapatır.'),
+  pallof: D('gogus', 'Yandan çek; kolların öne uzaması sayılır.'), band_pallof: D('gogus', 'Yandan çek; kolların öne uzaması sayılır.'), woodchop: D('yukaridanAsagi', 'Ellerin yukarıdan aşağı gidişi izlenir.', { iki: true }), band_woodchop: D('yukaridanAsagi', 'Ellerin yukarıdan aşağı gidişi izlenir.', { iki: true }), russian_twist: D('donus', 'Karşıdan çek; ellerin sağa sola gidişi izlenir. Her dokunuş bir sayılır.'), mb_rot_throw: Y('Top atışı ve dönme; hareket tek yönlü ve çok hızlı.'),
   // sıçrama
-  pogo: Y(KUCUK), drop_landing: Y('Tek iniş; sayılacak tekrar yok.'), broad_jump: Y('Öne sıçrama; kadrajdan çıkılır.'), lateral_bound: Y('Yana sıçrama; kadrajdan çıkılır.'), mb_chest_pass: Y('Top atışı.'), mb_slam: Y('Top atışı.')
+  pogo: D('topuk', 'Küçük ve hızlı sıçrama; kalçanın yükselişi izlenir.'), drop_landing: D('basamak', 'Kutuya her çıkış bir tekrar sayılır; iniş ayrıca ölçülmez.'), broad_jump: Y('Öne sıçrama; kadrajdan çıkılır.'), lateral_bound: Y('Yana sıçrama; kadrajdan çıkılır.'), mb_chest_pass: D('gogus', 'Hızlı; yandan çek. Kolların uzaması sayılır.'), mb_slam: D('yukaridanAsagi', 'Hızlı; ellerin yukarıdan aşağı gidişi izlenir.')
 };
 // bir hareketin kamera bilgisi; tip: kütüphanedeki tip (s = süreli, k = koşu/kardiyo)
 export function kameraBilgi(id, tip) {
@@ -138,6 +163,17 @@ class Makine {
   }
 }
 
+// sağa sola salınım (Russian twist): el orta çizgiden eşik kadar yana geçince, yön her değiştiğinde bir sayılır
+class Salinim {
+  constructor(h) { this.h = h; this.sayi = 0; this.yarimSayi = 0; this.durum = 'bekle'; this.y = null; this.yon = 0; this.sonTekrar = -1e9; }
+  isle(g, t) {
+    this.y = this.y == null ? g : this.y * 0.3 + g * 0.7; const o = { yeni: false, yarim: false };
+    const yon = this.y > this.h.esik ? 1 : this.y < -this.h.esik ? -1 : 0;
+    if (yon && yon !== this.yon) { this.yon = yon; if (t - this.sonTekrar >= MIN_TEKRAR_MS) { this.sayi++; o.yeni = true; this.sonTekrar = t; this.durum = 'ust'; } }
+    return o;
+  }
+}
+
 export class Sayac {
   // kuralAd: KURAL anahtarı · mod: 'birlikte' | 'ayri' (yalnız taraf: true kurallarda) · ek: { alttan }
   constructor(kuralAd, mod, ek) { this.ayar(kuralAd, mod, ek); }
@@ -145,7 +181,7 @@ export class Sayac {
     this.kuralAd = KURAL[kuralAd] ? kuralAd : 'diz'; this.ek = ek || {};
     this.h = Object.assign({}, KURAL[this.kuralAd], this.ek.alttan ? { alttan: true } : {});
     this.mod = this.h.taraf && mod === 'ayri' ? 'ayri' : 'birlikte';
-    this.m = this.mod === 'ayri' ? { l: new Makine(this.h), r: new Makine(this.h) } : { t: new Makine(this.h) };
+    this.m = this.mod === 'ayri' ? { l: new Makine(this.h), r: new Makine(this.h) } : { t: this.h.ozel === 'salinim' ? new Salinim(this.h) : new Makine(this.h) };
     this.hazir = false; this.kosulTamam = true; this.taban = {};
   }
   sifirla() { this.ayar(this.kuralAd, this.mod, this.ek); }
@@ -162,10 +198,11 @@ export class Sayac {
     const dinlenik = this.dinlenik;
     const olc = { l: null, r: null }; const gv = { l: 0, r: 0 }; let tek = null;
     if (h.ozel === 'acilma') {
-      // bilekler arası mesafenin omuz genişliğine oranı: 1 = eller önde, ~3,2 = kollar yana açık
-      if (['lOmuz', 'rOmuz', 'lBilek', 'rBilek'].every(var_)) {
-        const og = Math.abs(P('lOmuz').x - P('rOmuz').x) * en; const bg = Math.hypot((P('lBilek').x - P('rBilek').x) * en, P('lBilek').y - P('rBilek').y);
-        if (og > 0.04) tek = 180 - 180 * kis((bg / og - 1) / 2.2);
+      // iki nokta (bilek, diz) arası mesafenin taban (omuz, kalça) genişliğine oranı: 1 = yan yana, ~3,2 = açık
+      const nk = h.nokta || 'Bilek', tb = h.tabanN || 'Omuz';
+      if (['l' + tb, 'r' + tb, 'l' + nk, 'r' + nk].every(var_)) {
+        const uz = (a, b) => Math.hypot((P(a).x - P(b).x) * en, P(a).y - P(b).y); const og = uz('l' + tb, 'r' + tb);
+        if (og > 0.04) { const k = kis((uz('l' + nk, 'r' + nk) / og - 1) / (h.olcek || 2.2)); tek = h.kapali ? 180 * k : 180 - 180 * k; }
       }
     } else if (h.ozel === 'yukselme') {
       // kalçanın ayaktaki yüksekliğine göre yükselişi, uyluk boyuna oranla
@@ -173,8 +210,46 @@ export class Sayac {
       if (yl.length) {
         const ky = yl.reduce((a, s) => a + P(s + 'Kalca').y, 0) / yl.length; const uy = yl.reduce((a, s) => a + (P(s + 'Diz').y - P(s + 'Kalca').y), 0) / yl.length;
         const T = this.taban; if (dinlenik) { T.y = T.y == null ? ky : T.y * 0.97 + ky * 0.03; T.u = Math.max((T.u || 0) * 0.995, uy); }
-        if (T.y != null && T.u > 0.03) tek = 180 - 180 * kis((T.y - ky) / (0.6 * T.u));
+        if (T.y != null && T.u > 0.03) tek = 180 - 180 * kis((T.y - ky) / ((h.oran || 0.6) * T.u));
       }
+    } else if (h.ozel === 'bacakArasi') {
+      // iki uyluğun doğrultuları arasındaki açı (0 = bacaklar yan yana)
+      if (['lKalca', 'rKalca', 'lDiz', 'rDiz'].every(var_)) {
+        const yon = (s) => Math.atan2(P(s + 'Diz').y - P(s + 'Kalca').y, (P(s + 'Diz').x - P(s + 'Kalca').x) * en);
+        let a = Math.abs(yon('l') - yon('r')) * 180 / Math.PI; if (a > 180) a = 360 - a;
+        tek = 180 - 180 * kis(a / (h.tam || 45));
+      }
+    } else if (h.ozel === 'elYuk') {
+      // elin omuza göre yüksekliği, gövde boyuna oranla (yatarken de çalışsın diye gövde boyu iki boyutlu alınır)
+      const yl = ['l', 'r'].filter((s) => var_(s + 'Bilek') && var_(s + 'Omuz') && var_(s + 'Kalca'));
+      if (yl.length) {
+        const v = yl.reduce((a, s) => a + (P(s + 'Omuz').y - P(s + 'Bilek').y) / Math.max(0.05, Math.hypot((P(s + 'Omuz').x - P(s + 'Kalca').x) * en, P(s + 'Omuz').y - P(s + 'Kalca').y)), 0) / yl.length;
+        tek = 180 * kis((v - h.v0) / (h.v1 - h.v0));
+      }
+    } else if (h.ozel === 'silkme') {
+      // omuz çizgisi ile burun arası dikey mesafe, omuz genişliğine oranla; dinlenirkenki değere göre azalış
+      if (['lOmuz', 'rOmuz', 'burun'].every(var_)) {
+        const og = Math.hypot((P('lOmuz').x - P('rOmuz').x) * en, P('lOmuz').y - P('rOmuz').y);
+        if (og > 0.04) { const o = ((P('lOmuz').y + P('rOmuz').y) / 2 - P('burun').y) / og; const T = this.taban; if (dinlenik) T.o = T.o == null ? o : T.o * 0.97 + o * 0.03; if (T.o > 0.1) tek = 180 - 180 * kis((T.o - o) / (0.2 * T.o)); }
+      }
+    } else if (h.ozel === 'salinim') {
+      // ellerin omuz ortasından yana sapması, omuz genişliğinin yüzdesi (işaretli)
+      const el = ['l', 'r'].filter((s) => var_(s + 'Bilek'));
+      if (var_('lOmuz') && var_('rOmuz') && el.length) {
+        const og = Math.hypot((P('lOmuz').x - P('rOmuz').x) * en, P('lOmuz').y - P('rOmuz').y); const ex = el.reduce((a, s) => a + P(s + 'Bilek').x, 0) / el.length;
+        if (og > 0.04) tek = 100 * (ex - (P('lOmuz').x + P('rOmuz').x) / 2) * en / og;
+      }
+    } else if (h.ozel === 'onKol') {
+      // dış rotasyon: ön kolun dirsekten sapması, üst kol boyuna oranla. Ayakta yana (x), yan yatarken yukarı (y)
+      const orta = var_('lOmuz') && var_('rOmuz') ? (P('lOmuz').x + P('rOmuz').x) / 2 : null;
+      ['l', 'r'].forEach((s) => {
+        if (!['Omuz', 'Dirsek', 'Bilek'].every((x) => var_(s + x))) return;
+        const O = P(s + 'Omuz'), Dr = P(s + 'Dirsek'), B = P(s + 'Bilek'); const ust = Math.hypot((O.x - Dr.x) * en, O.y - Dr.y); if (ust < 0.03) return;
+        let r;
+        if (h.eksen === 'y') r = (Dr.y - B.y) / ust;
+        else { if (orta == null || Math.abs(B.y - Dr.y) > 0.6 * ust) return; r = (B.x - Dr.x) * en * (Dr.x >= orta ? 1 : -1) / ust; } // kol sarkıyorsa (çalışmayan kol) alınmaz
+        olc[s] = 180 * kis((h.r1 - r) / (h.r1 - h.r0)); gv[s] = Math.min(gor(O), gor(Dr), gor(B));
+      });
     } else {
       const u = UC[h.uc];
       ['l', 'r'].forEach((s) => {

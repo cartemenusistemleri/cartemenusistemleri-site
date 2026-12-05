@@ -3233,7 +3233,7 @@
   // sayma kuralları küçük bir dosya; model ve kütüphane (yaklaşık 21 MB) yalnız kamera açılınca yüklenir
   function kmModYukle() {
     if (km.mod) return Promise.resolve(km.mod);
-    if (!km.modSoz) { km.modSoz = import(kmKok() + 'sayac.js?v=4').then((m) => { km.mod = m; return m; }); km.modSoz.catch(() => { km.modSoz = null; }); }
+    if (!km.modSoz) { km.modSoz = import(kmKok() + 'sayac.js?v=5').then((m) => { km.mod = m; return m; }); km.modSoz.catch(() => { km.modSoz = null; }); }
     return km.modSoz;
   }
   // sesle söyleme: uygulama paketinde yerel sesli okuma eklentisi, tarayıcıda cihazın Türkçe sesi; ikisi de yoksa sessiz geçer
@@ -3293,10 +3293,14 @@
     const v = document.getElementById('kmVideo'); const c = document.getElementById('kmCizim');
     if (!v || !c || !km.model || !km.sayac || v.readyState < 2 || !v.videoWidth) return;
     if (v.currentTime === km.sonT || t - km.sonCik < 55) return; km.sonT = v.currentTime; km.sonCik = t; // en çok ~18 kare/sn
-    let r; try { r = km.model.detectForVideo(v, t); } catch (e) { return; }
+    // amut gibi baş aşağı hareketlerde görüntü modele 180° çevrilerek verilir; noktalar sonra geri çevrilir
+    const cev = !!km.sayac.h.cevir; let kay = v;
+    if (cev) { const k = km.cevK || (km.cevK = document.createElement('canvas')); if (k.width !== v.videoWidth) { k.width = v.videoWidth; k.height = v.videoHeight; } const x = k.getContext('2d'); x.setTransform(-1, 0, 0, -1, k.width, k.height); x.drawImage(v, 0, 0); kay = k; }
+    let r; try { r = km.model.detectForVideo(kay, t); } catch (e) { return; }
     km.kare++; if (t - km.kareT >= 1000) { km.fps = Math.round(km.kare * 1000 / (t - km.kareT)); km.kare = 0; km.kareT = t; }
     if (c.width !== v.videoWidth) { c.width = v.videoWidth; c.height = v.videoHeight; }
-    const lm = r && r.landmarks && r.landmarks[0]; let o = null;
+    let lm = r && r.landmarks && r.landmarks[0]; let o = null;
+    if (lm && cev) lm = lm.map((p) => ({ x: 1 - p.x, y: 1 - p.y, z: p.z, visibility: p.visibility }));
     if (lm) { km.sonGor = t; if (!km.bitti) o = km.sayac.isle(lm, v.videoWidth / v.videoHeight, t); }
     km.mod.ciz(c.getContext('2d'), lm || null, c.width, c.height, km.on, !!(o ? o.hazir : km.sayac.hazir));
     const h = km.sayac.h; const tf = km.sayac.taraflar;

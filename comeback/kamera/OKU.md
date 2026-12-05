@@ -10,3 +10,8 @@
   **Tek değişiklik:** kütüphane dakikada bir `odml.pa.googleapis.com/v1/log` adresine kullanım kaydı (protobuf: süreler, görev türü) gönderiyordu; `Sh` sınıfı kapatıldı, adres `about:blank` yapıldı. Kütüphane güncellenirse bu değişiklik yeniden yapılmalı ve tarayıcıda ağ istekleri kontrol edilmeli.
 - `pose_landmarker_lite.task` — MediaPipe Pose Landmarker Lite (float16). SHA-256 `59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a`; storage.googleapis.com'a erişim olmadığı için iki ayrı npm paketinden (pose-landmarker-react-native 0.1.0, @yosefsabag/mediapipe-pose 0.5.3) alındı, ikisi bayt bayt aynı.
 - Görüntü telefonda işlenir; kare kaydedilmez, saklanmaz, gönderilmez. Dosyalar uygulamanın içinde, internetten indirilmez.
+
+## İkinci tur kuralları (5 Aralık 2026, sayac.js ?v=5)
+
+17 kurala 19 kural eklendi (toplam 36): makineler (`bacakIt`, `bacakBuk`, `bacakUzat`, `dizAc`, `dizKapa`), kablolar (`kolIndir`, `kapanma`, `karin`, `bacakAc`), yatarak (`pullover`, `yatarakEl`), küçük hareketler (`silkme`: omuz–burun mesafesi, `topuk`: kalçanın birkaç santim yükselişi), dönme (`donus`: ellerin sağa sola gidişi, `yukaridanAsagi`: elin yüksekliği, `disRot`, `disRotYan`), yerde (`kalcaUzat`) ve `amut` (görüntü modele 180° çevrilerek verilir; `cevir`).
+Harita: 202 hareketten 36 rahat, 117 denenecek, 37 süreli, 12 okunamaz. İkinci tur kurallarının hiçbiri gerçek kamerayla denenmedi; eşikler yapay noktalarla sınandı (`.github/comeback-test/kamera-birim.mjs`, 69 sınama).
