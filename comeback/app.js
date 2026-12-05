@@ -3116,6 +3116,99 @@
       '<div id="rbListe">' + rbListe() + '</div>';
   }
   let rbGeri = '';
+  /* ---------- kamerayla tekrar sayma (gizli deneme ekranı) ----------
+     Görüntü telefonda işlenir; kare kaydedilmez, saklanmaz, hiçbir yere gönderilmez.
+     Model ve kütüphane uygulamanın içinde: comeback/kamera/. Giriş: Yönetim → Kamera denemesi ya da sürüm yazısına 5 kez dokun. */
+  const KM_KEY = 'comeback:kamera-deneme';
+  const KM_HAREKET = [['squat', 'Squat'], ['sinav', 'Şınav'], ['curl', 'Dambıl curl']];
+  const km = { tur: 'squat', hedef: 10, akis: null, on: true, model: null, islemci: '', sayac: null, mod: null, dongu: 0, sonT: -1, kare: 0, kareT: 0, fps: 0, sonGor: 0, durdu: false, bitti: null, hata: '', yuk: false, tamam: false };
+  const kmKayitlar = () => { try { return JSON.parse(localStorage.getItem(KM_KEY) || '[]'); } catch (e) { return []; } };
+  const kmKayitYaz = (l) => { try { localStorage.setItem(KM_KEY, JSON.stringify(l.slice(-200))); } catch (e) { /* yok */ } };
+  const kmKok = () => new URL('kamera/', location.href.split('#')[0].replace(/[^/]*$/, '')).href;
+  function kmDur() {
+    cancelAnimationFrame(km.dongu); km.dongu = 0;
+    if (km.akis) { km.akis.getTracks().forEach((t) => t.stop()); km.akis = null; }
+  }
+  async function kmAc() {
+    km.hata = ''; km.yuk = true; km.bitti = null; render(); sesHazirla();
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw Object.assign(new Error('yok'), { name: 'Desteklenmiyor' });
+      const [akis, mod] = await Promise.all([
+        navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: km.on ? 'user' : 'environment', width: { ideal: 640 }, height: { ideal: 480 } } }),
+        km.mod ? Promise.resolve(km.mod) : import(kmKok() + 'sayac.js?v=1')
+      ]);
+      km.mod = mod; km.akis = akis;
+      if (!km.model) { const m = await mod.modelYukle(kmKok()); km.model = m.lm; km.islemci = m.islemci; }
+      if (!km.sayac) km.sayac = new mod.Sayac(km.tur);
+      km.yuk = false; km.sonGor = performance.now(); km.tamam = false; render(); kmBagla();
+    } catch (e) {
+      kmDur(); km.yuk = false;
+      km.hata = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'Kamera izni yok. Telefonun ayarlarından izin verebilirsin; elle giriş her zaman çalışır.'
+        : e && e.name === 'Desteklenmiyor' ? 'Bu cihazda kamera açılamıyor.' : e && e.name === 'NotFoundError' ? 'Kamera bulunamadı.' : 'Sayaç açılamadı: ' + String((e && e.message) || e).slice(0, 120);
+      render();
+    }
+  }
+  // ekran yeniden çizilince görüntüyü yeni öğeye bağla ve döngüyü sürdür
+  function kmBagla() {
+    const v = document.getElementById('kmVideo'); if (!v || !km.akis) return;
+    if (v.srcObject !== km.akis) { v.srcObject = km.akis; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+    if (!km.dongu) km.dongu = requestAnimationFrame(kmKare);
+  }
+  function kmKare() {
+    km.dongu = requestAnimationFrame(kmKare);
+    const v = document.getElementById('kmVideo'); const c = document.getElementById('kmCizim');
+    if (!v || !c || !km.model || v.readyState < 2 || !v.videoWidth) return;
+    if (v.currentTime === km.sonT) return; km.sonT = v.currentTime;
+    const t = performance.now(); let r;
+    try { r = km.model.detectForVideo(v, t); } catch (e) { return; }
+    km.kare++; if (t - km.kareT >= 1000) { km.fps = Math.round(km.kare * 1000 / (t - km.kareT)); km.kare = 0; km.kareT = t; }
+    if (c.width !== v.videoWidth) { c.width = v.videoWidth; c.height = v.videoHeight; }
+    const lm = r && r.landmarks && r.landmarks[0];
+    let o = null;
+    if (lm) { km.sonGor = t; if (!km.bitti) o = km.sayac.isle(lm, v.videoWidth / v.videoHeight, t); }
+    km.mod.ciz(c.getContext('2d'), lm || null, c.width, c.height, km.on, !!(o ? o.hazir : km.sayac.hazir));
+    const sayiEl = document.getElementById('kmSayi'); const durumEl = document.getElementById('kmDurum'); const bilgiEl = document.getElementById('kmBilgi');
+    if (o && o.yeni && sayiEl) {
+      sayiEl.textContent = o.sayi; sayiEl.classList.remove('vur'); void sayiEl.offsetWidth; sayiEl.classList.add('vur');
+      if (o.sayi === km.hedef && !km.tamam) { km.tamam = true; if (sesTur() !== 'yok') bip('zil'); const k = document.getElementById('kmSahne'); if (k) k.classList.add('tamam'); }
+    }
+    if (durumEl) {
+      const d = km.bitti ? '' : !lm ? (t - km.sonGor > 5000 ? 'Saymakta zorlandım. Işığı ya da açıyı değiştirmeyi dene.' : 'Telefonu yasla. 2–3 adım geri çekil.') : !(o && o.hazir) ? 'Tüm vücudun görünsün.' : km.sayac.durum === 'bekle' ? 'Hazır. Başla.' : '';
+      if (durumEl.textContent !== d) durumEl.textContent = d;
+    }
+    if (bilgiEl) bilgiEl.textContent = km.fps + ' kare/sn · ' + km.islemci + (o && o.aci != null ? ' · açı ' + Math.round(o.aci) + '° · ' + o.durum : '');
+  }
+  function ekranKameraDeneme() {
+    const H = km.mod ? km.mod.HAREKET : null; const ac = !!km.akis;
+    const kayit = kmKayitlar();
+    const ozet = KM_HAREKET.map((x) => { const l = kayit.filter((k) => k.tur === x[0]); if (!l.length) return ''; const tam = l.filter((k) => k.sayilan === k.gercek).length; const bir = l.filter((k) => Math.abs(k.sayilan - k.gercek) <= 1).length; const fps = Math.round(l.reduce((a, k) => a + (k.fps || 0), 0) / l.length);
+      return '<li><b>' + x[1] + '</b><span class="num">' + l.length + ' set · tam doğru %' + Math.round(tam * 100 / l.length) + ' · en çok 1 fark %' + Math.round(bir * 100 / l.length) + ' · ' + fps + ' kare/sn</span></li>'; }).join('');
+    const sahne = ac ? '<div class="km-sahne' + (km.tamam ? ' tamam' : '') + '" id="kmSahne"><video id="kmVideo" class="' + (km.on ? 'ayna' : '') + '" autoplay playsinline muted></video><canvas id="kmCizim" class="' + '' + '" aria-hidden="true"></canvas>' +
+      '<p class="km-durum" id="kmDurum" aria-live="polite"></p><div class="km-sayi-kap"><b class="km-sayi num" id="kmSayi">' + (km.sayac ? km.sayac.sayi : 0) + '</b><span class="km-hedef num">/ ' + km.hedef + '</span></div></div>' +
+      '<p class="km-bilgi num" id="kmBilgi">yükleniyor</p>' : '';
+    const bitti = km.bitti ? '<div class="t genis km-bitti"><span class="k">Set bitti</span><b class="km-soru">Sayılan ' + km.bitti.sayilan + '. Gerçekte kaç yaptın?</b>' +
+      '<div class="km-adim"><button class="yuvarlak" data-act="km-gercek" data-d="-1" aria-label="Bir azalt">−</button><b class="num" id="kmGercek">' + km.bitti.gercek + '</b><button class="yuvarlak" data-act="km-gercek" data-d="1" aria-label="Bir artır">+</button></div>' +
+      '<div class="satir" style="gap:8px"><button class="btn ana kucuk" data-act="km-kaydet" style="flex:1">' + (km.bitti.gercek === km.bitti.sayilan ? 'Doğru.' : 'Kaydet') + '</button><button class="btn cerceve kucuk" data-act="km-at">Kaydetme</button></div></div>' : '';
+    return ust(geri('#/profil'), '<span class="alt">Deneme</span>') +
+      '<h1 class="baslik">Tekrar sayacı<span class="nokta">.</span></h1>' +
+      '<p class="ik km-not">Deneme ekranı. Görüntü telefonunda işlenir; kaydedilmez, hiçbir yere gönderilmez.</p>' +
+      '<div class="yatay" role="group" aria-label="Hareket">' + KM_HAREKET.map((x) => '<button class="hap" data-act="km-tur" data-tur="' + x[0] + '" aria-pressed="' + (km.tur === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
+      (H && H[km.tur] ? '<p class="ik km-ipucu">' + esc(H[km.tur].ipucu) + '</p>' : '') +
+      '<div class="izgara">' +
+      (ac ? '<div class="genis">' + sahne + '</div>' + bitti +
+        (km.bitti ? '' : '<div class="satir genis km-dugmeler"><button class="btn cerceve kucuk" data-act="km-sifirla">Sıfırla</button><button class="btn cerceve kucuk" data-act="km-cevir">Çevir</button><button class="btn ana kucuk" data-act="km-bitir">Seti bitir</button></div>') +
+        '<div class="t genis km-hedef-kutu"><span class="k">Hedef tekrar</span><div class="km-adim"><button class="yuvarlak" data-act="km-hedef" data-d="-1" aria-label="Hedefi azalt">−</button><b class="num">' + km.hedef + '</b><button class="yuvarlak" data-act="km-hedef" data-d="1" aria-label="Hedefi artır">+</button></div></div>' +
+        '<button class="metin-btn genis" data-act="km-kapat" style="color:var(--ikincil)">Kamerayı kapat</button>'
+      : '<div class="t genis km-izin"><span class="k">Kamera</span><b>Kamera yalnız tekrarlarını saymak için açılır. Görüntü telefonundan çıkmaz.</b><span class="ik">Telefonu yasla, 2–3 adım geri çekil. Sayılan tekrarı set sonunda sen onaylarsın.</span>' +
+        (km.hata ? '<span class="ik" style="color:var(--hata)">' + esc(km.hata) + '</span>' : '') +
+        '<button class="btn ana" data-act="km-ac"' + (km.yuk ? ' disabled' : '') + '>' + (km.yuk ? 'Açılıyor…' : 'Kamerayı aç') + '</button></div>') +
+      '<div class="t genis km-kayit"><div class="satir"><span class="k">Deneme kayıtları</span>' + (kayit.length ? '<span class="ik num">' + kayit.length + ' set</span>' : '') + '</div>' +
+        (ozet ? '<ul class="km-ozet">' + ozet + '</ul>' : '<span class="ik">Her setten sonra gerçek tekrar sayısını gir; doğruluk burada birikir. Hareket başına 3 set × 10 tekrar, iki farklı ışıkta.</span>') +
+        (kayit.length ? '<div class="satir" style="gap:8px;justify-content:flex-start"><button class="btn cerceve kucuk" data-act="km-kopyala">Sonuçları kopyala</button><button class="metin-btn kucuk-metin" data-act="km-temizle" style="color:var(--ikincil)">' + (km.silOnay ? 'Emin misin? Tekrar bas' : 'Temizle') + '</button></div>' : '') + '</div>' +
+      '</div>';
+  }
+  let kmTik = 0, kmTikZ = 0;
+  document.addEventListener('visibilitychange', () => { if (document.hidden && km.akis) { kmDur(); km.bitti = null; if (/^#\/deneme\/kamera/.test(location.hash)) render(); } });
   function ekranHareketSayfa(id) {
     const h = K.HAREKET[id]; const d = D.HAREKET[id];
     if (!h || !d) return ust(geri(hareketDonus || '#/antrenman'), '<span class="alt">Hareket</span>') + '<h1 class="baslik">Hareket bulunamadı<span class="nokta">.</span></h1><div class="izgara">' + bosEkran('Bu hareket kütüphanede yok', 'Adı değişmiş ya da kaldırılmış olabilir. Kayıtların duruyor.', '<a class="btn ana kucuk" href="#/antrenman">Antrenmana dön' + IK.ok + '</a>') + '</div>';
@@ -5281,7 +5374,8 @@
       mSatir('#/gorus', 'gorus', 'Yardım ve görüş', 'Sorun, hata, öneri · hepsini okuyoruz'),
       mSatir('gizlilik.html', 'gizlilik', 'Gizlilik', 'Hangi veriyi neden saklıyoruz'),
       mSatir('kosullar.html', 'kosul', 'Kullanım koşulları', 'Kurallar, devam kuralı, sorumluluklar'),
-      hesap && hesap.rol === 'admin' ? mSatir('#/yonetim', 'yonetim', 'Yönetim', 'Yalnızca sen görürsün', 'koyu') : ''
+      hesap && hesap.rol === 'admin' ? mSatir('#/yonetim', 'yonetim', 'Yönetim', 'Yalnızca sen görürsün', 'koyu') : '',
+      hesap && hesap.rol === 'admin' ? mSatir('#/deneme/kamera', 'program', 'Kamera denemesi', 'Tekrar sayacı · yalnızca sen görürsün') : ''
     ]) + '<p class="mn-soz genis">Make the COMEBACK<span class="nokta">.</span></p>';
     return '';
   }
@@ -5302,7 +5396,7 @@
       mGrup('', MENU_KAT.map((k) => mSatir('#/menu/' + k[0], k[2], k[1], k[3]))) +
       '</div>' + surumNot();
   }
-  const surumNot = () => '<p class="surum-not">COMEBACK. · sürüm ' + uygSurum + '</p>';
+  const surumNot = () => '<p class="surum-not" data-act="surum-tik">COMEBACK. · sürüm ' + uygSurum + '</p>';
   // Hesap ayarları: şifre ve e-posta değiştirme (tek seferde biri açık)
   let hesapForm = ''; let hfMesaj = '';
   function hesapDegisKutu() {
@@ -5669,6 +5763,7 @@
     const yol = (location.hash.slice(1) || '/').split('?')[0];
     const parca = yol.split('/').filter(Boolean);
     if (parca[0] !== 'hareket') hareketDonus = location.hash || '#/';
+    if (km.akis && !(parca[0] === 'deneme' && parca[1] === 'kamera')) { kmDur(); km.bitti = null; }
     if (parca[0] !== 'hareketler' && parca[0] !== 'hareket') rbGeri = location.hash || '#/';
     if (hesap) {
       const a0 = parca[0], b0 = parca[1] || ''; let yeniYol = '';
@@ -5698,6 +5793,7 @@
     else if (parca[0] === 'katil' && parca[1] && hesap) { html = ekranGrupDavet(parca[1].slice(0, 8).toUpperCase()); sekme = 'profil'; }
     else if (parca[0] === 'hareket' && parca[1] && (hesap || cevrimdisi)) html = ekranHareketSayfa(decodeURIComponent(parca[1]));
     else if (parca[0] === 'hareketler' && (hesap || cevrimdisi)) html = ekranHareketRehberi();
+    else if (parca[0] === 'deneme' && parca[1] === 'kamera') html = ekranKameraDeneme();
     else if (parca[0] === 'basvuru' && !hesap) html = ekranKurulum(true);
     else if (parca[0] === 'topluluk' && parca[1] === 'rehber' && !hesap) html = ekranRehber(parca[2]);
     else if (!acik) { html = ekranKarsilama(); parca.length = 0; }
@@ -5818,6 +5914,7 @@
     ekranKilit();
     noktaSon();
     canliCiz();
+    if (km.akis) kmBagla();
 
     // hareket: yalnızca sayfa değişince
     const rota = parca.join('/');
@@ -6044,6 +6141,19 @@
       s.textContent = Math.max(2, Math.min(6, parseInt(s.textContent, 10) + parseInt(el.dataset.yon, 10)));
     },
     gunsec(el) { secilenGun = el.dataset.id; degisAcik = null; render(); },
+    'surum-tik'() { const t = Date.now(); kmTik = t - kmTikZ < 1500 ? kmTik + 1 : 1; kmTikZ = t; if (kmTik >= 5) { kmTik = 0; git('#/deneme/kamera'); } },
+    'km-ac'() { kmAc(); },
+    'km-kapat'() { kmDur(); km.bitti = null; render(); },
+    'km-tur'(el) { km.tur = el.dataset.tur; km.bitti = null; km.tamam = false; if (km.sayac) km.sayac.ayar(km.tur); const sY = window.scrollY; render(); window.scrollTo(0, sY); kmBagla(); },
+    'km-sifirla'() { if (km.sayac) km.sayac.sifirla(); km.tamam = false; km.bitti = null; const sY = window.scrollY; render(); window.scrollTo(0, sY); kmBagla(); },
+    'km-cevir'() { km.on = !km.on; kmDur(); kmAc(); },
+    'km-hedef'(el) { km.hedef = Math.max(1, Math.min(50, km.hedef + (+el.dataset.d || 0))); const sY = window.scrollY; render(); window.scrollTo(0, sY); kmBagla(); },
+    'km-bitir'() { if (!km.sayac) return; km.bitti = { sayilan: km.sayac.sayi, gercek: km.sayac.sayi }; const sY = window.scrollY; render(); window.scrollTo(0, sY); kmBagla(); },
+    'km-gercek'(el) { if (!km.bitti) return; km.bitti.gercek = Math.max(0, Math.min(99, km.bitti.gercek + (+el.dataset.d || 0))); const sY = window.scrollY; render(); window.scrollTo(0, sY); kmBagla(); },
+    'km-kaydet'() { if (!km.bitti) return; const l = kmKayitlar(); l.push({ t: Date.now(), tur: km.tur, sayilan: km.bitti.sayilan, gercek: km.bitti.gercek, fps: km.fps, islemci: km.islemci, kamera: km.on ? 'on' : 'arka', cihaz: navigator.userAgent.slice(0, 160) }); kmKayitYaz(l); km.bitti = null; km.tamam = false; if (km.sayac) km.sayac.sifirla(); const sY = window.scrollY; render(); window.scrollTo(0, sY); kmBagla(); },
+    'km-at'() { km.bitti = null; km.tamam = false; if (km.sayac) km.sayac.sifirla(); const sY = window.scrollY; render(); window.scrollTo(0, sY); kmBagla(); },
+    'km-kopyala'() { const l = kmKayitlar(); const m = l.map((k) => new Date(k.t).toLocaleString('tr-TR') + ' · ' + k.tur + ' · sayılan ' + k.sayilan + ' · gerçek ' + k.gercek + ' · ' + k.fps + ' kare/sn · ' + k.islemci + ' · ' + k.kamera + ' kamera').join('\n') + '\n' + (l[0] ? l[l.length - 1].cihaz : ''); try { navigator.clipboard.writeText(m).then(() => toast('Sonuçlar kopyalandı.'), () => toast('Kopyalanamadı.')); } catch (e) { toast('Kopyalanamadı.'); } },
+    'km-temizle'() { if (!km.silOnay) { km.silOnay = true; render(); kmBagla(); setTimeout(() => { km.silOnay = false; }, 4000); return; } km.silOnay = false; kmKayitYaz([]); render(); kmBagla(); },
     'rb-bolge'(el) { rbBolge = rbBolge === el.dataset.deger && el.closest('.yatay') ? '' : el.dataset.deger; render(); if (!el.closest('.yatay')) window.scrollTo(0, 0); },
     'rb-ekip'(el) { rbEkip = el.dataset.deger; render(); },
     'rb-temizle'() { rbAra = ''; rbBolge = ''; rbEkip = ''; render(); },

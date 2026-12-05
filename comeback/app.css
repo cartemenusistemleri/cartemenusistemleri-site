@@ -3106,3 +3106,36 @@ a.rb-satir:active{background:color-mix(in srgb,var(--murekkep) 5%,transparent)}
 .rb-sev{font-size:12px;font-weight:700}
 .rb-not{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--kobalt);margin-left:7px;vertical-align:3px}
 .rb-kart{margin:0 0 2px}
+/* 5 Aralık: kamerayla tekrar sayma (deneme) */
+.km-not{margin:-6px 4px 2px;line-height:1.45}
+.km-ipucu{margin:2px 4px 0;line-height:1.45}
+.km-izin{gap:10px}
+.km-izin b{font-size:17px;line-height:1.35}
+.km-sahne{position:relative;overflow:hidden;border-radius:28px;background:#08080A;aspect-ratio:3/4;max-height:68dvh;width:100%;transition:box-shadow .3s ease}
+.km-sahne video,.km-sahne canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.km-sahne video{opacity:.38;filter:saturate(.6)}
+.km-sahne video.ayna{transform:scaleX(-1)}
+.km-durum{position:absolute;left:16px;right:16px;top:14px;margin:0;font-size:15px;font-weight:800;line-height:1.35;color:#F3F1EC;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.km-durum:empty{display:none}
+.km-sayi-kap{position:absolute;left:0;right:0;bottom:14px;display:flex;align-items:baseline;justify-content:center;gap:8px;pointer-events:none}
+.km-sayi{font-size:min(36vw,170px);font-weight:900;letter-spacing:-.05em;line-height:.9;color:#F3F1EC;text-shadow:0 4px 30px rgba(46,75,255,.55)}
+.km-sayi.vur{animation:kmVur .32s cubic-bezier(.23,1,.32,1)}
+@keyframes kmVur{from{transform:scale(1.12);color:#7D90FF}to{transform:none}}
+.km-hedef{font-size:22px;font-weight:800;color:rgba(243,241,236,.6)}
+.km-sahne.tamam{box-shadow:inset 0 0 0 4px var(--limon)}
+.km-sahne.tamam .km-sayi{color:var(--limon);text-shadow:none}
+.km-bilgi{margin:6px 4px 0;font-size:12px;font-weight:700;color:var(--ikincil)}
+.km-dugmeler{gap:8px}
+.km-dugmeler .btn{flex:1;padding:0 10px}
+.km-adim{display:flex;align-items:center;gap:18px}
+.km-adim b{min-width:42px;text-align:center;font-size:28px;font-weight:900}
+.km-adim .yuvarlak{border:0;background:var(--zemin);font:inherit;font-size:22px;font-weight:800;color:var(--murekkep);cursor:pointer}
+.km-hedef-kutu{flex-direction:row;align-items:center;justify-content:space-between}
+.km-bitti{gap:12px}
+.km-soru{font-size:19px;font-weight:900;letter-spacing:-.02em;line-height:1.3}
+.km-kayit{gap:10px}
+.km-ozet{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.km-ozet li{display:flex;flex-direction:column;gap:2px}
+.km-ozet li span{font-size:13px;color:var(--ikincil)}
+body.az-hareket .km-sayi.vur{animation:none}
+@media (prefers-reduced-motion:reduce){.km-sayi.vur{animation:none}}
