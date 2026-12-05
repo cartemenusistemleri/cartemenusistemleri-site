@@ -1476,6 +1476,7 @@
     const tum = okuListe(); const l = okuKat === 'hepsi' ? tum : tum.filter((x) => x.grup === okuKat);
     return ust(grindLogo) + (grindAktif ? grBaslik('oku') : '<h1 class="baslik">Oku<span class="nokta">.</span></h1>' + sosSekme('oku')) +
       '<div class="yatay" role="group" aria-label="Konu">' + OKU_KAT.map((k) => '<button class="hap" data-act="oku-kat" data-k="' + k[0] + '" aria-pressed="' + (okuKat === k[0]) + '">' + k[1] + '</button>').join('') + '</div>' +
+      '<a class="t gr-oku-satir rb-kart" href="#/hareketler"><span class="yigin" style="gap:2px"><b>Hareket rehberi</b><span class="ik num">' + rbTum().length + ' hareket: nasıl yapılır, çalışan kaslar</span></span>' + IK.ok + '</a>' +
       '<div class="yigin" style="gap:12px">' + (l.length ? l.map((x) => '<a class="t gr-mk" href="' + x.href + '"><span class="k">' + esc(x.ust) + '</span><b>' + esc(x.baslik) + '</b><span class="ik">' + esc(x.ozet) + '</span></a>').join('') : bosEkran('Bu konuda yazı yok', 'Başka bir konu seç.')) + '</div>' + kaynakKutu(null);
   }
   // Dayandığımız kaynaklar: önce bu programın kuralları, altında konu konu bütün liste (kutuphane.js → KAYNAK)
@@ -3000,6 +3001,7 @@
     tam: '<circle cx="110" cy="100" r="70"/><path d="M20 100h180M110 10v180"/><circle cx="110" cy="100" r="28"/>'
   };
   const AK_IK = {
+    rehber: '<path d="M5 4.5h9a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h9"/>',
     zor: '<path d="M12 3v4M12 17v4M5 12H3M21 12h-2"/><circle cx="12" cy="12" r="5"/>',
     duzen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
     paylas: '<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6h14v-6"/>',
@@ -3027,6 +3029,7 @@
         mSat('zor', 'Bugün zor · 20 dk', { act: 'basla', ek: ' data-id="' + sg.id + '" data-kisa="1"' }) +
         mSat('duzen', 'Programı düzenle', { href: '#/program' }) +
         mSat('paylas', 'Bu günü paylaş', { act: 'as-ac', ek: ' data-tur="gun-paylas" data-id="' + sg.id + '"' }) +
+        mSat('rehber', 'Hareket rehberi', { href: '#/hareketler' }) +
         mSat('gecmis', 'Geçmiş', { href: '#/gecmis' }) +
       '</div></div>';
     const detay = '<div class="ak-detay"><div class="ak-detay-ic"><div class="liste-ust"><span class="k num">' + sg.hareketler.length + ' hareket</span><button class="metin-btn kucuk-metin" data-act="degis-mod" aria-pressed="' + degisMod + '">' + (degisMod ? 'Bitti' : 'Değiştir') + '</button></div><div class="liste">' + sg.hareketler.map((x, i) => {
@@ -3086,6 +3089,33 @@
     const son = nk[nk.length - 1];
     return '<svg class="hs-grafik" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Tahmini en iyi tekrar ' + sayi(v[0], 1) + ' kg’dan ' + sayi(v[v.length - 1], 1) + ' kg’a"><path d="' + yol + ' L' + son[0].toFixed(1) + ' ' + (H - P) + ' L' + P + ' ' + (H - P) + 'Z" class="alan"/><path d="' + yol + '" class="cizgi"/><circle cx="' + son[0].toFixed(1) + '" cy="' + son[1].toFixed(1) + '" r="4.5" class="uc"/></svg>';
   }
+  // Hareket rehberi: kütüphanedeki bütün hareketler; ara, bölgeye ve ekipmana göre süz, her birinin sayfasını aç
+  let rbAra = ''; let rbBolge = ''; let rbEkip = '';
+  const rbTum = () => Object.keys(K.HAREKET).map((id) => K.HAREKET[id]).filter((h) => D.HAREKET[h.id]);
+  function rbListe() {
+    const sozcuk = normal(rbAra).split(' ').filter(Boolean); const bol = PBOLGE.find((b) => b[0] === rbBolge);
+    const l = rbTum().filter((h) => !bol || bol[2].indexOf(h.kalip) >= 0).filter((h) => !rbEkip || ekipUyar(h, rbEkip))
+      .filter((h) => !sozcuk.length || sozcuk.every((w) => hAra(h).indexOf(w) >= 0))
+      .sort((a, b) => (a.seviye || 1) - (b.seviye || 1) || a.ad.localeCompare(b.ad, 'tr'));
+    if (!rbAra && !rbBolge) {
+      const say = (b) => rbTum().filter((h) => b[2].indexOf(h.kalip) >= 0 && (!rbEkip || ekipUyar(h, rbEkip))).length;
+      return '<div class="pd-kat">' + PBOLGE.map((b) => '<button type="button" class="pd-kat-k" data-act="rb-bolge" data-deger="' + b[0] + '"><b>' + esc(b[1]) + '</b><span class="num">' + say(b) + ' hareket</span>' + IK.ok + '</button>').join('') + '</div>';
+    }
+    const satir = (h) => '<a class="pd-sec rb-satir" href="#/hareket/' + encodeURIComponent(h.id) + '"><span class="yigin"><b>' + esc(h.ad) + (hNot(h.id) ? '<i class="rb-not" aria-label="notun var"></i>' : '') + '</b><span class="ik">' + (h.tr ? esc(h.tr) + ' · ' : '') + esc(D.HAREKET[h.id].kas || 'Kondisyon') + ' · ' + h.ekipman.map((e) => K.EKIPMAN[e]).join(', ') + '</span></span>' +
+      '<span class="rb-sag">' + (SEVIYE_AD[h.seviye] ? '<span class="rb-sev">' + SEVIYE_AD[h.seviye] + '</span>' : '') + OK_SAG + '</span></a>';
+    return '<div class="satir pd-sonuc"><span class="ik num">' + l.length + ' hareket</span>' + (rbAra || rbBolge || rbEkip ? '<button class="metin-btn kucuk-metin" data-act="rb-temizle">Filtreleri temizle</button>' : '') + '</div>' +
+      '<div class="t" style="padding:4px 12px">' + (l.length ? l.map(satir).join('') : '<div style="padding:8px 0">' + bosEkran('Bu filtrelerde hareket yok', 'Bir filtreyi kaldır; aradığın hâlâ yoksa Görüş bildir’den yaz, ekleyelim.', '<button class="btn cerceve kucuk" data-act="rb-temizle">Filtreleri temizle</button>') + '</div>') + '</div>';
+  }
+  function ekranHareketRehberi() {
+    const n = rbTum().length;
+    return ust(geri(rbGeri || '#/'), '<span class="alt">Hareket rehberi</span>') +
+      '<h1 class="baslik">Hareketler<span class="nokta">.</span></h1><p class="ik rb-alt num">' + n + ' hareket. Nasıl yapılır, hangi kası çalıştırır, hangi ekipmanla.</p>' +
+      '<label class="t rb-ara" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="rbAra" type="search" autocomplete="off" placeholder="Hareket, kas ya da ekipman ara" value="' + esc(rbAra) + '" aria-label="Hareket ara"></label>' +
+      '<div class="yatay" role="group" aria-label="Bölge">' + [['', 'Hepsi']].concat(PBOLGE.map((b) => [b[0], b[1]])).map((b) => '<button class="hap" data-act="rb-bolge" data-deger="' + b[0] + '" aria-pressed="' + (rbBolge === b[0]) + '">' + esc(b[1]) + '</button>').join('') + '</div>' +
+      '<div class="yatay" role="group" aria-label="Ekipman">' + PEKIP.map((e) => '<button class="hap" data-act="rb-ekip" data-deger="' + e[0] + '" aria-pressed="' + (rbEkip === e[0]) + '">' + esc(e[1]) + '</button>').join('') + '</div>' +
+      '<div id="rbListe">' + rbListe() + '</div>';
+  }
+  let rbGeri = '';
   function ekranHareketSayfa(id) {
     const h = K.HAREKET[id]; const d = D.HAREKET[id];
     if (!h || !d) return ust(geri(hareketDonus || '#/antrenman'), '<span class="alt">Hareket</span>') + '<h1 class="baslik">Hareket bulunamadı<span class="nokta">.</span></h1><div class="izgara">' + bosEkran('Bu hareket kütüphanede yok', 'Adı değişmiş ya da kaldırılmış olabilir. Kayıtların duruyor.', '<a class="btn ana kucuk" href="#/antrenman">Antrenmana dön' + IK.ok + '</a>') + '</div>';
@@ -5239,6 +5269,7 @@
       hesap && hesap.rol === 'koc' && !hesap.hocaBelge ? mSatir('#/hoca-ol', 'kosul', 'Belgeni yükle', 'Son gün ' + hbSonGun(), 'koyu') : '',
       hesap && (hesap.rol === 'uye') ? mSatir('#/hoca-ol', 'ogrenci', 'Hoca ol', 'Belgeni yükle, doğrulanmış hoca ol') : '',
       mSatir(hesap ? '#/g/oku' : '#/topluluk/rehber', 'plan', hesap ? 'Oku' : 'Rehber', hesap ? 'Kısa yazılar: antrenman, beslenme, kas grupları' : 'Her kas grubu için kısa yazılar'),
+      mSatir('#/hareketler', 'program', 'Hareket rehberi', 'Bütün hareketler: nasıl yapılır, çalışan kaslar'),
       hesap ? mSatir('#/ayar/topluluk', 'gizlilik', 'Akışta kim görsün', (GORUNUR.find((x) => x[0] === akisAyar()) || ['', ''])[1]) : ''
     ]) + hocaKutu().replace('class="t h130"', 'class="t genis"');
     if (kat === 'uygulama') return mGrup('', [
@@ -5638,6 +5669,7 @@
     const yol = (location.hash.slice(1) || '/').split('?')[0];
     const parca = yol.split('/').filter(Boolean);
     if (parca[0] !== 'hareket') hareketDonus = location.hash || '#/';
+    if (parca[0] !== 'hareketler' && parca[0] !== 'hareket') rbGeri = location.hash || '#/';
     if (hesap) {
       const a0 = parca[0], b0 = parca[1] || ''; let yeniYol = '';
       if (a0 === 'topluluk') {
@@ -5665,6 +5697,7 @@
     else if (parca[0] === 'katil' && parca[1] && !hesap) { try { sessionStorage.setItem('cb-grup-kod', parca[1].slice(0, 8)); } catch (e) { /* yok */ } html = ekranGiris(); }
     else if (parca[0] === 'katil' && parca[1] && hesap) { html = ekranGrupDavet(parca[1].slice(0, 8).toUpperCase()); sekme = 'profil'; }
     else if (parca[0] === 'hareket' && parca[1] && (hesap || cevrimdisi)) html = ekranHareketSayfa(decodeURIComponent(parca[1]));
+    else if (parca[0] === 'hareketler' && (hesap || cevrimdisi)) html = ekranHareketRehberi();
     else if (parca[0] === 'basvuru' && !hesap) html = ekranKurulum(true);
     else if (parca[0] === 'topluluk' && parca[1] === 'rehber' && !hesap) html = ekranRehber(parca[2]);
     else if (!acik) { html = ekranKarsilama(); parca.length = 0; }
@@ -6011,6 +6044,9 @@
       s.textContent = Math.max(2, Math.min(6, parseInt(s.textContent, 10) + parseInt(el.dataset.yon, 10)));
     },
     gunsec(el) { secilenGun = el.dataset.id; degisAcik = null; render(); },
+    'rb-bolge'(el) { rbBolge = rbBolge === el.dataset.deger && el.closest('.yatay') ? '' : el.dataset.deger; render(); if (!el.closest('.yatay')) window.scrollTo(0, 0); },
+    'rb-ekip'(el) { rbEkip = el.dataset.deger; render(); },
+    'rb-temizle'() { rbAra = ''; rbBolge = ''; rbEkip = ''; render(); },
     'oku-kat'(el) { okuKat = el.dataset.k || 'hepsi'; render(); },
     'ak-ac'(el) {
       akAcik = !akAcik; el.setAttribute('aria-expanded', String(akAcik));
@@ -7206,6 +7242,7 @@
     if (el.dataset && el.dataset.in === 'ka-ad') { if (kaTaslak) kaTaslak.ad = el.value; return; }
     if (el.dataset && el.dataset.in === 'ka-kat-yeni') { if (kaTaslak && el.value.trim()) { kaTaslak.kat = el.value.trim(); document.querySelectorAll('[data-act="ka-tkat"]').forEach((b) => b.setAttribute('aria-pressed', 'false')); } return; }
     if (el.dataset && el.dataset.in === 'degis-kalici') { degisKalici = el.checked; return; }
+    if (el.id === 'rbAra') { rbAra = el.value; const y = document.getElementById('rbListe'); if (y) { y.innerHTML = rbListe(); rakamAyir(y); } return; }
     if (el.id === 'pdAra') {
       pAra = el.value; const yer = document.getElementById('pdListe');
       const hg = pdHedefGun(); if (yer && hg) yer.innerHTML = !pAra && !pBolge ? pdKategoriler(hg) : pdListe(hg);
