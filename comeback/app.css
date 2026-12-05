@@ -3146,3 +3146,47 @@ body.az-hareket .km-sayi.vur{animation:none}
 .km-yarim{margin:4px 4px 0;font-size:13px;font-weight:700;color:var(--ikincil)}
 .km-yarim:empty{display:none}
 .km-ses{gap:8px}
+/* 5 Aralık: eller serbest antrenman (kamera sahnesi odak ekranında) */
+.od-orta-es{flex:1 1 auto;min-height:auto;overflow:visible;align-items:stretch;border-radius:0}
+.es{display:flex;flex-direction:column;gap:8px;width:100%;min-height:0;flex:1}
+.es-sahne{aspect-ratio:auto;flex:1 1 auto;min-height:220px;max-height:none;height:auto}
+.es-set{position:absolute;right:14px;top:14px;padding:6px 11px;border-radius:999px;background:rgba(8,8,10,.55);color:#F3F1EC;font-size:13px;font-weight:800;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.es-sahne .km-durum{right:120px}
+.es-sahne .km-sayi{font-size:min(30vw,140px)}
+.km-sahne.dinlen .km-sayi{color:#7D90FF;text-shadow:none;font-size:min(22vw,104px)}
+.km-sahne.dinlen video{opacity:.16}
+.es-satir{display:flex;align-items:center;gap:10px;min-height:44px}
+.es-satir .metin-btn{margin-left:auto;color:var(--ikincil)}
+.es-kg{display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:18px;background:var(--kutu)}
+.es-kg .od-adim-btn{width:40px;height:40px;border-radius:13px;font-size:22px}
+.es-kg b{min-width:76px;text-align:center;font-size:17px;font-weight:900}
+.es-kg b i{font-style:normal;font-size:12.5px;font-weight:700;color:var(--ikincil)}
+.es-kapali{align-items:flex-start;justify-content:center;gap:10px;padding:20px;border-radius:26px;background:var(--kutu)}
+.es-kapali b{font-size:19px;font-weight:900;letter-spacing:-.02em}
+.es-bant{margin:0 0 8px;padding:10px 14px;border-radius:16px;background:var(--kutu);font-size:13.5px;font-weight:700;color:var(--ikincil);line-height:1.4;width:100%}
+.od-orta-bant{flex-direction:column;justify-content:flex-start}
+.od-orta-bant>.od-giris,.od-orta-bant>.od-gs{flex:1}
+.es-ac-btn{align-self:center;min-height:44px;color:var(--ikincil)}
+.es-ac-btn[aria-pressed="true"]{color:var(--kobalt-yazi,var(--kobalt))}
+.km-antr .hap{flex:none}
+.rb-kam{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:var(--kobalt-yazi,var(--kobalt))}
+.rb-kam svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* 5 Aralık: sağlık uygulamaları */
+.sg-liste{list-style:none;margin:2px 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.sg-liste li{display:flex;flex-direction:column;gap:2px;padding-left:14px;position:relative}
+.sg-liste li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--kobalt)}
+.sg-liste b{font-size:15px}
+.sg-liste span{font-size:13.5px;line-height:1.45;color:var(--ikincil)}
+.sg-gizli{gap:6px}
+.sg-gizli b{font-size:16px}
+.sg-bugun .dev{font-size:clamp(44px,14vw,62px)}
+.sg-cubuk{display:grid;grid-template-columns:repeat(14,1fr);gap:5px;height:104px;align-items:end}
+.sg-cubuk span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%}
+.sg-cubuk i{width:100%;border-radius:5px;background:color-mix(in srgb,var(--kobalt) 30%,transparent);min-height:3px}
+.sg-cubuk span.bugun i{background:var(--kobalt)}
+.sg-cubuk em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--ikincil)}
+.sg-ant{display:flex;flex-direction:column}
+.sg-a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--cizgi)}
+.sg-a:first-child{border-top:0;padding-top:2px}
+.sg-a b{font-size:15.5px}
+.sg-a-sag{flex:none;font-size:13.5px;font-weight:700;text-align:right}
