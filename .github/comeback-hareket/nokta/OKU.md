@@ -3,7 +3,7 @@
 Batu'nun kararı (5 Aralık 2026): maskot **Nokta** ve hareketleri o gösterecek. Bu klasör, üst klasördeki motorun Nokta giydirilmiş kopyasıdır; asıl motor (`../motor.js`, `../hareketler.js`) değiştirilmedi.
 
 ## Ne değişti
-- **Gövde ölçüleri** `motor.js` → `BEDEN.nokta`: kısa bacak (0,30 + 0,29), kısa kol (0,23 + 0,22), gövde 0,40, kafa yarıçapı 0,235, boyun yok. Uzuvlar kalın kapsül, eller top, ayakta grafit spor ayakkabı ve beyaz taban. `BEDEN.uzun` aynı yüzü gerçek insan oranında çizer (kıyas için), `BEDEN.ince` eski yüzsüz figürdür.
+- **Gövde ölçüleri** `motor.js` → `BEDEN.nokta`: kısa bacak (0,30 + 0,29), kısa kol (0,23 + 0,22), gövde 0,40, kafa yarıçapı 0,235, boyun yok. Uzuvlar kalın kapsül, eller top. **Ayakkabı yok** (Batu, 5 Aralık: "ayakkabı koyma, garip duruyor"); ayak da gövdeyle aynı kobalt. Ayakkabı kodu `ayakkabi: true` ile duruyor ama kullanılmıyor. `BEDEN.uzun` aynı yüzü gerçek insan oranında çizer (kıyas için), `BEDEN.ince` eski yüzsüz figürdür.
 - **Tarifler ölçüden türetilir** `hareketler.js` → `tarifler(olcu())`: şınavda gövde açısı ve el yeri, bench'te sehpa yüksekliği, kalça ve tutuş, squat'ta halterin yeri iskelet uzunluklarından hesaplanır. Aynı tarif `ince`, `uzun` ve `nokta` oranlarında çalışır. Asıl motordaki sayılar, eski ölçülerle bu formüllerden çıkar.
 - **Yüz hep izleyene bakar:** kafa kendi ekseninde kamera tarafına döner (`bakis`, derece; varsayılan 50, bench 30, duruş 38). Öne eğilince yüz yarı yarıya kalkar. Bankta kafa mindere gömülmez.
 - **Renk:** kafa kobalt #2E4BFF (gece #4A63FF); gövde ve yakın uzuv #2742E6, uzak uzuv #182BB0 (sol ve sağ ayrışsın).

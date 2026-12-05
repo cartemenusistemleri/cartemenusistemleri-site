@@ -101,8 +101,9 @@ export const KIYAFET = {
 };
 export const MASKOT = {
   bugun: { beden: 'ince' },
-  nokta: { beden: 'nokta', ten: 'kobalt', yuz: true, ayakkabi: true },
-  uzun: { beden: 'uzun', ten: 'kobalt', yuz: true, ayakkabi: true }
+  // ayakkabı yok (Batu, 5 Aralık): ayak da gövdeyle aynı kobalt
+  nokta: { beden: 'nokta', ten: 'kobalt', yuz: true },
+  uzun: { beden: 'uzun', ten: 'kobalt', yuz: true }
 };
 
 function logoDoku(acik) {
