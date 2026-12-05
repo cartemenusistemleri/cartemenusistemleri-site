@@ -3139,3 +3139,10 @@ a.rb-satir:active{background:color-mix(in srgb,var(--murekkep) 5%,transparent)}
 .km-ozet li span{font-size:13px;color:var(--ikincil)}
 body.az-hareket .km-sayi.vur{animation:none}
 @media (prefers-reduced-motion:reduce){.km-sayi.vur{animation:none}}
+.km-sayi-kap.iki{gap:34px;align-items:flex-end}
+.km-taraf{display:flex;flex-direction:column;align-items:center;gap:0;min-width:72px}
+.km-taraf i{font-style:normal;font-size:14px;font-weight:800;color:rgba(243,241,236,.7)}
+.km-sayi-kap.iki .km-sayi{font-size:min(26vw,120px)}
+.km-yarim{margin:4px 4px 0;font-size:13px;font-weight:700;color:var(--ikincil)}
+.km-yarim:empty{display:none}
+.km-ses{gap:8px}
