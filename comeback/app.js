@@ -3656,7 +3656,7 @@
   let nkSoz = null;
   function noktaYukle() {
     if (nkSoz) return nkSoz;
-    nkSoz = import(new URL(NK_YOL + 'sahne.js', location.href.split('#')[0].replace(/[^/]*$/, '')).href).then((m) => { m.basla(); return m; });
+    nkSoz = import(new URL(NK_YOL + 'sahne.js?v=2', location.href.split('#')[0].replace(/[^/]*$/, '')).href).then((m) => { m.basla(); return m; });
     nkSoz.catch(() => { document.body.classList.add('nk-kapali'); });
     return nkSoz;
   }
@@ -3669,11 +3669,18 @@
     const ad = esc(D.HAREKET[id] ? D.HAREKET[id].ad : id);
     return '<img src="gorsel/' + id + '_' + c + '_' + (g[c].indexOf('tut') >= 0 ? 'tut' : 'bas') + '.webp" alt="' + ad + '" loading="lazy" decoding="async" width="960" height="720">';
   }
+  // Nokta'nın ağırlığı son setin kilosundan (yük kademesi; kademeyi sahne.js tarifin ekipmanına göre bulur). Antrenmandaysa bu seansın son biten seti, değilse son antrenmanın son çalışma seti.
+  function nkSonKg(id) {
+    const kok = kokId(id), w = (l) => (l || []).filter((x) => x && x.tur !== 'isinma' && x.tur !== 'drop' && oku(x.kg) > 0);
+    const s = S.seans; if (s) { const hl = seansHareket(s), ks = seansAnahtar({ hareketler: hl }); for (let i = 0; i < hl.length; i++) if (kokId(hl[i].id) === kok) { const l = w(s.setler[ks[i]]), ok = l.filter((x) => x.ok); const x = ok.length ? ok[ok.length - 1] : l[0]; if (x) return oku(x.kg); } }
+    const son = (S.son || {})[id] || (S.son || {})[kok]; const l = w(son && son.setler); return l.length ? oku(l[l.length - 1].kg) : 0;
+  }
   function hareketGorsel(id) {
     if (!D.HAREKET[id] && !(window.CB_GORSEL || {})[id]) return '';
     noktaYukle();
     const ad = esc(D.HAREKET[id] ? D.HAREKET[id].ad : id);
-    return '<figure class="hg nk" data-nk="' + esc(id) + '" data-nk-ad="' + ad + '"' + nkStilAttr() + ' aria-label="' + ad + '">' + hareketGorselEski(id) + '</figure>';
+    const kg = nkSonKg(id), st = Object.assign({}, nkStil() || {}, kg > 0 ? { kg } : {});
+    return '<figure class="hg nk" data-nk="' + esc(id) + '" data-nk-ad="' + ad + '"' + (Object.keys(st).length ? ' data-nk-stil="' + esc(JSON.stringify(st)) + '"' : '') + ' aria-label="' + ad + '">' + hareketGorselEski(id) + '</figure>';
   }
 
 

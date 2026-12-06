@@ -2,7 +2,7 @@
 // app.js hareket görselini <figure class="hg nk" data-nk="<hareket id>"> olarak yazar; bu modül görünen figürlere canlı Nokta'yı koyar.
 // Motor: hareket motoru sohbetinin kontrol sayfası sürümü + Nokta yoldaş eki (kıyafet, renk, mekân, mutlu ifade, elde nesne). Bkz. ../OKU.md.
 // Figür seçenekleri: data-nk-stil (JSON: kiyafet, ten, kafaRenk, elde, seffaf, yuk), data-nk-mekan, data-nk-ifade, data-nk-oda (mekân çerçevesi).
-import { sahneKur, toplamSure, olcu, bedenSec } from './motor.js';
+import { sahneKur, toplamSure, olcu, bedenSec, yukKademe } from './motor.js';
 import { tarifler } from './hareketler.js';
 
 bedenSec('nokta');
@@ -27,9 +27,12 @@ function yer(fig) {
 }
 
 const anahtar = (fig) => [fig.dataset.nk, fig.dataset.nkStil || '', fig.dataset.nkMekan || '', fig.dataset.nkIfade || ''].join('|');
-function secenek(fig) {
+// yük kademesi (Batu, 6 Aralık): uygulama son setin kilosunu (kg) verir; tür tariften çıkar (halter, dambıl, kettlebell, ağırlık kuleli makine, plakalı makine)
+const yukTur = (H) => { const e = H.ekipman || []; if (e.includes('halter')) return 'halter'; if (e.includes('dambil') || e.includes('dambilTek')) return 'dambil'; if (e.includes('kettlebell')) return 'kettlebell'; if (e.includes('landmine') || (!H.kule && H.hteker)) return 'plakali'; if (H.kule) return 'makine'; return null; };
+function secenek(fig, H) {
   let st = {}; try { st = JSON.parse(fig.dataset.nkStil || '{}') || {}; } catch (e) { st = {}; }
-  const s = Object.assign({ yuk: 3 }, st);
+  const s = Object.assign({ yuk: 3 }, st); delete s.kg;
+  if (st.kg > 0 && H) { const tur = yukTur(H); if (tur) s.yuk = yukKademe(st.kg, tur); }
   if (fig.dataset.nkMekan) { s.mekan = fig.dataset.nkMekan; s.kamera = [1, 0.3, 0.6]; s.doluluk = 0.5; }
   if (fig.dataset.nkIfade) s.ifade = fig.dataset.nkIfade;
   return s;
@@ -42,7 +45,7 @@ function kur(fig) {
   if (!yer(fig)) return;
   const c = document.createElement('canvas');
   c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Nokta, ' + (fig.dataset.nkAd || H.ad) + ' hareketini gösteriyor');
-  const sec = secenek(fig);
+  const sec = secenek(fig, H);
   let S;
   try { S = sahneKur(c, tema, dpr(), sec); } catch (e) { fig.classList.add('nk-yok'); return; }
   // durağan poz (yoldaş anları: içme, kase, kutlama, oturma): bir kez çizilir, her karede yeniden çizilmez (pil)
