@@ -1,0 +1,25 @@
+--- hareketler.kontrol.js	2026-12-06 18:52:09.975954194 +0300
++++ hareketler.js	2026-12-06 18:53:31.104451950 +0300
+@@ -943,6 +943,22 @@
+   const sabit = (ortak, ek) => Object.assign({ ekipman: [], kamera: [0.8, 0.14, 1], doluluk: 0.9, ortak, adim: [{ poz: {}, sure: 1, bekle: true }, { poz: {}, sure: 1 }] }, ek);
+   T.durus = sabit(Object.assign({ bakis: 38, pazu: 2, onkol: 5, elAcik: 0.06 }, dur), { ad: 'Duruş' });
+   T.selam = sabit(Object.assign({ bakis: 38, kolIk: ({ omuz }) => [omuz[0] + 0.1, omuz[1] + kol * 0.78, oz + kol * 0.62], kolIkUzak: ({ omuz }) => [omuz[0] + 0.03, omuz[1] - kol * 0.97, oz + 0.07], dirsekYonUzak: [-1, 0.2] }, dur, { dirsekYon: [0.3, -1] }), { ad: 'Selam' });
++
++  // =================== yoldaş anları (Nokta yoldaş, 6 Aralık) ===================
++  { const sarkU = ({ omuz }) => [omuz[0] + 0.03, omuz[1] - kol * 0.97, oz + 0.07];
++    const agiz = (c) => { const b = rad(38); return [c.kafa[0] + KAFA * 0.78 * Math.cos(b), c.kafa[1] - KAFA * 0.3, KAFA * 0.78 * Math.sin(b)]; };
++    // su: yakın el matarayı ağza götürür, baş hafif geride
++    T.ic = sabit(Object.assign({}, dur, { bakis: 38, kafa: -12, kolIk: (c) => { const m = agiz(c); return [m[0] + 0.2, m[1] - 0.02, m[2] + 0.12]; }, dirsekYon: [0.2, -1], dirsekAcik: 0.16, kolIkUzak: sarkU, dirsekYonUzak: [-1, 0.2] }), { ad: 'Su', elde: { tur: 'matara', yon: (k) => { const m = agiz(k), e = k.kollar[1].el; return [m[0] - e[0] - 0.02, m[1] - e[1] + 0.16, m[2] - e[2]]; } } });
++    // takviye: yakın elde shaker, göğüs hizasında sallanır
++    T.shaker = { ad: 'Takviye', ekipman: [], kamera: [0.8, 0.14, 1], doluluk: 0.9, elde: { tur: 'shaker', yon: [0.05, 1, 0] }, ortak: Object.assign({}, dur, { bakis: 38, dirsekYon: [-1, -0.3], kolIkUzak: sarkU, dirsekYonUzak: [-1, 0.2] }),
++      adim: [{ poz: { kolIk: om(0.2, -0.08, oz + 0.05) }, sure: 0.18 }, { poz: { kolIk: om(0.2, 0.0, oz + 0.05) }, sure: 0.18 }] };
++    // öğün: iki elde kase, göğsün önünde
++    T.kase = sabit(Object.assign({}, dur, { bakis: 34, kafa: 8, kolIk: gv(gov * 0.48, gd + 0.13, 0.11), dirsekYon: [-0.5, -1], dirsekAcik: 0.14 }), { ad: 'Öğün', elde: { tur: 'kase' }, kamera: [0.95, 0.3, 0.75] });
++    // rekor: iki kol yukarıda
++    T.kutla = sabit(Object.assign({}, dur, { bakis: 30, kolIk: om(0.05, kol * 0.9, oz + 0.2), dirsekYon: [0.2, 1], dirsekAcik: 0.06 }), { ad: 'Rekor' });
++    // bekliyor: yerde oturur, eller dizlerde (uzak kalındığında Nokta küsmez, bekler)
++    { const kY = R.uyluk[0] + 0.006, uy = 110, dz = [sn(uy) * Lu, kY - cs(uy) * Lu], bd = Math.acos(Math.min(1, Math.max(-1, (dz[1] - ayakY) / Lb))) * 180 / Math.PI;
++      T.otur = sabit({ kalca: [0, kY], govde: -6, uyluk: uy, baldir: bd, ayakAci: 90, ayakAcik: 0.17, bakis: 45, kolIk: (c) => [c.kalca[0] + dz[0] - 0.02, kY + (dz[1] - kY) + R.uyluk[1] + 0.05, oz + 0.02], dirsekYon: [-0.3, 1], dirsekAcik: 0.08 }, { ad: 'Bekliyor', kamera: [0.85, 0.2, 1] }); } }
+   delete T._egimli;
+   // Akıcı eğri sıçramalara, inişlere, fırlatmalara ve adımlara uygulanmaz: yere değme ve bırakma anı keskin kalmalı (motor.js kosuKur)
+   for (const [ad, h] of Object.entries(T)) if (['squat_jump', 'pogo', 'box_jump', 'drop_landing', 'broad_jump', 'burpee', 'lateral_bound', 'jumping_jack', 'mb_rot_throw', 'mb_slam', 'mb_chest_pass', 'mountain_climber', 'shadow_box'].includes(ad) || h.adim.some((x) => x.poz && (x.poz.yol != null || x.poz.bsm != null))) h.keskin = 1;
