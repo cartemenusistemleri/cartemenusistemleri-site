@@ -3140,10 +3140,22 @@ a.rb-satir:active{background:color-mix(in srgb,var(--murekkep) 5%,transparent)}
 .km-ozet li span{font-size:13px;color:var(--ikincil)}
 body.az-hareket .km-sayi.vur{animation:none}
 @media (prefers-reduced-motion:reduce){.km-sayi.vur{animation:none}}
-.km-sayi-kap.iki{gap:34px;align-items:flex-end}
-.km-taraf{display:flex;flex-direction:column;align-items:center;gap:0;min-width:72px}
-.km-taraf i{font-style:normal;font-size:14px;font-weight:800;color:rgba(243,241,236,.7)}
-.km-sayi-kap.iki .km-sayi{font-size:min(26vw,120px)}
+/* sağ-sol ayrı sayım: kameranın üstünde, sabit yerde */
+.km-taraf-bar{display:flex;align-items:center;justify-content:center;gap:14px;padding:6px 0 10px}
+.km-taraf{display:flex;flex-direction:column;align-items:center;min-width:84px}
+.km-taraf i{font-style:normal;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ikincil)}
+.km-taraf b{font-size:56px;font-weight:900;letter-spacing:-.04em;line-height:1;color:var(--murekkep);transition:color .2s ease}
+.km-taraf b.vur{animation:kmVur .32s cubic-bezier(.23,1,.32,1)}
+.km-taraf-ara{width:1px;height:44px;background:var(--cizgi,rgba(128,128,128,.25))}
+.km-taraf-bar .km-hedef{align-self:flex-end;margin:0 0 6px 2px;font-size:17px;font-weight:800;color:var(--ikincil)}
+/* dinlenme: süre kameranın ortasında, büyük */
+.km-dinlen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none;opacity:0;transform:scale(.96);transition:opacity .35s ease,transform .45s cubic-bezier(.23,1,.32,1)}
+.km-dinlen span{font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:rgba(243,241,236,.72)}
+.km-dinlen b{font-size:min(30vw,150px);font-weight:900;letter-spacing:-.05em;line-height:.95;color:#F3F1EC;text-shadow:0 4px 30px rgba(46,75,255,.55)}
+.km-sahne.dinlen .km-dinlen{opacity:1;transform:none}
+.km-sahne.dinlen .km-sayi-kap{opacity:0}
+.km-sayi-kap{transition:opacity .3s ease}
+@media (prefers-reduced-motion:reduce){.km-dinlen{transition:opacity .2s ease;transform:none}}
 .km-yarim{margin:4px 4px 0;font-size:13px;font-weight:700;color:var(--ikincil)}
 .km-yarim:empty{display:none}
 .km-ses{gap:8px}
@@ -3154,7 +3166,6 @@ body.az-hareket .km-sayi.vur{animation:none}
 .es-set{position:absolute;right:14px;top:14px;padding:6px 11px;border-radius:999px;background:rgba(8,8,10,.55);color:#F3F1EC;font-size:13px;font-weight:800;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .es-sahne .km-durum{right:120px}
 .es-sahne .km-sayi{font-size:min(30vw,140px)}
-.km-sahne.dinlen .km-sayi{color:#7D90FF;text-shadow:none;font-size:min(22vw,104px)}
 .km-sahne.dinlen video{opacity:.16}
 .es-satir{display:flex;align-items:center;gap:10px;min-height:44px}
 .es-satir .metin-btn{margin-left:auto;color:var(--ikincil)}
@@ -3268,3 +3279,12 @@ body.gece .nk-an{box-shadow:0 14px 32px -12px rgba(0,0,0,.7),0 0 0 1px rgba(255,
 .od-rekor.nk-var{padding-right:38%}
 .od-orta .od-rekor .hg.nk.nk-rk,body.gece .od-rekor .hg.nk.nk-rk{position:absolute;right:4px;top:4px;bottom:4px;width:36%;height:auto;aspect-ratio:auto;max-height:none;margin:0;background:transparent;border-radius:16px}
 @media (prefers-reduced-motion:reduce){.nk-an,.nk-an.cik{animation:none}}
+/* Ayarlar → Kamerayla sayım */
+.kz-toplu{display:inline-flex;gap:14px}
+.kz-satir{background:none;padding:12px 0;border-top:1px solid var(--zemin)}
+.kz-satir:first-child{border-top:none}
+.kz-yok summary{cursor:pointer;list-style:none;padding:2px 0}
+.kz-yok summary::-webkit-details-marker{display:none}
+.kz-yok ul{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.kz-yok li{display:flex;flex-direction:column;gap:2px}
+.kz-yok li b{font-size:15px}

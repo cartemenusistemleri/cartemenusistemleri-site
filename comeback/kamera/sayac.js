@@ -146,17 +146,44 @@ const gor = (p) => (p ? (p.visibility == null ? 1 : p.visibility) : 0);
 const kis = (v) => Math.max(0, Math.min(1, v));
 
 // tek ölçü için durum makinesi
+// Kişisel derinlik: aynı derinlikte iki yarım tekrar arka arkaya gelirse kişinin hareket açıklığı öğrenilir,
+// o iki tekrar sayılır ve bundan sonra o derinlik yeterli olur. Oturum boyunca kural ve taraf başına saklanır.
+const OGREN = {};
+export function ogrenSifirla() { Object.keys(OGREN).forEach((k) => delete OGREN[k]); }
+export const ogrenilen = (kuralAd) => Object.keys(OGREN).filter((k) => k.indexOf(kuralAd + ':') === 0).map((k) => OGREN[k]);
+// Tek karelik sıçramaları (modelin bir karede uzvu yanlış yere koyması) eler. Saniyede ~18 karede en hızlı gerçek
+// hareket kare başına ~30 derece; 50'den büyük atlama bir kare bekletilir, sonraki kare de oradaysa ikisi de kabul edilir.
+const SICRA = 50;
+function suz(z, g) {
+  if (z.kabul == null || Math.abs(g - z.kabul) <= SICRA) { z.bek = null; z.kabul = g; return g; }
+  if (z.bek != null && Math.abs(g - z.bek) <= SICRA / 2) { z.bek = null; z.kabul = g; return g; }
+  z.bek = g; return null;
+}
+
 class Makine {
-  constructor(h) { this.h = h; this.sayi = 0; this.yarimSayi = 0; this.durum = 'bekle'; this.y = null; this.enAz = 999; this.sonTekrar = -1e9; }
+  constructor(h, anahtar) { this.h = h; this.anahtar = anahtar; this.sayi = 0; this.yarimSayi = 0; this.durum = 'bekle'; this.y = null; this.enAz = 999; this.sonTekrar = -1e9; this.son = {}; this.diplar = []; }
+  get asagi() { const k = OGREN[this.anahtar]; return k != null ? k : this.h.asagi; }
   isle(g, t) {
-    const h = this.h; this.y = this.y == null ? g : this.y * 0.3 + g * 0.7; const y = this.y; const o = { yeni: false, yarim: false };
+    const h = this.h; const o = { yeni: false, yarim: false }; const m = suz(this.son, g); if (m == null) return o;
+    this.y = this.y == null ? m : this.y * 0.3 + m * 0.7; const y = this.y;
     if (this.durum === 'bekle') { if (y > h.yukari) this.durum = 'ust'; else if (h.alttan && y < h.asagi) { this.durum = 'alt'; this.enAz = y; } return o; }
     if (this.durum === 'ust') { if (y < h.yarim) { this.durum = 'iniyor'; this.enAz = y; } return o; }
     this.enAz = Math.min(this.enAz, y);
-    if (this.durum === 'iniyor' && y < h.asagi) this.durum = 'alt';
+    if (this.durum === 'iniyor' && y < this.asagi) this.durum = 'alt';
     if (y > h.yukari) {
-      if (this.durum === 'alt') { if (t - this.sonTekrar >= MIN_TEKRAR_MS) { this.sayi++; o.yeni = true; this.sonTekrar = t; } }
-      else { this.yarimSayi++; o.yarim = true; }
+      if (this.durum === 'alt') { if (t - this.sonTekrar >= MIN_TEKRAR_MS) { this.sayi++; o.yeni = true; this.sonTekrar = t; } this.diplar = []; }
+      else {
+        this.yarimSayi++; o.yarim = true;
+        // açıklığın en az %60'ı yapıldıysa ve son iki dip birbirine yakınsa: bu kişinin derinliği bu
+        const acik = h.yukari - this.enAz, tam = h.yukari - h.asagi;
+        if (acik >= 0.6 * tam && this.enAz <= h.asagi + 0.5 * (h.yarim - h.asagi) && t - this.sonTekrar >= MIN_TEKRAR_MS) {
+          this.diplar.push(this.enAz); if (this.diplar.length > 2) this.diplar.shift();
+          if (this.diplar.length === 2 && Math.abs(this.diplar[0] - this.diplar[1]) <= 10) {
+            OGREN[this.anahtar] = Math.min(h.yarim - 3, Math.max(this.diplar[0], this.diplar[1]) + 4);
+            this.sayi += 2; this.yarimSayi -= 2; o.yeni = true; o.yarim = false; o.ogrendi = true; o.ek = 2; this.sonTekrar = t; this.diplar = [];
+          }
+        } else this.diplar = [];
+      }
       this.durum = 'ust';
     }
     return o;
@@ -167,7 +194,8 @@ class Makine {
 class Salinim {
   constructor(h) { this.h = h; this.sayi = 0; this.yarimSayi = 0; this.durum = 'bekle'; this.y = null; this.yon = 0; this.sonTekrar = -1e9; }
   isle(g, t) {
-    this.y = this.y == null ? g : this.y * 0.3 + g * 0.7; const o = { yeni: false, yarim: false };
+    const o = { yeni: false, yarim: false }; this.son = this.son || {}; const m = suz(this.son, g); if (m == null) return o;
+    this.y = this.y == null ? m : this.y * 0.3 + m * 0.7;
     const yon = this.y > this.h.esik ? 1 : this.y < -this.h.esik ? -1 : 0;
     if (yon && yon !== this.yon) { this.yon = yon; if (t - this.sonTekrar >= MIN_TEKRAR_MS) { this.sayi++; o.yeni = true; this.sonTekrar = t; this.durum = 'ust'; } }
     return o;
@@ -181,7 +209,8 @@ export class Sayac {
     this.kuralAd = KURAL[kuralAd] ? kuralAd : 'diz'; this.ek = ek || {};
     this.h = Object.assign({}, KURAL[this.kuralAd], this.ek.alttan ? { alttan: true } : {});
     this.mod = this.h.taraf && mod === 'ayri' ? 'ayri' : 'birlikte';
-    this.m = this.mod === 'ayri' ? { l: new Makine(this.h), r: new Makine(this.h) } : { t: this.h.ozel === 'salinim' ? new Salinim(this.h) : new Makine(this.h) };
+    const a = this.kuralAd + ':';
+    this.m = this.mod === 'ayri' ? { l: new Makine(this.h, a + 'l'), r: new Makine(this.h, a + 'r') } : { t: this.h.ozel === 'salinim' ? new Salinim(this.h) : new Makine(this.h, a + 't') };
     this.hazir = false; this.kosulTamam = true; this.taban = {};
   }
   sifirla() { this.ayar(this.kuralAd, this.mod, this.ek); }
@@ -277,7 +306,7 @@ export class Sayac {
     }
     this.kosulTamam = true; sonuc.hazir = this.hazir;
     if (!this.hazir) return sonuc;
-    const isleM = (m, g, taraf) => { if (g == null) return; const o = m.isle(g, t); if (o.yeni && taraf) sonuc.taraf = taraf; sonuc.yeni = sonuc.yeni || o.yeni; sonuc.yarim = sonuc.yarim || o.yarim; };
+    const isleM = (m, g, taraf) => { if (g == null) return; const o = m.isle(g, t); if (o.yeni && taraf) sonuc.taraf = taraf; sonuc.yeni = sonuc.yeni || o.yeni; sonuc.yarim = sonuc.yarim || o.yarim; if (o.ogrendi) sonuc.ogrendi = true; };
     if (tek != null) { sonuc.olcu = tek; isleM(this.m.t, tek); return sonuc; }
     if (this.mod === 'ayri') { isleM(this.m.l, olc.l, 'l'); isleM(this.m.r, olc.r, 'r'); sonuc.olcu = Math.min.apply(null, lst.map((s) => olc[s])); return sonuc; }
     let g;
@@ -299,16 +328,17 @@ export function ciz(ctx, lm, w, h, ayna, hazir) {
   const bas = lm[0]; if (gor(bas) >= GORUNUR) { ctx.fillStyle = hazir ? '#4A63FF' : 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.arc(X(bas), Y(bas), Math.max(8, w / 34), 0, Math.PI * 2); ctx.fill(); }
 }
 
-// model: önce GPU, olmazsa CPU
-let modelSoz = null;
-export function modelYukle(kok) {
-  if (modelSoz) return modelSoz;
-  modelSoz = (async () => {
+// model: önce GPU, olmazsa CPU. tur 'hassas' = Pose Landmarker Full (daha doğru, ~2 kat yavaş), 'hizli' = Lite
+const modelSoz = {};
+export function modelYukle(kok, tur) {
+  tur = tur === 'hizli' ? 'hizli' : 'hassas'; if (modelSoz[tur]) return modelSoz[tur];
+  const dosya = tur === 'hizli' ? 'pose_landmarker_lite.task' : 'pose_landmarker_full.task';
+  const soz = modelSoz[tur] = (async () => {
     const v = await import(kok + 'vision_bundle.js');
     const fs = await v.FilesetResolver.forVisionTasks(kok.replace(/\/$/, ''));
-    const kur = (delegate) => v.PoseLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: kok + 'pose_landmarker_lite.task', delegate }, runningMode: 'VIDEO', numPoses: 1, minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
-    try { return { lm: await kur('GPU'), islemci: 'GPU' }; } catch (e) { return { lm: await kur('CPU'), islemci: 'CPU' }; }
+    const kur = (delegate) => v.PoseLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: kok + dosya, delegate }, runningMode: 'VIDEO', numPoses: 1, minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
+    try { return { lm: await kur('GPU'), islemci: 'GPU', tur }; } catch (e) { return { lm: await kur('CPU'), islemci: 'CPU', tur }; }
   })();
-  modelSoz.catch(() => { modelSoz = null; });
-  return modelSoz;
+  soz.catch(() => { delete modelSoz[tur]; });
+  return soz;
 }

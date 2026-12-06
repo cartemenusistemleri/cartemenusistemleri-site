@@ -1,6 +1,6 @@
 // COMEBACK. kamerayla tekrar sayma: sayaç kurallarının birim sınaması (yapay noktalarla hareket dizisi → tekrar sayısı)
 // çalıştır: node .github/comeback-test/kamera-birim.mjs
-import { Sayac, KURAL, HARITA, kameraBilgi } from '../../comeback/kamera/sayac.js';
+import { Sayac, KURAL, HARITA, kameraBilgi, ogrenSifirla } from '../../comeback/kamera/sayac.js';
 import { createRequire } from 'node:module';
 const K = createRequire(import.meta.url)('../../comeback/kutuphane.js');
 const rnd = (() => { let x = 7; return () => ((x = (x * 16807) % 2147483647) / 2147483647); })();
@@ -48,7 +48,7 @@ const basamakKare = (yuk) => { const lm = bos(); for (const [s, x] of [['l', 0.4
 const dalga = (n, ust, alt, yarimKare, bekle = 3, bas = 12) => { const l = []; for (let i = 0; i < bas; i++) l.push(ust); for (let k = 0; k < n; k++) { for (let i = 1; i <= yarimKare; i++) l.push(ust - (ust - alt) * i / yarimKare); for (let i = 1; i <= yarimKare; i++) l.push(alt + (ust - alt) * i / yarimKare); for (let i = 0; i < bekle; i++) l.push(ust); } return l; };
 let hep = true, n = 0;
 function dene(ad, kural, mod, kareler, beklenen, o = {}) {
-  const s = new Sayac(kural, mod, o.ek); let t = 0, yo = 0; for (const lm of kareler) { t += o.dt || 33; if (s.isle(lm, 1, t).yarim) yo++; }
+  if (!o.ogrenKalsin) ogrenSifirla(); const s = new Sayac(kural, mod, o.ek); let t = 0, yo = 0; for (const lm of kareler) { t += o.dt || 33; if (s.isle(lm, 1, t).yarim) yo++; }
   const sayi = s.taraflar ? s.taraflar : s.sayi; const ok = JSON.stringify(sayi) === JSON.stringify(beklenen) && (o.yarim == null || yo === o.yarim); n++;
   console.log((ok ? '✓ ' : '✗ ') + ad + ': ' + JSON.stringify(sayi) + (o.yarim != null ? ' · yarım ' + yo : '') + (ok ? '' : '  (beklenen ' + JSON.stringify(beklenen) + (o.yarim != null ? ' · yarım ' + o.yarim : '') + ')')); hep = hep && ok;
 }
@@ -99,7 +99,15 @@ dene('row 10', 'cekYatay', 0, dalga(10, 168, 85, 12).map((a) => govdeDirsek(g(a)
 dene('leg raise 10', 'bacakKaldir', 0, dalga(10, 172, 95, 14).map((a) => yan({ kalca: g(a) })), 10);
 // pull-apart
 dene('pull-apart 12', 'acilma', 0, dalga(12, 0.9, 3.3, 10).map((o) => acilmaKare(o + (rnd() - 0.5) * 0.1)), 12);
-dene('pull-apart yarım açılış sayılmaz', 'acilma', 0, dalga(4, 0.9, 2.3, 10).map((o) => acilmaKare(o)), 0, { yarim: 4 });
+dene('pull-apart sığ açılış sayılmaz', 'acilma', 0, dalga(4, 0.9, 2.0, 10).map((o) => acilmaKare(o)), 0, { yarim: 4 });
+// kişisel derinlik: aynı derinlikte iki 'neredeyse tam' tekrar → öğrenilir, ikisi de sayılır, sonrakiler sayılır
+dene('pull-apart neredeyse tam ×4: 2. tekrarda öğrenir, 4 sayar', 'acilma', 0, dalga(4, 0.9, 2.3, 10).map((o) => acilmaKare(o)), 4);
+dene('squat 138° ×5 (kural 130 ister): öğrenir, 5 sayar', 'diz', 0, dalga(5, 172, 138, 15).map((a) => yan({ diz: g(a) })), 5);
+dene('öğrenilen derinlik sonraki sette de geçerli', 'diz', 0, dalga(3, 172, 139, 15).map((a) => yan({ diz: g(a) })), 3, { ogrenKalsin: true });
+dene('squat dipleri tutarsız (135°/146°) öğrenilmez', 'diz', 0, [].concat(...[135, 146, 135, 146].map((d) => dalga(1, 172, d, 15))).map((a) => yan({ diz: g(a) })), 0, { yarim: 4 });
+// tek karelik sıçrama sayılmaz; gerçek hızlı hareket sayılır
+dene('tek karelik sıçrama (172→80→172) sayılmaz', 'diz', 0, [].concat(Array(10).fill(172), [80], Array(10).fill(172), [80], Array(10).fill(172)).map((a) => yan({ diz: a })), 0);
+dene('hızlı şınav 10 (kare başına ~27°, 18 kare/sn)', 'sinav', 0, dalga(10, 170, 85, 3, 1).map((a) => govdeDirsek(g(a))), 10, { dt: 55 });
 // step-up
 dene('step-up 10 (30 cm ≈ uyluğun 0,65 katı)', 'basamak', 0, dalga(10, 0, 0.14, 12, 6, 30).map((y) => basamakKare(y)), 10);
 dene('yerinde hafif sallanma step-up sayılmaz', 'basamak', 0, dalga(8, 0, 0.02, 10, 3, 30).map((y) => basamakKare(y)), 0);
