@@ -15,7 +15,7 @@ import { isimHata } from '../suzgec.js';
 //   GET|POST hoca-basvuru → hoca olmak için belge başvurusu (en az 2. kademe antrenörlük belgesi, spor bilimleri diploması ya da tanınmış sertifika)
 //   POST sil-web { eposta, sifre, neden } → uygulama olmadan, web sayfasından hesap silme (Google Play şartı)
 //   Yönetim (rol admin): GET yonetim/hoca-basvurular · GET yonetim/hoca-belge/<id> · POST yonetim/hoca-karar { id, karar, neden } · GET yonetim/ai · GET yonetim/kullanicilar?q=
-//   Yönetim (rol admin): GET yonetim/ozet · GET yonetim/bekleme · POST yonetim/onay { eposta, durum } · GET yonetim/gorusler · GET yonetim/hatalar
+//   Yönetim (rol admin): GET yonetim/ozet · GET yonetim/bekleme · POST yonetim/onay { eposta, durum } · GET yonetim/gorusler · GET yonetim/hatalar · GET yonetim/premium · POST yonetim/premium { eposta (ya da kullanıcı adı), gun (gün, -1 süresiz, 0 kaldır), neden }
 //   POST /api/comeback/hesap/giris   { eposta, sifre }
 //   POST /api/comeback/hesap/cikis
 //   POST /api/comeback/hesap/sifre-unuttum { eposta }        → (hesap varsa) 30 dk geçerli tek kullanımlık bağlantı e-postayla gider; cevap hep aynı
@@ -184,7 +184,7 @@ async function uyelikTablo(db) {
   // hoca belge başvurusu (1 Aralık): belge görseli yalnızca karar verilene kadar tutulur, sonra silinir
   await db.prepare('CREATE TABLE IF NOT EXISTS hoca_basvuru (id INTEGER PRIMARY KEY AUTOINCREMENT, kullanici_id TEXT NOT NULL, tur TEXT NOT NULL, brans TEXT, kademe TEXT, kurum TEXT, belge_no TEXT, belge_ad TEXT, gorsel TEXT, durum TEXT NOT NULL DEFAULT \'bekliyor\', neden TEXT, zaman INTEGER NOT NULL, karar_zaman INTEGER)').run();
   await db.prepare(AI_KULLANIM_SQL).run();
-  for (const kol of ['bio TEXT', 'ilgi TEXT', 'vitrin TEXT', 'unvan TEXT', 'acik TEXT', 'kosul_onay INTEGER', 'hoca_belge TEXT', 'ai_onay INTEGER']) { try { await db.prepare('ALTER TABLE kullanicilar ADD COLUMN ' + kol).run(); } catch (e) { /* zaten var */ } }
+  for (const kol of ['bio TEXT', 'ilgi TEXT', 'vitrin TEXT', 'unvan TEXT', 'acik TEXT', 'kosul_onay INTEGER', 'hoca_belge TEXT', 'ai_onay INTEGER', 'premium_bitis INTEGER', 'premium_not TEXT']) { try { await db.prepare('ALTER TABLE kullanicilar ADD COLUMN ' + kol).run(); } catch (e) { /* zaten var */ } }
   uyelikHazir = true;
 }
 const HOSGELDIN_GUN = 14;
@@ -563,6 +563,26 @@ async function onRequestIc(ctx, R) {
         }
         return json({ ok: true });
       }
+      // Premium hediye (yönetici atar). Mağaza satın alması gelince ikisi birlikte okunur; hediye olan satın almayı ezmez.
+      if (alt === 'premium' && m === 'GET') {
+        const r = await db.prepare('SELECT ad, eposta, kullanici_adi, premium_bitis bitis, premium_not neden FROM kullanicilar WHERE premium_bitis > ? ORDER BY premium_bitis DESC LIMIT 200').bind(Date.now()).all();
+        return json({ liste: (r.results || []).map((x) => Object.assign(x, { bitis: x.bitis >= PREMIUM_SURESIZ ? null : x.bitis })) });
+      }
+      if (alt === 'premium' && m === 'POST') {
+        const g = await govde(req); if (!g) return hata('Geçersiz istek.', 400);
+        const kimlik = String(g.eposta || '').trim().toLowerCase().replace(/^@/, '');
+        if (!kimlik) return hata('E-posta ya da kullanıcı adı yaz.', 400);
+        const k = await db.prepare('SELECT id, ad, eposta, premium_bitis FROM kullanicilar WHERE eposta = ? OR LOWER(kullanici_adi) = ?').bind(kimlik, kimlik).first();
+        if (!k) return hata('Bu e-posta ya da kullanıcı adıyla hesap yok.', 404);
+        const gun = Number(g.gun);
+        if (gun === 0) { await db.prepare('UPDATE kullanicilar SET premium_bitis = NULL, premium_not = NULL WHERE id = ?').bind(k.id).run(); return json({ ok: true, kaldirildi: true, ad: k.ad }); }
+        if (!(gun === -1 || (gun >= 1 && gun <= 3660))) return hata('Süre geçersiz.', 400);
+        // süre, hâlâ süren hediyenin üstüne eklenir; süresiz -1
+        const tab = k.premium_bitis && k.premium_bitis > Date.now() && k.premium_bitis < PREMIUM_SURESIZ ? k.premium_bitis : Date.now();
+        const bitis = gun === -1 ? PREMIUM_SURESIZ : tab + gun * 864e5;
+        await db.prepare('UPDATE kullanicilar SET premium_bitis = ?, premium_not = COALESCE(?, premium_not) WHERE id = ?').bind(bitis, String(g.neden || '').trim().slice(0, 80) || null, k.id).run();
+        return json({ ok: true, ad: k.ad, eposta: k.eposta, bitis: gun === -1 ? null : bitis });
+      }
       if (alt === 'rol' && m === 'POST') {
         const g = await govde(req); if (!g) return hata('Geçersiz istek.', 400);
         const eposta = String(g.eposta || '').trim().toLowerCase(); const rol = g.rol === 'koc' ? 'koc' : 'uye';
@@ -704,7 +724,7 @@ async function onRequestIc(ctx, R) {
 
     if (yol === 'ben' && m === 'GET') {
       if (!kim) return hata('Giriş yapılmamış.', 401);
-      let ek = {}; try { const p = await db.prepare('SELECT bio, ilgi, vitrin, unvan, ai_onay, hoca_belge FROM kullanicilar WHERE id = ?').bind(kim.id).first(); if (p) ek = { bio: p.bio || '', ilgi: jsonOku(p.ilgi, []), vitrin: p.vitrin || '', unvan: p.unvan || (kim.rol === 'koc' ? 'koc' : ''), aiOnay: !!p.ai_onay, hocaBelge: jsonOku(p.hoca_belge, null) }; } catch (e) { /* sütunlar henüz yok */ }
+      let ek = {}; try { const p = await db.prepare('SELECT bio, ilgi, vitrin, unvan, ai_onay, hoca_belge, premium_bitis FROM kullanicilar WHERE id = ?').bind(kim.id).first(); if (p) ek = { bio: p.bio || '', ilgi: jsonOku(p.ilgi, []), vitrin: p.vitrin || '', unvan: p.unvan || (kim.rol === 'koc' ? 'koc' : ''), aiOnay: !!p.ai_onay, hocaBelge: jsonOku(p.hoca_belge, null), premium: p.premium_bitis && p.premium_bitis > Date.now() ? { bitis: p.premium_bitis >= PREMIUM_SURESIZ ? null : p.premium_bitis, kaynak: 'hediye' } : null }; } catch (e) { /* sütunlar henüz yok */ }
       return json({ kullanici: Object.assign({}, kim, ek, { uyelik: await uyelikOku(db, kim) }) });
     }
     if (!kim) return hata('Giriş yapılmamış.', 401);
@@ -911,6 +931,9 @@ async function onRequestIc(ctx, R) {
 }
 
 // sınıra takılınca istemciye ne kadar sonra yenileneceğini bildir (uygulama bilgilendirme kartı gösterir)
+// süresiz Premium hediyesi: 9999 yılı
+const PREMIUM_SURESIZ = 253370764800000;
+
 export async function onRequest(ctx) {
   const R = {};
   const sk = siteKoken(ctx.request, ctx.params);

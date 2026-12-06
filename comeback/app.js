@@ -640,8 +640,8 @@
   async function yonetimYukle() {
     if (yon.yukleniyor) return; yon.yukleniyor = true;
     try {
-      const [o, b, g, h, hc, dm, sk, rp] = await Promise.all(['ozet', 'bekleme', 'gorusler', 'hatalar', 'hocalar', 'demo'].map((x) => istek('yonetim/' + x)).concat([tistek('sikayetler'), tistek('raporlar')]));
-      yon.veri = o.ok ? { ozet: o.j, bekleme: b.j.liste || [], gorusler: g.j.liste || [], hatalar: h.j.liste || [], hocalar: hc.j.liste || [], demo: (dm.j && dm.j.liste) || [], sikayet: sk.j.liste || [], rapor: (rp.j && rp.j.liste) || [] } : { hata: o.j.hata || 'Yüklenemedi.' };
+      const [o, b, g, h, hc, dm, sk, rp, pm] = await Promise.all(['ozet', 'bekleme', 'gorusler', 'hatalar', 'hocalar', 'demo'].map((x) => istek('yonetim/' + x)).concat([tistek('sikayetler'), tistek('raporlar'), istek('yonetim/premium').catch(() => ({ ok: false, j: {} }))]));
+      yon.veri = o.ok ? { ozet: o.j, bekleme: b.j.liste || [], gorusler: g.j.liste || [], hatalar: h.j.liste || [], hocalar: hc.j.liste || [], demo: (dm.j && dm.j.liste) || [], premium: (pm && pm.j && pm.j.liste) || [], sikayet: sk.j.liste || [], rapor: (rp.j && rp.j.liste) || [] } : { hata: o.j.hata || 'Yüklenemedi.' };
     } catch (e) { yon.veri = { hata: 'Bağlantı kurulamadı.' }; }
     yon.yukleniyor = false; if (location.hash.indexOf('#/yonetim') === 0) render();
   }
@@ -657,7 +657,7 @@
     const kutu = (k, n, ek) => '<div class="t' + (ek ? ' ' + ek : '') + '"><span class="k">' + k + '</span><span class="dev num" style="font-size:40px">' + n + '</span></div>';
     const DUR = { bekliyor: 'Bekliyor', onayli: 'Onaylı', reddedildi: 'Reddedildi' };
     const HED = { yag: 'Kilo vermek', kas: 'Kas', guc: 'Güç', spor: 'Spor', donus: 'Geri dönüş' };
-    const sekmeler = [['bekleme', 'Bekleme listesi · ' + o.bekleyen], ['gorusler', 'Görüşler · ' + V.gorusler.length], ['hatalar', 'Hatalar · ' + V.hatalar.length], ['hocalar', 'Hocalar · ' + V.hocalar.length], ['sikayet', 'Şikâyetler · ' + V.sikayet.length], ['rapor', 'Profil ve mesaj · ' + V.rapor.length], ['demo', 'Demo hesap · ' + (V.demo || []).length]];
+    const sekmeler = [['bekleme', 'Bekleme listesi · ' + o.bekleyen], ['gorusler', 'Görüşler · ' + V.gorusler.length], ['hatalar', 'Hatalar · ' + V.hatalar.length], ['hocalar', 'Hocalar · ' + V.hocalar.length], ['premium', 'Premium · ' + V.premium.length], ['sikayet', 'Şikâyetler · ' + V.sikayet.length], ['rapor', 'Profil ve mesaj · ' + V.rapor.length], ['demo', 'Demo hesap · ' + (V.demo || []).length]];
     let govde = '';
     if (yon.sekme === 'bekleme') govde = V.bekleme.length ? V.bekleme.map((x) => '<div class="yon-satir"><div class="yigin"><b>' + esc(x.ad || '—') + '</b><span class="ik">' + esc(x.eposta) + '</span><span class="ik">' + [HED[x.hedef] || x.hedef, x.kaynak, tarih(x.zaman)].filter(Boolean).map(esc).join(' · ') + (x.kayitli === 2 ? ' · <b>profil hazır, onay bekliyor</b>' : x.kayitli ? ' · <b>hesap açtı</b>' : '') + '</span></div><div class="yon-is"><span class="etiket">' + DUR[x.durum] + '</span>' +
       (x.durum !== 'onayli' ? '<button class="btn ana kucuk" data-act="yon-onay" data-eposta="' + esc(x.eposta) + '" data-durum="onayli">Onayla</button>' : '') +
@@ -676,6 +676,11 @@
       '<form data-form="demo" class="izgara" novalidate style="grid-template-columns:1fr;gap:8px;padding:10px 0"><label class="mini"><span>E-posta</span><input name="eposta" type="email" autocomplete="off" placeholder="demo@comeback.com.tr" required></label><label class="mini"><span>Görünen ad</span><input name="ad" maxlength="40" placeholder="Demo Kullanıcı"></label><label class="mini"><span>Şifre · en az 8 karakter</span><input name="sifre" type="text" autocomplete="new-password" minlength="8"></label>' +
       '<div class="haplar"><button class="btn ana kucuk" type="submit" name="tus" value="kaydet">Aç / şifreyi güncelle</button><button class="btn cerceve kucuk" type="submit" name="tus" value="sifirla">Verisini sıfırla</button><button class="btn cerceve kucuk" type="submit" name="tus" value="sil" style="color:var(--hata)">Sil</button></div></form>' +
       ((V.demo || []).length ? V.demo.map((x) => '<div class="yon-satir"><div class="yigin"><b>' + esc(x.ad) + '</b><span class="ik">' + esc(x.eposta) + ' · son kullanım ' + tarih(x.son) + '</span></div></div>').join('') : '<p class="ik">Henüz demo hesap yok.</p>');
+    else if (yon.sekme === 'premium') govde = '<p class="ik" style="padding:10px 0 0;line-height:1.5">Arkadaşlarına ya da test edenlere ücretsiz Premium. Ödeme alınmaz; süre bitince kendiliğinden kapanır. Süre, devam eden hediyenin üstüne eklenir.</p>' +
+      '<form data-form="yon-premium" class="izgara" novalidate style="grid-template-columns:1fr;gap:8px;padding:10px 0"><label class="mini"><span>E-posta ya da kullanıcı adı</span><input name="eposta" autocomplete="off" autocapitalize="none" placeholder="ornek@mail.com ya da @kullanici" required></label>' +
+      '<label class="mini"><span>Not (isteğe bağlı)</span><input name="neden" maxlength="80" autocomplete="off" placeholder="arkadaş, test"></label>' +
+      '<div class="haplar">' + [['30', '1 ay'], ['90', '3 ay'], ['365', '1 yıl'], ['-1', 'Süresiz']].map((x) => '<button class="btn ' + (x[0] === '30' ? 'ana' : 'cerceve') + ' kucuk" type="submit" name="gun" value="' + x[0] + '">' + x[1] + '</button>').join('') + '</div></form>' +
+      (V.premium.length ? V.premium.map((x) => '<div class="yon-satir"><div class="yigin"><b>' + esc(x.ad || '—') + '</b><span class="ik">' + esc([x.eposta, x.kullanici_adi ? '@' + x.kullanici_adi : '', x.bitis ? premiumTarih(x.bitis) + ' tarihine kadar' : 'Süresiz', x.neden || ''].filter(Boolean).join(' · ')) + '</span></div><div class="yon-is"><button class="btn cerceve kucuk" data-act="yon-premium-kaldir" data-eposta="' + esc(x.eposta) + '">Kaldır</button></div></div>').join('') : '<p class="ik">Henüz Premium hediye edilmedi.</p>');
     else if (yon.sekme === 'hocalar') govde = '<form data-form="yon-hoca" class="satir" style="gap:8px;padding:10px 0"><input name="eposta" type="email" placeholder="Hocanın e-postası" aria-label="Hoca yapılacak kişinin e-postası" style="flex:1;min-width:0;border:0;background:var(--zemin);border-radius:14px;min-height:44px;padding:0 12px;font-size:16px"><button class="btn ana kucuk" type="submit">Hoca yap</button></form><p class="ik" style="padding-bottom:8px">Kişi önce hesap açmış olmalı. Hoca olunca Profil’inde Hoca paneli çıkar.</p>' +
       (V.hocalar.length ? V.hocalar.map((x) => '<div class="yon-satir"><div class="yigin"><b>' + esc(x.ad) + '</b><span class="ik">' + esc(x.eposta) + ' · ' + x.ogrenci + ' öğrenci</span></div><div class="yon-is"><button class="btn cerceve kucuk" data-act="yon-rol" data-eposta="' + esc(x.eposta) + '" data-rol="uye">Hocalığı kaldır</button></div></div>').join('') : '<p class="ik">Henüz hoca yok.</p>');
     else govde = V.hatalar.length ? V.hatalar.map((x) => '<div class="yon-satir"><div class="yigin"><b style="font-size:14px;word-break:break-word">' + esc(x.mesaj) + '</b><span class="ik" style="word-break:break-all">' + esc([x.yer, x.ekran, 'sürüm ' + x.surum].filter(Boolean).join(' · ')) + '</span><span class="ik">' + x.adet + ' kez · ' + x.kisi + ' kişi · son ' + tarih(x.son) + '</span></div></div>').join('') : '<p class="ik">Hata kaydı yok.</p>';
@@ -2091,8 +2096,15 @@
   // Siyah sahne yok; yapay aciliyet, geri sayım, sahte indirim yok.
   const PR_PLAN = { ay: { ad: 'Aylık', fiyat: '₺199,99', alt: 'Her ay yenilenir.', tus: 'Premium’a geç' }, yil: { ad: 'Yıllık', fiyat: '₺1.199,99', alt: 'Ayda ₺99,99. İlk 7 gün ücretsiz.', tus: '7 gün ücretsiz başla' } };
   const PR_SATIR = [['Otomatik ilerleme', 'Yükün zamanı gelince kendiliğinden artar.'], ['Uyarlanan kalori', 'Hedefin her hafta tartına göre yenilenir.'], ['Haftalık koç raporu', 'Ne iyi gitti, gelecek hafta ne değişiyor.'], ['Grup, mesaj, yorum', 'Grind’de konuşursun.']];
+  // Premium durumu: şimdilik yalnız yöneticinin hediye ettiği (sunucu: kullanicilar.premium_bitis). Mağaza satın alması gelince buraya eklenir.
+  const premiumMu = () => !!(hesap && hesap.premium);
+  const premiumTarih = (z) => new Date(z).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const premiumAlt = () => (hesap && hesap.premium ? (hesap.premium.bitis ? premiumTarih(hesap.premium.bitis) + ' tarihine kadar' : 'Süresiz') : '');
   function ekranPremium() {
     const p = PR_PLAN[prPlan] || PR_PLAN.ay;
+    if (premiumMu()) return '<div class="pr">' + ust(geri('#/')) + '<span class="pr-etiket">COMEBACK<span class="nokta">.</span> Premium</span><h1 class="pr-baslik">Premium’dasın<span class="nokta">.</span></h1>' +
+      '<p class="pr-not" style="text-align:left;margin:0 0 18px">Hediye üyelik · ' + esc(premiumAlt()) + '. Ödeme yok, iptal edilecek bir şey yok.</p>' +
+      '<ul class="pr-liste">' + PR_SATIR.map((x) => '<li>' + IK.tik + '<span><b>' + x[0] + '.</b>' + x[1] + '</span></li>').join('') + '</ul></div>';
     return '<div class="pr">' + ust(geri('#/')) + '<span class="pr-etiket">COMEBACK<span class="nokta">.</span> Premium</span><h1 class="pr-baslik">İlerlemen durmasın<span class="nokta">.</span></h1>' +
       '<ul class="pr-liste">' + PR_SATIR.map((x) => '<li>' + IK.tik + '<span><b>' + x[0] + '.</b>' + x[1] + '</span></li>').join('') + '</ul>' +
       '<div class="pr-tek"><div class="pr-seg" role="radiogroup" aria-label="Plan" style="--i:' + (prPlan === 'yil' ? 1 : 0) + '">' + ['ay', 'yil'].map((k) => '<button data-act="pr-plan" data-p="' + k + '" role="radio" aria-checked="' + (prPlan === k) + '">' + PR_PLAN[k].ad + '</button>').join('') + '</div><b class="pr-fiyat">' + p.fiyat + '</b><span class="pr-alt">' + p.alt + '</span></div>' +
@@ -3227,6 +3239,8 @@
   const kmAyar = () => { try { return JSON.parse(localStorage.getItem('comeback:kamera-ayar') || '{}'); } catch (e) { return {}; } };
   const kmAyarYaz = (a) => { try { localStorage.setItem('comeback:kamera-ayar', JSON.stringify(Object.assign(kmAyar(), a))); } catch (e) { /* yok */ } };
   const kmSesTur = () => kmAyar().ses || 'uyari';
+  const kmTikAcik = () => kmAyar().tik !== false;
+  function kmTikSes() { if (kmTikAcik()) { sesHazirla(); bip('tik'); } }
   // sağ-sol ayrı mı: deneme ekranında kural adına, antrenmanda hareket kimliğine göre hatırlanır
   const kmModSec = (anahtar) => (kmAyar().mod || {})[anahtar] || 'birlikte';
   const km = { baglam: '', kural: 'diz', hedef: 10, akis: null, on: true, model: null, islemci: '', sayac: null, mod: null, modSoz: null, dongu: 0, sonT: -1, sonCik: 0, kare: 0, kareT: 0, fps: 0, sonGor: 0, bitti: null, hata: '', yuk: false, tamam: false, uyariZ: 0 };
@@ -3319,7 +3333,7 @@
     if (odak) esOlay(o, t); else kmDenemeOlay(o);
   }
   function kmDenemeOlay(o) {
-    if (!o || !o.yeni) return; const tf = km.sayac.taraflar;
+    if (!o || !o.yeni) return; kmTikSes(); const tf = km.sayac.taraflar;
     const bitti = tf ? tf.l >= km.hedef && tf.r >= km.hedef : km.sayac.sayi >= km.hedef;
     if (bitti && !km.tamam) { km.tamam = true; kmSoyle('Set tamam.', true); if (sesTur() !== 'yok') setTimeout(() => bip('zil'), 500); const k = document.getElementById('kmSahne'); if (k) k.classList.add('tamam'); }
     else if (kmSesTur() === 'sayi') kmSoyle(String(tf ? (o.taraf === 'l' ? tf.l : o.taraf === 'r' ? tf.r : tf.l + tf.r) : km.sayac.sayi), true);
@@ -3349,6 +3363,7 @@
       '<div class="izgara">' +
       (ac ? '<div class="genis">' + sahne + '</div>' + bitti +
         (km.bitti ? '' : '<div class="satir genis km-dugmeler"><button class="btn cerceve kucuk" data-act="km-sifirla">Sıfırla</button><button class="btn cerceve kucuk" data-act="km-cevir">Çevir</button><button class="btn ana kucuk" data-act="km-bitir">Seti bitir</button></div>') +
+        '<div class="t genis km-ses"><span class="k">Her tekrarda tık sesi</span><div class="haplar">' + [['ac', 'Açık'], ['kapali', 'Kapalı']].map((x) => '<button class="hap" data-act="km-tik" data-deger="' + x[0] + '" aria-pressed="' + ((x[0] === 'ac') === kmTikAcik()) + '">' + x[1] + '</button>').join('') + '</div><span class="ik">Sayılan her tekrarda kısa bir tık. Yarım tekrarda çalmaz.</span></div>' +
         '<div class="t genis km-ses"><span class="k">Sesli söyle</span><div class="haplar">' + KM_SES.map((x) => '<button class="hap" data-act="km-ses" data-ses="' + x[0] + '" aria-pressed="' + (kmSesTur() === x[0]) + '">' + x[1] + '</button>').join('') + '</div><span class="ik">' + (kmSesVar() ? 'Yarım tekrarda nedenini söyler: “' + esc(h.uyari) + '”' : 'Bu cihazda sesli okuma yok.') + '</span></div>' +
         '<div class="t genis km-hedef-kutu"><span class="k">Hedef tekrar' + (km.sayac && km.sayac.taraflar ? ' · her kol' : '') + '</span><div class="km-adim"><button class="yuvarlak" data-act="km-hedef" data-d="-1" aria-label="Hedefi azalt">−</button><b class="num">' + km.hedef + '</b><button class="yuvarlak" data-act="km-hedef" data-d="1" aria-label="Hedefi artır">+</button></div></div>' +
         '<button class="metin-btn genis" data-act="km-kapat" style="color:var(--ikincil)">Kamerayı kapat</button>'
@@ -3417,7 +3432,7 @@
     const d = es.d; if (!d || !o) return;
     if (o.yarim) es.sonTekrar = t;
     if (!o.yeni) return;
-    es.sonTekrar = t; const n = km.sayac.sayi; const tf = km.sayac.taraflar;
+    kmTikSes(); es.sonTekrar = t; const n = km.sayac.sayi; const tf = km.sayac.taraflar;
     if (d.iki && !es.yari && n >= d.hedef / 2 && n < d.hedef) { es.yari = true; es.sonTekrar = t + 7000; kmSoyle('Diğer taraf.', true); }
     else if (kmSesTur() === 'sayi' && !(tf ? tf.l >= d.hedef && tf.r >= d.hedef : n >= d.hedef)) kmSoyle(String(tf ? (o.taraf === 'l' ? tf.l : tf.r) : n), true);
     if (tf ? tf.l >= d.hedef && tf.r >= d.hedef : n >= d.hedef) esSetBitir('hedef');
@@ -3961,6 +3976,8 @@
   const MARKA_SES = {
     bitis: [[196, 0, 1.1, 'sine', 0.10], [1318, 0.12, 0.9, 'sine', 0.06], [1975, 0.12, 0.6, 'sine', 0.025]],
     sayim: [[880, 0, 0.12, 'sine', 0.07]],
+    // kamera her tekrarı saydığında: kısa, yumuşak tık (Batu, 6 Aralık: sayıldı mı anlayayım)
+    tik: [[1760, 0, 0.05, 'sine', 0.09], [3520, 0, 0.025, 'sine', 0.025]],
     set: [[1046, 0, 0.12, 'sine', 0.05], [1568, 0.07, 0.2, 'sine', 0.035]],
     git: [[1318, 0, 0.5, 'sine', 0.08], [1975, 0, 0.35, 'sine', 0.03]],
     rekor: [[98, 0, 1.3, 'sine', 0.16], [196, 0, 0.8, 'sine', 0.05], [1318, 0.32, 1.0, 'sine', 0.065], [1975, 0.32, 0.7, 'sine', 0.03]]
@@ -5639,6 +5656,7 @@
 
   // Menü (sağ üstteki profil resminden) — uygulamanın her köşesine buradan gidilir
   const MIK = {
+    yildiz: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
     program: '<path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 15l2 2 3-4"/>',
     plan: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>',
     jam: '<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c.8-3 2.8-4.5 5-4.5S12.2 16 13 19M11 19c.8-3 2.8-4.5 5-4.5S20.2 16 21 19"/>',
@@ -5715,6 +5733,7 @@
     if (kat === 'uygulama') return mGrup('', [
       mSatir('#/ayar/gorunum', 'gorunum', 'Görünüm', 'Tema, uygulama simgesi, animasyonlar'),
       mSatir('#/ayar/hatirlat', 'zil', 'Hatırlatıcılar', 'Su, takviye, antrenman'),
+      premiumMu() ? mSatir('#/premium', 'yildiz', 'Premium', 'Hediye üyelik · ' + premiumAlt()) : '',
       sgGorunur() ? mSatir('#/saglik', 'hedef', 'Sağlık uygulamaları', sgBagli() ? sgAd() + ' bağlı · adım, koşu, kilo' : 'Apple Sağlık, Health Connect: adım, koşu, kilo') : '',
       mSatir('#/ayar/hesap', 'veri', 'Hesap ve veriler', hesap ? esc(hesap.eposta) : 'Cihazı sıfırla')
     ]);
@@ -6496,6 +6515,7 @@
     'km-kapat'() { kmDur(); km.bitti = null; render(); },
     'km-tur'(el) { km.kural = el.dataset.tur; km.bitti = null; km.tamam = false; km.uyariZ = 0; if (km.sayac) km.sayac.ayar(km.kural, kmModSec(km.kural)); const sY = window.scrollY; render(); window.scrollTo(0, sY); kmBagla(); },
     'km-mod'(el) { const m = kmAyar().mod || {}; m[km.kural] = el.dataset.mod; kmAyarYaz({ mod: m }); km.bitti = null; km.tamam = false; if (km.sayac) km.sayac.ayar(km.kural, kmModSec(km.kural)); const sY = window.scrollY; render(); window.scrollTo(0, sY); kmBagla(); },
+    'km-tik'(el) { kmAyarYaz({ tik: el.dataset.deger === 'ac' }); if (el.dataset.deger === 'ac') { sesHazirla(); bip('tik'); } const sY = window.scrollY; render(); window.scrollTo(0, sY); },
     'km-ses'(el) { kmAyarYaz({ ses: el.dataset.ses }); if (el.dataset.ses !== 'kapali') kmSoyle(el.dataset.ses === 'sayi' ? 'Bir.' : (km.sayac ? km.sayac.h.uyari : 'Daha derin.'), true); const sY = window.scrollY; render(); window.scrollTo(0, sY); kmBagla(); },
     'km-antr'() { kmAyarYaz({ antr: !(kmAyar().antr === true) }); const sY = window.scrollY; render(); window.scrollTo(0, sY); kmBagla(); },
     'km-sifirla'() { if (km.sayac) km.sayac.sifirla(); km.tamam = false; km.bitti = null; const sY = window.scrollY; render(); window.scrollTo(0, sY); kmBagla(); },
@@ -6836,6 +6856,10 @@
     async 'yon-mod'(el) { const r = await tistek('moderasyon', 'POST', { tur: el.dataset.tur, id: +el.dataset.id, gizli: el.dataset.gizli === '1' }); toast(r.ok ? 'Kaydedildi.' : 'Olmadı. Bir daha dene.'); yon.veri = null; render(); },
     async 'yon-rol'(el) { const r = await istek('yonetim/rol', 'POST', { eposta: el.dataset.eposta, rol: el.dataset.rol }); toast(r.ok ? 'Güncellendi.' : (r.j.hata || 'Olmadı. Bir daha dene.')); yon.veri = null; render(); },
     'yon-sekme'(el) { yon.sekme = el.dataset.deger; render(); },
+    async 'yon-premium-kaldir'(el) {
+      if (el.dataset.onay !== '1') { el.dataset.onay = '1'; el.textContent = 'Emin misin?'; setTimeout(() => { if (el.isConnected) { el.dataset.onay = ''; el.textContent = 'Kaldır'; } }, 3000); return; }
+      const r = await istek('yonetim/premium', 'POST', { eposta: el.dataset.eposta, gun: 0 }).catch(() => ({ ok: false, j: {} })); toast(r.ok ? 'Premium kaldırıldı.' : (r.j.hata || 'Olmadı.')); if (r.ok) { yon.veri = null; render(); }
+    },
     'yon-yenile'() { yon.veri = null; render(); },
     async 'yon-onay'(el) {
       el.disabled = true;
@@ -7868,6 +7892,11 @@
         if (!r.ok) return hataG(r.j.hata || 'Gönderilemedi. Bir daha dene.');
         hb.veri = null; hb.gorsel = ''; hb.yeniden = false; toast('Başvurun alındı. Sonucu e-postayla bildireceğiz.'); render(); window.scrollTo(0, 0);
       }).catch(() => { if (btn) btn.disabled = false; hataG('Bağlantı kurulamadı.'); });
+      return;
+    }
+    if (f.dataset.form === 'yon-premium') {
+      const gun = (e.submitter && e.submitter.value) || '30'; const kim0 = String(v.eposta || '').trim(); if (!kim0) { toast('E-posta ya da kullanıcı adı yaz.'); return; }
+      istek('yonetim/premium', 'POST', { eposta: kim0, gun: +gun, neden: v.neden || '' }).then((r) => { toast(r.ok ? (r.j.ad || 'Hesap') + ' Premium’da · ' + (r.j.bitis ? premiumTarih(r.j.bitis) + ' tarihine kadar' : 'süresiz') + '.' : (r.j.hata || 'Olmadı. Bir daha dene.')); if (r.ok) { yon.veri = null; yon.sekme = 'premium'; render(); } });
       return;
     }
     if (f.dataset.form === 'yon-hoca') { istek('yonetim/rol', 'POST', { eposta: String(v.eposta || '').trim(), rol: 'koc' }).then((r) => { toast(r.ok ? 'Artık hoca.' : (r.j.hata || 'Olmadı. Bir daha dene.')); if (r.ok) { yon.veri = null; render(); } }); return; }
