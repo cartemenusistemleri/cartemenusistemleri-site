@@ -44,6 +44,7 @@ export async function onRequestGet(ctx) {
     return json({ liste: await ara(env, q, getir), atif: ATIF }, 200, 3600);
   } catch (e) {
     // 21: izinli olmayan IP (OAuth 2.0) · 13/14: jeton ya da kapsam · 5/8: anahtar ya da imza · 11/12: sınır
-    return hata('Besin kaynağına şu an ulaşılamıyor.', 502, { kod: e && e.kod !== undefined ? e.kod : 'ag' });
+    // 503: Cloudflare 502 yanıtını kendi hata sayfasıyla değiştiriyor, gövdedeki kod kayboluyordu. ayrinti: fatsecret'in hata iletisi (anahtar içermez)
+    return hata('Besin kaynağına şu an ulaşılamıyor.', 503, { kod: e && e.kod !== undefined ? e.kod : 'ag', ayrinti: e && e.ayrinti !== undefined ? String(e.ayrinti).slice(0, 120) : String((e && e.message) || '').slice(0, 120) });
   }
 }
