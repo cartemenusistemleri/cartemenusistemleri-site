@@ -38,6 +38,8 @@ async function jetonAl(env, getir) {
 
 // yöntem çağrısı: { method: 'foods.search.v6', ... } → JSON. Hata: Error { kod: fatsecret hata kodu }
 export async function cagir(env, params, getir = fetch) {
+  // panelden yapıştırırken baştaki ya da sondaki boşluk ve satır sonu imzayı bozar; kırpılır
+  env = Object.assign({}, env, { FATSECRET_CLIENT_ID: String(env.FATSECRET_CLIENT_ID || '').trim(), FATSECRET_CONSUMER_SECRET: env.FATSECRET_CONSUMER_SECRET ? String(env.FATSECRET_CONSUMER_SECRET).trim() : env.FATSECRET_CONSUMER_SECRET, FATSECRET_CLIENT_SECRET: env.FATSECRET_CLIENT_SECRET ? String(env.FATSECRET_CLIENT_SECRET).trim() : env.FATSECRET_CLIENT_SECRET });
   const p = Object.assign({ format: 'json' }, params); let r;
   if (env.FATSECRET_CONSUMER_SECRET) {
     const nonce = Array.from(crypto.getRandomValues(new Uint8Array(12))).map((b) => b.toString(16).padStart(2, '0')).join('');
