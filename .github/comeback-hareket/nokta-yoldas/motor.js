@@ -17,6 +17,13 @@ const BEDEN = {
   // Nokta yoldaş: beden tipi seçeneği (cinsiyet etiketi yok). Gövde R.govde[3]: omuz ucunun kalça ucuna oranı (1 düz).
   nokta_v: { L: { uyluk: 0.30, baldir: 0.29, ayak: 0.14, govde: 0.40, pazu: 0.23, onkol: 0.22, kalcaZ: 0.09, omuzZ: 0.274 }, R: { govde: [0.124, 0.168, 0.07, 1.3], uyluk: [0.088, 0.082], baldir: [0.082, 0.075], ayak: [0.076, 0.068], pazu: [0.072, 0.067], onkol: [0.067, 0.062], el: 0.064 }, kafa: 0.22, boyun: 0.012, elAcik: 0.03, omuz: 0.069 },
   nokta_a: { L: { uyluk: 0.30, baldir: 0.29, ayak: 0.14, govde: 0.40, pazu: 0.23, onkol: 0.22, kalcaZ: 0.122, omuzZ: 0.228 }, R: { govde: [0.12, 0.222, 0.07, 0.76], uyluk: [0.104, 0.088], baldir: [0.086, 0.076], ayak: [0.076, 0.068], pazu: [0.065, 0.061], onkol: [0.061, 0.057], el: 0.06 }, kafa: 0.22, boyun: 0.012, elAcik: 0.03, omuz: 0.069 },
+  form1: { L: { uyluk: 0.30, baldir: 0.29, ayak: 0.14, govde: 0.40, pazu: 0.23, onkol: 0.22, kalcaZ: 0.1, omuzZ: 0.2575 }, R: { govde: [0.127, 0.191, 0.07, 1.085], uyluk: [0.0970, 0.0890], baldir: [0.0890, 0.0810], ayak: [0.078, 0.07], pazu: [0.0752, 0.0702], onkol: [0.0695, 0.0648], el: 0.0642 }, kafa: 0.22, boyun: 0.012, elAcik: 0.03, omuz: 0.069 },
+  form2: { L: { uyluk: 0.30, baldir: 0.29, ayak: 0.14, govde: 0.40, pazu: 0.23, onkol: 0.22, kalcaZ: 0.1, omuzZ: 0.2670 }, R: { govde: [0.132, 0.186, 0.07, 1.170], uyluk: [0.1020, 0.0930], baldir: [0.0930, 0.0840], ayak: [0.078, 0.07], pazu: [0.0814, 0.0754], onkol: [0.0740, 0.0686], el: 0.0654 }, kafa: 0.22, boyun: 0.012, elAcik: 0.03, omuz: 0.069 },
+  form3: { L: { uyluk: 0.30, baldir: 0.29, ayak: 0.14, govde: 0.40, pazu: 0.23, onkol: 0.22, kalcaZ: 0.1, omuzZ: 0.2765 }, R: { govde: [0.137, 0.181, 0.07, 1.255], uyluk: [0.1070, 0.0970], baldir: [0.0970, 0.0870], ayak: [0.078, 0.07], pazu: [0.0876, 0.0806], onkol: [0.0785, 0.0724], el: 0.0666 }, kafa: 0.22, boyun: 0.012, elAcik: 0.03, omuz: 0.069 },
+  form4: { L: { uyluk: 0.30, baldir: 0.29, ayak: 0.14, govde: 0.40, pazu: 0.23, onkol: 0.22, kalcaZ: 0.1, omuzZ: 0.2860 }, R: { govde: [0.142, 0.176, 0.07, 1.340], uyluk: [0.1120, 0.1010], baldir: [0.1010, 0.0900], ayak: [0.078, 0.07], pazu: [0.0938, 0.0858], onkol: [0.0830, 0.0762], el: 0.0678 }, kafa: 0.22, boyun: 0.012, elAcik: 0.03, omuz: 0.069 },
+  form5: { L: { uyluk: 0.30, baldir: 0.29, ayak: 0.14, govde: 0.40, pazu: 0.23, onkol: 0.22, kalcaZ: 0.1, omuzZ: 0.2990 }, R: { govde: [0.150, 0.176, 0.07, 1.440], uyluk: [0.1200, 0.1070], baldir: [0.1070, 0.0940], ayak: [0.078, 0.07], pazu: [0.1028, 0.0928], onkol: [0.0890, 0.0812], el: 0.0693 }, kafa: 0.22, boyun: 0.012, elAcik: 0.03, omuz: 0.069 },
+  form6: { L: { uyluk: 0.30, baldir: 0.29, ayak: 0.14, govde: 0.40, pazu: 0.23, onkol: 0.22, kalcaZ: 0.1, omuzZ: 0.3120 }, R: { govde: [0.158, 0.176, 0.07, 1.540], uyluk: [0.1280, 0.1130], baldir: [0.1130, 0.0980], ayak: [0.078, 0.07], pazu: [0.1118, 0.0998], onkol: [0.0950, 0.0862], el: 0.0708 }, kafa: 0.22, boyun: 0.012, elAcik: 0.03, omuz: 0.069 },
+  form7: { L: { uyluk: 0.30, baldir: 0.29, ayak: 0.14, govde: 0.40, pazu: 0.23, onkol: 0.22, kalcaZ: 0.1, omuzZ: 0.3250 }, R: { govde: [0.166, 0.176, 0.07, 1.640], uyluk: [0.1360, 0.1190], baldir: [0.1190, 0.1020], ayak: [0.078, 0.07], pazu: [0.1208, 0.1068], onkol: [0.1010, 0.0912], el: 0.0723 }, kafa: 0.22, boyun: 0.012, elAcik: 0.03, omuz: 0.069 },
   // aynı yüz, gerçek insan oranlı iskelet (kıyas ve sınama için)
   uzun: { L: { omuzZ: 0.24 }, R: { govde: [0.118, 0.19, 0.07], uyluk: [0.09, 0.083], baldir: [0.083, 0.074], ayak: [0.074, 0.066], pazu: [0.067, 0.063], onkol: [0.063, 0.059], el: 0.061 }, kafa: 0.232, boyun: 0.012, elAcik: 0.03, omuz: 0.067 }
 };
@@ -270,6 +277,50 @@ export function sahneKur(tuval, temaAd, olcek, sec = {}) {
     ekipman: mat(T.ekipman, 0.38, 0.35), plaka: mat(T.plaka, 0.5, 0.25), bank: mat(T.bank), minder: mat(T.minder, 0.55),
     krom: mat(gece ? 0xD2D2DA : 0xB4B4BC, 0.24, 0.85), kablo: mat(gece ? 0xB5B5BD : 0x2A2A2E, 0.5, 0.1), lastik: mat(gece ? 0x2A2A2F : 0x151517, 0.85, 0), kobalt: mat(gece ? 0x4A63FF : KOBALT, 0.4)
   };
+  // MEKÂN (Nokta yoldaş denemesi): Nokta'nın sayfasında arka plan. Çerçeveleme yalnız Nokta'ya bakar; mekân çerçeveye girmez.
+  const MEKAN = [];
+  if (sec.mekan) {
+    const mg = (geo, m, p, r, sc) => { const o = new THREE.Mesh(geo, m); o.castShadow = true; o.receiveShadow = true; if (p) o.position.set(...p); if (r) o.rotation.set(...r); if (sc) o.scale.set(...sc); s.add(o); MEKAN.push(o); return o; };
+    const kt = (w, h, d, m, p, rr = 0.03) => mg(new RoundedBoxGeometry(w, h, d, 3, Math.min(rr, w / 2, h / 2, d / 2)), m, p);
+    const sl = (r1, r2, h, m, p, n = 40) => mg(new THREE.CylinderGeometry(r1, r2, h, n), m, p);
+    const kr = (r, m, p, sc) => mg(new THREE.SphereGeometry(r, 40, 24), m, p, null, sc);
+    const duz = (w, h, m, p, r) => mg(new THREE.PlaneGeometry(w, h), m, p, r);
+    const gc = temaAd === 'gece'; const ac = (g, n) => (gc ? n : g);
+    zemin.visible = false; iz.visible = false;
+    const duvar = (renk, yanYok) => { const dm = mat(renk, 0.95); duz(6, 4, dm, [-1.15, 2, 0], [0, Math.PI / 2, 0]); if (!yanYok) duz(6, 4, mat(koyu(renk, 0.9), 0.95), [1.85, 2, -1.75], [0, 0, 0]); };
+    const taban = (renk, pz = 0.9) => duz(12, 12, mat(renk, pz), [0, 0, 0], [-Math.PI / 2, 0, 0]);
+    const tur = sec.mekan;
+    if (tur === 'studyo') { s.background = new THREE.Color(ac(0xE6EAFF, 0x10131F)); duvar(ac(0xCDD5F5, 0x141828)); taban(ac(0xB3BCE0, 0x181C2C), 0.95); sl(0.62, 0.64, 0.05, mat(ac(0xFFFFFF, 0x262B40), 0.5), [0, 0.025, 0]); }
+    if (tur === 'salon') {
+      s.background = new THREE.Color(ac(0xDAD9D3, 0x16161A)); duvar(ac(0xDAD9D3, 0x1C1C21)); taban(ac(0x2E2E33, 0x121215), 0.85);
+      const yz = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.375), new THREE.MeshStandardMaterial({ map: logoDoku(gc), transparent: true, roughness: 0.8 })); yz.position.set(-1.14, 1.55, -0.2); yz.rotation.y = Math.PI / 2; s.add(yz); MEKAN.push(yz);
+      const raf = mat(ac(0x232327, 0x2F2F35), 0.4, 0.4), plk = mat(ac(0x2A2A2F, 0x3A3A42), 0.5, 0.25), krm = mat(0xB4B4BC, 0.25, 0.85);
+      kt(0.34, 0.05, 1.3, raf, [-0.88, 0.32, -1.05]); kt(0.34, 0.05, 1.3, raf, [-0.95, 0.62, -1.05]); for (const z of [-1.68, -0.42]) kt(0.06, 0.66, 0.06, raf, [-0.95, 0.33, z]);
+      for (let i = 0; i < 5; i++) for (const [x, y] of [[-0.88, 0.4], [-0.95, 0.7]]) { const z = -1.55 + i * 0.25, rr = 0.045 + (y > 0.5 ? 0.008 : 0.016) + i * 0.004; mg(new THREE.CylinderGeometry(0.012, 0.012, 0.2, 12), krm, [x, y, z], [Math.PI / 2, 0, 0]); for (const dz of [-0.075, 0.075]) mg(new THREE.CylinderGeometry(rr, rr, 0.05, 6), plk, [x, y, z + dz], [Math.PI / 2, 0, 0]); }
+      kt(0.34, 0.07, 1.0, mat(ac(0x2E2E33, 0x45454C), 0.55), [-0.25, 0.42, 1.05], 0.03); for (const z of [0.7, 1.4]) kt(0.06, 0.38, 0.22, raf, [-0.25, 0.19, z]);
+      kr(0.11, plk, [0.55, 0.11, 0.85], [1, 0.95, 1]); mg(new THREE.TorusGeometry(0.065, 0.016, 10, 28), plk, [0.55, 0.24, 0.85]);
+      sl(0.24, 0.24, 0.045, plk, [-0.95, 0.0225, 0.55]); sl(0.2, 0.2, 0.045, plk, [-0.95, 0.07, 0.55]);
+    }
+    if (tur === 'ev') {
+      s.background = new THREE.Color(ac(0xE9E2D6, 0x14151C)); duvar(ac(0xE9E2D6, 0x1B1D27)); taban(ac(0xA88B66, 0x3A3026), 0.75);
+      sl(0.75, 0.75, 0.012, mat(ac(0xDCE2FF, 0x2B3352), 0.95), [0, 0.006, 0]);
+      kt(0.06, 1.0, 0.95, mat(ac(0xFFFFFF, 0x2A2C38), 0.6), [-1.12, 1.45, 0.55], 0.02);
+      duz(0.82, 0.86, new THREE.MeshStandardMaterial({ color: ac(0xC9DAEA, 0x1E2342), emissive: ac(0xB9CCE4, 0x111633), emissiveIntensity: ac(0.5, 0.6), roughness: 0.3 }), [-1.085, 1.45, 0.55], [0, Math.PI / 2, 0]);
+      if (gc) kr(0.07, new THREE.MeshBasicMaterial({ color: 0xF3F1EC }), [-1.075, 1.68, 0.78], [0.2, 1, 1]);
+      kt(0.06, 0.03, 0.95, mat(ac(0xFFFFFF, 0x2A2C38), 0.6), [-1.1, 1.0, 0.55], 0.01);
+      sl(0.15, 0.12, 0.3, mat(0xB0533A, 0.8), [-0.82, 0.15, -1.25]); const yp = mat(ac(0x5C6946, 0x3E4A30), 0.85); kr(0.17, yp, [-0.82, 0.48, -1.25], [1, 1.25, 1]); kr(0.12, yp, [-0.75, 0.68, -1.15]); kr(0.11, yp, [-0.9, 0.62, -1.38]);
+      sl(0.06, 0.06, 0.62, mat(KOBALT, 0.6), [-1.0, 0.31, -0.55]);
+      kt(0.46, 0.34, 0.46, mat(ac(0xD8CDBA, 0x4A4238), 0.95), [0.35, 0.17, -1.15], 0.12);
+    }
+    if (tur === 'park') {
+      s.background = new THREE.Color(ac(0xC9DAEA, 0x0E1222)); taban(ac(0x9AA878, 0x26301F), 0.95);
+      duz(12, 0.95, mat(ac(0xB0533A, 0x5A2C22), 0.9), [-0.75, 0.003, 0], [-Math.PI / 2, 0, 0]);
+      for (const x of [-1.05, -0.45]) duz(12, 0.02, mat(0xF6F5F0, 0.6), [x, 0.005, 0], [-Math.PI / 2, 0, 0]);
+      const gv = mat(ac(0x6A5440, 0x2E261E), 0.9), ty = mat(ac(0x5C6946, 0x2F3A26), 0.9);
+      for (const [x, z, k] of [[-2.0, -1.4, 1], [-2.4, 0.4, 1.2], [-1.9, 1.9, 0.9], [0.9, -2.2, 1.1], [-3.2, -0.6, 1.3]]) { sl(0.06 * k, 0.07 * k, 0.6 * k, gv, [x, 0.3 * k, z], 16); kr(0.38 * k, ty, [x, 0.85 * k, z], [1, 1.15, 1]); }
+      kt(0.36, 0.05, 1.1, mat(ac(0xB89B74, 0x4A3E30), 0.8), [-1.6, 0.42, 1.1]); for (const z of [0.65, 1.55]) kt(0.3, 0.42, 0.05, mat(0x26262B, 0.5, 0.3), [-1.6, 0.21, z]);
+    }
+  }
   const sil = new THREE.CylinderGeometry(1, 1, 1, 28), kure = new THREE.SphereGeometry(1, 48, 32);
   // figür tek grupta durur: tarif 'kok' verirse bütün figür döner ve taşınır (yan yatış, yan plank). Elde taşınan ekipman da bu gruptadır.
   const FG = new THREE.Group(); s.add(FG); let ebeveyn = FG;
@@ -377,6 +428,10 @@ export function sahneKur(tuval, temaAd, olcek, sec = {}) {
   // elde: matara (su), shaker (takviye), kase (öğün). Yoldaş anları için; ağırlık değil.
   const ELDE = { govde: golgeli(new THREE.Mesh(sil48, mat(gece ? 0xE8E8E3 : 0xF6F5F0, 0.35))), kapak: golgeli(new THREE.Mesh(sil48, M.kobalt)), kase: golgeli(new THREE.Mesh(new THREE.SphereGeometry(1, 40, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat(gece ? 0xE8E8E3 : 0xF6F5F0, 0.45))), ic: golgeli(new THREE.Mesh(new THREE.CircleGeometry(1, 40), mat(0xC9A46A, 0.8))) };
   ELDE.kase.material.side = THREE.DoubleSide;
+  // ek eşyalar (yoldaş denemesi): galon ve fincan sapı, elma, kase içeriği rengi
+  Object.assign(ELDE, { sap: golgeli(new THREE.Mesh(new THREE.TorusGeometry(1, 0.22, 12, 32), M.kobalt)), elma: golgeli(new THREE.Mesh(kure, mat(0xB0533A, 0.45))), cop: golgeli(new THREE.Mesh(sil, mat(0x5C4632, 0.8))), yaprak: golgeli(new THREE.Mesh(kure, mat(0x5C6946, 0.7))) });
+  for (const o of ['sap', 'elma', 'cop', 'yaprak']) ELDE[o].visible = false;
+  const ESYA = { matara: { uz: 0.24, rr: 0.045, kp: 0.62 }, shaker: { uz: 0.2, rr: 0.062, kp: 1.02 }, galon: { uz: 0.3, rr: 0.072, kp: 0.42, sap: true }, cam: { uz: 0.25, rr: 0.042, kp: 0.66, cam: true }, termos: { uz: 0.27, rr: 0.041, kp: 1.0, metal: true }, vitamin: { uz: 0.09, rr: 0.038, kp: 1.06 }, fincan: { uz: 0.095, rr: 0.046, kp: 0, sap: true, fincan: true } };
   const E = {
     bar: kapsul(M.krom), plaka: Array.from({ length: 8 }, () => golgeli(new THREE.Mesh(sil48, M.plaka))), kovan: [0, 1].map(() => golgeli(new THREE.Mesh(sil48, M.krom))), bilezik: [0, 1, 2, 3].map(() => golgeli(new THREE.Mesh(sil48, M.krom))), barYazi: [0, 1].map(() => { const y = yaziYap(true, 0.15); FG.add(y); return y; }),
     lmBar: kapsul(M.ekipman), lmPlaka: golgeli(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.05, 40), M.plaka)),
@@ -404,15 +459,21 @@ export function sahneKur(tuval, temaAd, olcek, sec = {}) {
     return { kalk: Math.max(0, Math.min(0.24, v * (h.yukOran || 0.55))), Mw: sg ? sg[0] : null }; }
 
   function eldeCiz(h, k, p) {
-    const el = h.elde; ELDE.govde.visible = ELDE.kapak.visible = ELDE.kase.visible = ELDE.ic.visible = false; if (!el) return;
+    const el = h.elde ? (sec.elde ? Object.assign({}, h.elde, sec.elde) : h.elde) : null;
+    for (const o of ['govde', 'kapak', 'kase', 'ic', 'sap', 'elma', 'cop', 'yaprak']) ELDE[o].visible = false; if (!el) return;
     const a = k.kollar[1];
-    if (el.tur === 'kase') { const o = ara(k.kollar[1].el, k.kollar[-1].el, 0.5); ELDE.kase.visible = ELDE.ic.visible = true; ELDE.kase.position.set(o[0] + 0.03, o[1] + 0.085, o[2]); ELDE.kase.scale.set(0.15, 0.1, 0.15); ELDE.ic.position.set(o[0] + 0.03, o[1] + 0.07, o[2]); ELDE.ic.rotation.set(-Math.PI / 2, 0, 0); ELDE.ic.scale.setScalar(0.135); return; }
+    if (el.tur === 'kase') { const o = ara(k.kollar[1].el, k.kollar[-1].el, 0.5); ELDE.kase.visible = ELDE.ic.visible = true; if (el.renk != null) ELDE.kase.material.color.set(el.renk); if (el.icRenk != null) ELDE.ic.material.color.set(el.icRenk); ELDE.kase.position.set(o[0] + 0.03, o[1] + 0.085, o[2]); ELDE.kase.scale.set(0.15, 0.1, 0.15); ELDE.ic.position.set(o[0] + 0.03, o[1] + 0.07, o[2]); ELDE.ic.rotation.set(-Math.PI / 2, 0, 0); ELDE.ic.scale.setScalar(0.135); return; }
     const hedef = typeof el.yon === 'function' ? el.yon(k) : el.yon || [0, 1, 0];
     const d = new THREE.Vector3(...hedef).normalize(); const C = new THREE.Vector3(...a.el);
-    const uz = el.tur === 'shaker' ? 0.2 : 0.24, rr = el.tur === 'shaker' ? 0.062 : 0.045;
-    ELDE.govde.visible = ELDE.kapak.visible = true;
+    if (el.tur === 'elma') { const r0 = 0.058; ELDE.elma.visible = ELDE.cop.visible = ELDE.yaprak.visible = true; ELDE.elma.position.copy(C).addScaledVector(d, 0.05); ELDE.elma.scale.set(r0, r0 * 0.92, r0); ELDE.cop.position.copy(ELDE.elma.position).add(new THREE.Vector3(0, r0 * 0.95, 0)); ELDE.cop.scale.set(0.006, 0.03, 0.006); ELDE.yaprak.position.copy(ELDE.cop.position).add(new THREE.Vector3(0.014, 0.008, 0)); ELDE.yaprak.scale.set(0.018, 0.006, 0.01); return; }
+    const E0 = ESYA[el.tur] || ESYA.matara; const uz = E0.uz, rr = E0.rr;
+    ELDE.govde.visible = true; ELDE.kapak.visible = E0.kp > 0;
+    const gm = ELDE.govde.material; gm.color.set(el.renk != null ? el.renk : (E0.metal ? 0xC9C9CF : (gece ? 0xE8E8E3 : 0xF6F5F0))); gm.metalness = E0.metal ? 0.8 : 0; gm.roughness = E0.metal ? 0.25 : 0.35; gm.transparent = !!E0.cam; gm.opacity = E0.cam ? 0.55 : 1; if (E0.cam && el.renk == null) gm.color.set(0xBFD6EA);
+    ELDE.kapak.material.color.set(el.kapak != null ? el.kapak : (gece ? 0x4A63FF : KOBALT));
     ELDE.govde.position.copy(C).addScaledVector(d, uz * 0.18); ELDE.govde.quaternion.setFromUnitVectors(Y, d); ELDE.govde.scale.set(rr, uz, rr);
-    ELDE.kapak.position.copy(C).addScaledVector(d, uz * 0.18 + uz / 2 + 0.018); ELDE.kapak.quaternion.copy(ELDE.govde.quaternion); ELDE.kapak.scale.set(rr * (el.tur === 'shaker' ? 1.02 : 0.62), 0.036, rr * (el.tur === 'shaker' ? 1.02 : 0.62));
+    ELDE.kapak.position.copy(C).addScaledVector(d, uz * 0.18 + uz / 2 + 0.018); ELDE.kapak.quaternion.copy(ELDE.govde.quaternion); ELDE.kapak.scale.set(rr * E0.kp, 0.036, rr * E0.kp);
+    if (E0.sap) { ELDE.sap.visible = true; ELDE.sap.material = E0.fincan ? gm : ELDE.kapak.material; const yan = new THREE.Vector3(0, 0, 1).cross(d).normalize(); if (yan.lengthSq() < 0.01) yan.set(1, 0, 0);
+      ELDE.sap.position.copy(ELDE.govde.position).addScaledVector(d, E0.fincan ? 0 : uz * 0.18).addScaledVector(yan, -rr * 1.15); { const nn = new THREE.Vector3().crossVectors(yan, d).normalize(); ELDE.sap.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(yan, d, nn)); } const sr = E0.fincan ? uz * 0.28 : uz * 0.22; ELDE.sap.scale.set(sr, sr, sr); }
   }
   function ciz(h, zaman) {
     const p = pozAl(h, zaman), k = iskelet(p); const eq = h.ekipman || []; const t = rad(k.t);
@@ -486,7 +547,7 @@ export function sahneKur(tuval, temaAd, olcek, sec = {}) {
     iz.position.x = p.yol ? -(p.yol % 0.2) : 0;
     return k;
   }
-  const sabit = new Set([zemin, iz]);
+  const sabit = new Set([zemin, iz, ...MEKAN]);
   function cercevele(h) {
     const nok = []; const top = toplamSure(h); const kutu = new THREE.Box3(); const b = new THREE.Box3();
     for (let i = 0; i < 16; i++) { ciz(h, top * i / 16); s.updateMatrixWorld(true); s.traverse((o) => { if (!o.isMesh || !o.visible || sabit.has(o) || o === logo) return; b.setFromObject(o); kutu.union(b); for (let q = 0; q < 8; q++) nok.push(new THREE.Vector3(q & 1 ? b.max.x : b.min.x, q & 2 ? b.max.y : b.min.y, q & 4 ? b.max.z : b.min.z)); }); }

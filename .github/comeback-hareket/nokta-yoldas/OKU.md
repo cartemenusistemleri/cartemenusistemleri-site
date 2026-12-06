@@ -23,3 +23,10 @@ Hazır adlar: sade, sort, spor, tisort, kapuson, bant, esofman, rekor. Gövde k�
 **Yoldaş anları** (`hareketler.js`, `delete T._egimli` öncesi): `ic` (su), `shaker` (takviye), `kase` (öğün), `kutla` (rekor), `otur` (bekler, dinlenir).
 
 Tasarım: claude.ai'deki maskot tuvali, "Nokta yoldaş" sayfası. Belge: proje içinde `claude/comeback-nokta-yoldas.md`.
+
+## İkinci tur (6 Aralık akşam)
+**Form (kaslı yol).** `sec.beden`: `form1` … `form7`. Omuz genişler, gövde V'ye döner (R.govde[3] 1,085 → 1,64), kol ve bacak dümdüz kalınlaşır; boğum yok. Form 7'de squat, curl, bench çalışıyor. İlerleme kuralı (öneri): haftalık form puanı, devamlılığa göre; ayrıntı proje belgesinde.
+
+**Mekân.** `sec.mekan`: `studyo`, `salon`, `ev`, `park`; gece temasında kararır. Mekân çerçevelemeye girmez (`sabit` kümesi), kamera Nokta'ya bakar; `doluluk` 0,45 civarı mekânı gösterir. Yalnız Nokta'nın sayfası için; antrenman ekranında kullanılmaz.
+
+**Eşyalar.** `sec.elde` tarifin elindekini değiştirir: `{ tur: matara | galon | cam | termos | fincan | elma | vitamin | shaker | kase, renk, kapak, icRenk }`.
