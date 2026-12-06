@@ -4363,7 +4363,9 @@
      (non-enumerable) alan olarak konur: ekranda ve toplamda okunur, JSON'a (yerel kayıt, sunucu) hiç yazılmaz.
      Bu veri yapay zekâ koçuna ve önerilere verilmez (fsHaric). Ayrıntı: claude/comeback-fatsecret-politika.md */
   const FS_KEY = 'comeback:fs'; const FS_SURE = 24 * 3600e3;
-  const FS_ATIF = '<a class="fs-atif" href="https://platform.fatsecret.com" target="_blank" rel="noopener">Powered by fatsecret Platform API</a>';
+  // Atıf: fatsecret'in kendi rozeti, kendi sunucusundan ve değiştirilmeden (platform.fatsecret.com/attribution). Görsel yüklenmezse alt yazı görünür.
+  const FS_ROZET = 'https://platform.fatsecret.com/api/static/images/powered_by_fatsecret_horizontal_';
+  const FS_ATIF = '<a class="fs-atif" href="https://platform.fatsecret.com" target="_blank" rel="noopener" aria-label="Powered by fatsecret Platform API"><img class="gu" alt="Nutrition information provided by fatsecret Platform API" src="' + FS_ROZET + 'brand.svg" height="18" loading="lazy"><img class="ge" alt="Nutrition information provided by fatsecret Platform API" src="' + FS_ROZET + 'white.png" srcset="' + FS_ROZET + 'white@2x.png 2x" height="18" loading="lazy"></a>';
   let fsAcik = null, fsSonuc = null, fsOn = null; const fsBekleyen = {};
   const fsHaric = (l) => (l || []).filter((o) => !o.fs);
   function fsOnbellek() { if (fsOn) return fsOn; try { fsOn = JSON.parse(localStorage.getItem(FS_KEY) || '{}') || {}; } catch (e) { fsOn = {}; } return fsOn; }
