@@ -2100,6 +2100,71 @@
   const premiumMu = () => !!(hesap && hesap.premium);
   const premiumTarih = (z) => new Date(z).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
   const premiumAlt = () => (hesap && hesap.premium ? (hesap.premium.bitis ? premiumTarih(hesap.premium.bitis) + ' tarihine kadar' : 'Süresiz') : '');
+  // ---------- Nokta: yetiştirme (6 Aralık 2026; şimdilik yönetici ve deneme açanlarda: esIzin) ----------
+  // Ayrıntı ve kararlar: proje belgesi claude/comeback-nokta-yoldas.md. Kazanılan kıyafet ve mekânın koşulu rozetlerle aynı.
+  const NK_YOL = 'nokta/2/';
+  const NK_HEX = { grafit: 0x26262B, beyaz: 0xF6F5F0, kum: 0xD8CDBA, tas: 0x8C8A84, gece: 0x1E2342, zeytin: 0x5C6946, bordo: 0x6A2231, buz: 0xC9DAEA, kiremit: 0xB0533A };
+  const NK_AD = { kobalt: 'Kobalt', grafit: 'Grafit', beyaz: 'Beyaz', kum: 'Kum', tas: 'Taş', gece: 'Gece', zeytin: 'Zeytin', bordo: 'Bordo', buz: 'Buz', kiremit: 'Kiremit' };
+  const NK_TEN = [['kobalt', '#2E4BFF', 0x2E4BFF], ['beyaz', '#F2F1EC', 0xF2F1EC], ['grafit', '#34343A', 0x34343A], ['buz', '#D2E1EF', 0xD2E1EF], ['gece', '#232850', 0x232850], ['zeytin', '#6A7852', 0x6A7852], ['bordo', '#7A2838', 0x7A2838], ['kiremit', '#BE5E43', 0xBE5E43]];
+  const NK_KRENK = ['grafit', 'beyaz', 'kum', 'tas', 'gece', 'zeytin', 'bordo', 'buz', 'kiremit'];
+  const NK_KOSUL = { hafta: 'İlk tam hafta', a10: '10 antrenman', a25: '25 antrenman', h4: '4 hafta üst üste', donus: 'Uzun aradan sonra dönüş', r1: 'İlk rekor', grup: 'Bir Grup’a katıl', beslenme: '7 gün öğün yaz', premium: 'Premium' };
+  // [id, ad, koşul ('' açık · rozet id · 'grup' · 'premium'), kıyafet; açık takımlarda renk seçilen tondan]
+  const NK_KIY = [
+    ['o01', 'Sade', '', {}], ['o02', 'Şort', '', { alt: 'sort', r: 1 }], ['o03', 'Antrenman', '', { ust: 'atlet', alt: 'sort', r: 1 }], ['o04', 'Tişört', '', { ust: 'tisort', alt: 'sort', logo: true, r: 1 }], ['o05', 'Eşofman', '', { ust: 'uzunkol', alt: 'uzun', logo: true, r: 1 }],
+    ['o06', 'Alın bandı', 'hafta', 'bant'], ['o07', 'Kemer', 'a10', { ust: 'atlet', alt: 'kisaTayt', kemer: 2827810, bileklik: 16184816 }], ['o08', 'Boks', 'a25', { alt: 'sort', altRenk: 16184816, eldiven: 6955569, serit: 6955569 }],
+    ['o09', 'Koşu', 'h4', { ust: 'atlet', ustRenk: 16184816, alt: 'kisaTayt', kafa: 'kep', kafaRenk: 16184816, serit: 2500139 }], ['o10', 'Dönüş ceketi', 'donus', { ust: 'uzunkol', ustRenk: 16184816, serit: 1975106, alt: 'uzun', altRenk: 1975106, logo: true }],
+    ['o11', 'Rekor', 'r1', 'rekor'], ['o12', 'Grup forması', 'grup', { ust: 'atlet', ustRenk: 1975106, alt: 'uzunSort', altRenk: 1975106, numara: '4', serit: 16184816, logo: true }],
+    ['o13', 'Kış', 'premium', { ust: 'uzunkol', alt: 'uzun', kafa: 'bere', ustRenk: 14208442, altRenk: 14208442, kafaRenk: 14208442, serit: 11555642, logo: true }], ['o14', 'Gece', 'premium', { ust: 'uzunkol', alt: 'tayt', ustRenk: 1975106, altRenk: 1975106, serit: 13228778, logo: true }],
+    ['o15', 'Salon', 'premium', { ust: 'crop', ustRenk: 6056262, alt: 'kisaTayt', altRenk: 2500139, kemer: 2827810 }], ['o16', 'Basket', 'premium', { ust: 'atlet', ustRenk: 6955569, alt: 'uzunSort', altRenk: 6955569, numara: '14', serit: 16184816 }],
+    ['o17', 'Mobilite', 'premium', { ust: 'crop', ustRenk: 13228778, alt: 'tayt', altRenk: 9210500 }], ['o18', 'Kampüs', 'premium', { ust: 'tisort', ustRenk: 14208442, alt: 'sort', altRenk: 1975106, kafa: 'kep', kafaRenk: 1975106, logo: true }]
+  ];
+  const NK_MEKAN = [['studyo', 'Stüdyo', ''], ['salon', 'Salon', ''], ['ev', 'Ev', 'beslenme'], ['park', 'Park', 'a25']];
+  const nkAcikMi = () => !!(S.nokta && S.nokta.acik);
+  function nkKazanildi(kosul, rz) {
+    if (!kosul) return true; if (kosul === 'premium') return premiumMu();
+    if (kosul === 'grup') return !!((sos.gruplar && sos.gruplar.length) || sos.grupId || (S.nokta && S.nokta.grup));
+    const r = (rz || rozetDurum()).find((x) => x.id === kosul); return !!(r && r.var);
+  }
+  function nkStil() {
+    if (!nkAcikMi()) return null; const n = S.nokta; const k = NK_KIY.find((x) => x[0] === n.kiy) || NK_KIY[2];
+    let kiy = k[3]; if (kiy && typeof kiy === 'object') { kiy = Object.assign({}, kiy); if (kiy.r) { const h = NK_HEX[n.krenk] || NK_HEX.grafit; if (kiy.ust) kiy.ustRenk = h; if (kiy.alt) kiy.altRenk = h; } delete kiy.r; }
+    const st = { kiyafet: kiy };
+    if (n.ten && n.ten !== 'kobalt') { st.ten = n.ten; if (!n.kafaKobalt) { const t = NK_TEN.find((x) => x[0] === n.ten); if (t) st.kafaRenk = t[2]; } }
+    return st;
+  }
+  const nkStilAttr = () => { const st = nkStil(); return st ? ' data-nk-stil="' + esc(JSON.stringify(st)) + '"' : ''; };
+  function nkSeviye() {
+    const g = Object.keys(S.gunluk || {}).filter((k) => S.gunluk[k].antrenman).sort(); if (!g.length) return 1;
+    const b = haftaBasi(g[0] + 'T12:00:00'), bu = haftaBasi(); let n = 0;
+    for (let i = 0; i < 400 && b <= bu; i++) { if (haftaYapilan(b) >= haftaHedefi(b)) n++; b.setDate(b.getDate() + 7); }
+    return n + 1;
+  }
+  const nkSahne = (oda) => (noktaYukle(), '') + '<figure class="hg nk nk-oda" data-nk="selam" data-nk-mekan="' + esc(oda) + '" data-nk-ifade="mutlu"' + nkStilAttr() + ' aria-label="Nokta el sallıyor"></figure>';
+  function ekranNokta() {
+    const n = S.nokta || {}; const bas = ust(geri('#/menu/uygulama'), '<span class="alt">Nokta</span>');
+    if (!n.acik) return bas + '<h1 class="baslik">Bu Nokta<span class="nokta">.</span></h1>' +
+      '<div class="nk">' + nkSahne('studyo') +
+      '<p class="nk-p">Hareketleri sana o gösterir. İstersen onu yetiştirirsin: antrenman yaptıkça seviyesi artar, kıyafet ve mekân kazanırsın; rengini ve adını sen seçersin.</p>' +
+      '<div class="nk-iki"><button class="btn cerceve" data-act="nk-ac">Yetiştir</button><button class="btn cerceve" data-act="nk-hayir">Şimdilik değil</button></div></div>';
+    const rz = rozetDurum(), pr = premiumMu(), sv = nkSeviye(), hb = haftaBasi(), y = haftaYapilan(hb), h = haftaHedefi(hb);
+    const kilit = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    const dolap = NK_KIY.map((k) => { const var_ = nkKazanildi(k[2], rz), sec = (n.kiy || 'o03') === k[0];
+      return '<button class="nk-tile" data-act="nk-kiy" data-k="' + k[0] + '" aria-pressed="' + sec + '"' + (var_ ? '' : ' aria-disabled="true"') + '><img src="' + NK_YOL + 'g/' + k[0] + '.webp" alt="" loading="lazy" decoding="async">' +
+        '<b>' + esc(k[1]) + '</b><span class="ik">' + (var_ ? (k[2] === 'premium' ? 'Premium' : k[2] ? 'Kazanıldı' : 'Açık') : esc(NK_KOSUL[k[2]] || '')) + '</span>' + (var_ ? '' : '<i class="nk-kilit">' + kilit + '</i>') + '</button>'; }).join('');
+    const ten = NK_TEN.map((t, i) => { const ac = i < 3 || pr; return '<button class="nk-renk" data-act="nk-ten" data-t="' + t[0] + '" style="background:' + t[1] + '" aria-label="' + NK_AD[t[0]] + (ac ? '' : ', Premium') + '" aria-pressed="' + ((n.ten || 'kobalt') === t[0]) + '"' + (ac ? '' : ' aria-disabled="true"') + '></button>'; }).join('');
+    const kr = NK_KRENK.map((t, i) => { const ac = i < 3 || pr; return '<button class="nk-renk" data-act="nk-krenk" data-t="' + t + '" style="background:#' + NK_HEX[t].toString(16).padStart(6, '0') + '" aria-label="' + NK_AD[t] + (ac ? '' : ', Premium') + '" aria-pressed="' + ((n.krenk || 'grafit') === t) + '"' + (ac ? '' : ' aria-disabled="true"') + '></button>'; }).join('');
+    const mk = NK_MEKAN.map((m) => { const var_ = nkKazanildi(m[2], rz); return '<button class="nk-mk" data-act="nk-mekan" data-m="' + m[0] + '" aria-pressed="' + ((n.mekan || 'salon') === m[0]) + '"' + (var_ ? '' : ' aria-disabled="true"') + '><img src="' + NK_YOL + 'g/m_' + m[0] + '.webp" alt="" loading="lazy" decoding="async"><b>' + m[1] + '</b><span class="ik">' + (var_ ? (m[2] ? 'Kazanıldı' : 'Açık') : esc(NK_KOSUL[m[2]])) + '</span></button>'; }).join('');
+    return bas + '<h1 class="baslik">' + esc(n.ad || 'Nokta') + '<span class="nokta">.</span></h1>' +
+      '<div class="nk">' + nkSahne(n.mekan || 'salon') +
+      '<div class="t genis nk-sv"><div class="satir"><span class="k">Seviye ' + sv + '</span><span class="ik num">Bu hafta ' + y + ' / ' + h + '</span></div><div class="nk-cubuk"><i style="width:' + Math.min(100, Math.round(y / Math.max(1, h) * 100)) + '%"></i></div><span class="ik">Her haftalık hedef seviyeyi bir artırır. Seviye düşmez.</span></div>' +
+      '<h2 class="nk-bas">Dolap<span class="nokta">.</span></h2><div class="nk-dolap">' + dolap + '</div>' +
+      '<h2 class="nk-bas">Renk<span class="nokta">.</span></h2><div class="t genis nk-blok"><span class="k">Nokta</span><div class="nk-renkler">' + ten + '</div>' +
+        '<button class="nk-anahtar" data-act="nk-kafa" aria-pressed="' + (n.kafaKobalt !== false) + '"><span>Kafa kobalt kalsın</span><i></i></button>' +
+        '<span class="k">Kıyafet</span><div class="nk-renkler">' + kr + '</div><span class="ik">Açık takımlara uygulanır. İlk üç ton açık, hepsi Premium’da.</span></div>' +
+      '<h2 class="nk-bas">Mekân<span class="nokta">.</span></h2><div class="nk-mekan">' + mk + '</div>' +
+      '<h2 class="nk-bas">Adı<span class="nokta">.</span></h2><div class="t genis nk-blok"><label class="k" for="nk-ad">Ad</label><div class="nk-ad"><input id="nk-ad" maxlength="16" autocomplete="off" value="' + esc(n.ad || 'Nokta') + '"><button class="btn cerceve" data-act="nk-ad">Kaydet</button></div><span class="ik">2–16 harf.</span></div>' +
+      '<button class="metin-btn kucuk-metin nk-kapat" data-act="nk-kapat">Yetiştirmeyi kapat</button><p class="ik nk-not">Kapatınca hiçbir şey silinmez; Nokta hareketleri yine gösterir.</p></div>';
+  }
   function ekranPremium() {
     const p = PR_PLAN[prPlan] || PR_PLAN.ay;
     if (premiumMu()) return '<div class="pr">' + ust(geri('#/')) + '<span class="pr-etiket">COMEBACK<span class="nokta">.</span> Premium</span><h1 class="pr-baslik">Premium’dasın<span class="nokta">.</span></h1>' +
@@ -3540,7 +3605,7 @@
   let nkSoz = null;
   function noktaYukle() {
     if (nkSoz) return nkSoz;
-    nkSoz = import(new URL('nokta/1/sahne.js', location.href.split('#')[0].replace(/[^/]*$/, '')).href).then((m) => { m.basla(); return m; });
+    nkSoz = import(new URL(NK_YOL + 'sahne.js', location.href.split('#')[0].replace(/[^/]*$/, '')).href).then((m) => { m.basla(); return m; });
     nkSoz.catch(() => { document.body.classList.add('nk-kapali'); });
     return nkSoz;
   }
@@ -3557,7 +3622,7 @@
     if (!D.HAREKET[id] && !(window.CB_GORSEL || {})[id]) return '';
     noktaYukle();
     const ad = esc(D.HAREKET[id] ? D.HAREKET[id].ad : id);
-    return '<figure class="hg nk" data-nk="' + esc(id) + '" data-nk-ad="' + ad + '" aria-label="' + ad + '">' + hareketGorselEski(id) + '</figure>';
+    return '<figure class="hg nk" data-nk="' + esc(id) + '" data-nk-ad="' + ad + '"' + nkStilAttr() + ' aria-label="' + ad + '">' + hareketGorselEski(id) + '</figure>';
   }
 
 
@@ -5669,6 +5734,7 @@
 
   // Menü (sağ üstteki profil resminden) — uygulamanın her köşesine buradan gidilir
   const MIK = {
+    nokta: '<circle cx="12" cy="12" r="8.5"/><path d="M9.3 10.2v1.6M14.7 10.2v1.6"/><path d="M9.6 14.6c1.4 1.1 3.4 1.1 4.8 0"/>',
     yildiz: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
     program: '<path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 15l2 2 3-4"/>',
     plan: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>',
@@ -5746,6 +5812,7 @@
     if (kat === 'uygulama') return mGrup('', [
       mSatir('#/ayar/gorunum', 'gorunum', 'Görünüm', 'Tema, uygulama simgesi, animasyonlar'),
       mSatir('#/ayar/hatirlat', 'zil', 'Hatırlatıcılar', 'Su, takviye, antrenman'),
+      esIzin() ? mSatir('#/nokta', 'nokta', 'Nokta', nkAcikMi() ? 'Seviye ' + nkSeviye() + ' · dolap, renk, mekân' : 'Yetiştir: kıyafet, renk, mekân') : '',
       premiumMu() ? mSatir('#/premium', 'yildiz', 'Premium', 'Hediye üyelik · ' + premiumAlt()) : '',
       sgGorunur() ? mSatir('#/saglik', 'hedef', 'Sağlık uygulamaları', sgBagli() ? sgAd() + ' bağlı · adım, koşu, kilo' : 'Apple Sağlık, Health Connect: adım, koşu, kilo') : '',
       mSatir('#/ayar/hesap', 'veri', 'Hesap ve veriler', hesap ? esc(hesap.eposta) : 'Cihazı sıfırla')
@@ -6223,6 +6290,7 @@
     else if (parca[0] === 'bgecmis') { html = ekranBesGecmis(parca[1]); sekme = 'beslenme'; }
     else if (parca[0] === 'kisi' && parca[1]) { if (parca[2] === 'onizle' && sonRota !== parca.join('/')) delete kisiOnbellek[decodeURIComponent(parca[1])]; html = ekranKisi(decodeURIComponent(parca[1]), parca[2] === 'onizle'); sekme = 'profil'; }
     else if (parca[0] === 'premium') html = ekranPremium();
+    else if (parca[0] === 'nokta' && esIzin()) { html = ekranNokta(); sekme = 'profil'; }
     else if (parca[0] === 'koc') { html = ekranKoc(); sekme = 'bugun'; }
     else if (parca[0] === 'hoca-ol') { if (sonRota !== 'hoca-ol') { hb.veri = null; hb.yeniden = false; } html = ekranHocaOl(); sekme = 'profil'; }
     else if (parca[0] === 'hoca-avatar') { html = ekranHocaAvatar(); sekme = 'profil'; }
@@ -6506,6 +6574,15 @@
 
   /* ---------- eylemler ---------- */
   const EYLEM = {
+    'nk-ac'() { S.nokta = Object.assign({ mekan: 'salon', kiy: 'o03', ten: 'kobalt', kafaKobalt: true, krenk: 'grafit' }, S.nokta || {}, { acik: true }); kaydet(true); render(); window.scrollTo(0, 0); },
+    'nk-hayir'() { S.nokta = Object.assign({}, S.nokta || {}, { acik: false }); kaydet(true); location.hash = '#/menu/uygulama'; },
+    'nk-kapat'() { S.nokta = Object.assign({}, S.nokta || {}, { acik: false }); kaydet(true); toast('Yetiştirme kapandı. Kazandıkların duruyor.'); location.hash = '#/menu/uygulama'; },
+    'nk-kiy'(el) { if (el.getAttribute('aria-disabled') === 'true') { toast(el.querySelector('.ik').textContent + ' ile açılır.'); return; } S.nokta.kiy = el.dataset.k; kaydet(); const sY = window.scrollY; render(); window.scrollTo(0, sY); },
+    'nk-ten'(el) { if (el.getAttribute('aria-disabled') === 'true') { toast('Bu renk Premium’da.'); return; } S.nokta.ten = el.dataset.t; kaydet(); const sY = window.scrollY; render(); window.scrollTo(0, sY); },
+    'nk-kafa'() { S.nokta.kafaKobalt = S.nokta.kafaKobalt === false; kaydet(); const sY = window.scrollY; render(); window.scrollTo(0, sY); },
+    'nk-krenk'(el) { if (el.getAttribute('aria-disabled') === 'true') { toast('Bu renk Premium’da.'); return; } S.nokta.krenk = el.dataset.t; kaydet(); const sY = window.scrollY; render(); window.scrollTo(0, sY); },
+    'nk-mekan'(el) { if (el.getAttribute('aria-disabled') === 'true') { toast(el.querySelector('.ik').textContent + ' ile açılır.'); return; } S.nokta.mekan = el.dataset.m; kaydet(); const sY = window.scrollY; render(); window.scrollTo(0, sY); },
+    'nk-ad'() { const i = document.getElementById('nk-ad'); const v = String((i && i.value) || '').replace(/\s+/g, ' ').trim().slice(0, 16); if (v.length < 2) { toast('Ad 2–16 harf olsun.'); return; } S.nokta.ad = v; kaydet(true); toast('Kaydedildi.'); const sY = window.scrollY; render(); window.scrollTo(0, sY); },
     hap(el) {
       const grup = el.dataset.grup;
       if (el.dataset.coklu) {
