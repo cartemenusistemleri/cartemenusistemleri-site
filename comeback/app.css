@@ -3191,3 +3191,6 @@ body.az-hareket .km-sayi.vur{animation:none}
 .sg-a:first-child{border-top:0;padding-top:2px}
 .sg-a b{font-size:15.5px}
 .sg-a-sag{flex:none;font-size:13.5px;font-weight:700;text-align:right}
+/* FatSecret: ABD veritabanı sonuçları ve değiştirilemeyen atıf satırı */
+.fs-bas{flex-direction:row;align-items:baseline;justify-content:space-between;gap:10px}
+.fs-atif{font-size:12px;font-weight:600;color:var(--ikincil);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}

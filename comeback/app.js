@@ -2052,7 +2052,7 @@
   function kocBaglam() {
     const p = S.profil || {};
     const son = Object.keys(S.gunluk).sort().reverse().filter((k) => S.gunluk[k].antrenman).slice(0, 5).map((k) => ({ tarih: k, ad: S.gunluk[k].antrenman.ad, set: S.gunluk[k].antrenman.set, dk: S.gunluk[k].antrenman.dk }));
-    const bugun = S.gunluk[tarihKey()]; const tp = bugun ? toplam(bugun.ogun) : null;
+    const bugun = S.gunluk[tarihKey()]; const tp = bugun ? toplam(fsHaric(bugun.ogun)) : null; // FatSecret verisi koça verilmez
     return {
       profil: { ad: p.ad, cinsiyet: p.cinsiyet === 'k' ? 'kadın' : 'erkek', yas: p.yas, boy: p.boy, kilo: S.kilo.length ? S.kilo[S.kilo.length - 1].kg : p.kilo, hedef: p.hedef, deneyim: p.deneyim, spor: p.spor, ortam: p.ortam, sakatlik: (p.sakatlik || []).map((b) => (K.SAKATLIK.find((x) => x[0] === b) || [b, b])[1]) },
       hedefler: S.hedef ? { kcal: S.hedef.kcal, protein: S.hedef.protein } : null,
@@ -4319,6 +4319,7 @@
         yemKatHaplar() +
         '<div class="t" style="padding:4px 16px"><div class="liste" id="yerelListe">' + yerelListe(aramaQ) + '</div></div>' +
         '<div id="markaSonuc">' + markaListe() + '</div>' +
+        '<div id="fsSonuc">' + fsListe() + '</div>' +
         '<p class="not">Liste değerleri 100 g başına ve yaklaşıktır. Temel besinlerin bir kısmı USDA besin veritabanından (SR28), marka ürünleri Open Food Facts açık veritabanından gelir; her ürün kayıtlı olmayabilir.</p>';
     }
     if (yol === 'barkod') { location.replace('#/ekle/foto'); return ''; }
@@ -4356,10 +4357,62 @@
   const yemAra = {};
   const yAra = (y) => yemAra[y.ad] || (yemAra[y.ad] = ' ' + normal(y.ad + ' ' + (y.es || '') + ' ' + (y.marka || '')).replace(/\s+/g, ' ') + ' ');
   // son 10 günde yediklerin: ada göre tekil, en yeni önce
+  /* --- FatSecret (ABD besin veritabanı) ---
+     Kullanım koşulu: FatSecret içeriği (ad, değerler) en çok 24 saat tutulur; kalıcı yalnız kimlikler.
+     Öğün kaydında kalıcı alanlar: fs { fid, sid, miktar }, g, ogun, saat. Ad ve değerler nesneye sayılamayan
+     (non-enumerable) alan olarak konur: ekranda ve toplamda okunur, JSON'a (yerel kayıt, sunucu) hiç yazılmaz.
+     Bu veri yapay zekâ koçuna ve önerilere verilmez (fsHaric). Ayrıntı: claude/comeback-fatsecret-politika.md */
+  const FS_KEY = 'comeback:fs'; const FS_SURE = 24 * 3600e3;
+  const FS_ATIF = '<a class="fs-atif" href="https://platform.fatsecret.com" target="_blank" rel="noopener">Powered by fatsecret Platform API</a>';
+  let fsAcik = null, fsSonuc = null, fsOn = null; const fsBekleyen = {};
+  const fsHaric = (l) => (l || []).filter((o) => !o.fs);
+  function fsOnbellek() { if (fsOn) return fsOn; try { fsOn = JSON.parse(localStorage.getItem(FS_KEY) || '{}') || {}; } catch (e) { fsOn = {}; } return fsOn; }
+  function fsOnYaz() { const c = fsOnbellek(); const sinir = Date.now() - FS_SURE; Object.keys(c).forEach((k) => { if (!c[k] || !(c[k].t > sinir)) delete c[k]; }); try { localStorage.setItem(FS_KEY, JSON.stringify(c)); } catch (e) { /* depolama kapalı */ } }
+  const fsTaze = (fid) => { const x = fsOnbellek()[fid]; return x && Date.now() - x.t < FS_SURE ? x.g : null; };
+  function fsKoy(gida) { if (gida && gida.fid) fsOnbellek()[gida.fid] = { t: Date.now(), g: gida }; }
+  // kayıttaki FatSecret gıdasına ad ve değerleri önbellekten giydirir; önbellekte yoksa ya da 24 saati geçtiyse yeniden ister
+  function fsDoldur(o) {
+    const g = fsTaze(o.fs.fid); const p = g && g.porsiyon.find((x) => x.sid === o.fs.sid); const m = +o.fs.miktar || 0;
+    const v = p ? { ad: g.ad + (g.marka ? ' · ' + g.marka : ''), k: p.k * m, p: p.p * m, kh: p.kh * m, y: p.y * m, fsBekle: false } : { ad: 'ABD veritabanı ürünü', k: 0, p: 0, kh: 0, y: 0, fsBekle: true };
+    Object.keys(v).forEach((a) => Object.defineProperty(o, a, { value: v[a], writable: true, configurable: true, enumerable: false }));
+    if (!p) fsCek(o.fs.fid);
+  }
+  function fsBagla() {
+    const gl = S.gunluk || {};
+    Object.keys(gl).forEach((k) => (gl[k].ogun || []).forEach((o) => { if (o && o.fs && o.fs.fid && (!Object.prototype.hasOwnProperty.call(o, 'k') || o.fsBekle || !fsTaze(o.fs.fid))) fsDoldur(o); }));
+  }
+  async function fsCek(fid) {
+    if (!hesap || (fsBekleyen[fid] && Date.now() - fsBekleyen[fid] < 60000)) return; fsBekleyen[fid] = Date.now();
+    try {
+      const r = await fetch('/api/comeback/fs?id=' + encodeURIComponent(fid)); const j = await r.json();
+      if (r.ok && j.gida) { fsKoy(j.gida); fsOnYaz(); delete fsBekleyen[fid]; if (['', '#/', '#/beslenme'].indexOf(location.hash) >= 0) { const sY = window.scrollY; render(); window.scrollTo(0, sY); } }
+    } catch (e) { /* çevrimdışı: bir dakika sonra, bir sonraki çizimde yeniden denenir */ }
+  }
+  async function fsAra(q) {
+    q = q.trim(); if (q.length < 2 || !hesap) return;
+    const ciz = () => { const k = document.getElementById('fsSonuc'); if (k) k.innerHTML = fsListe(); };
+    try {
+      if (fsAcik !== true) { const d = await fetch('/api/comeback/fs?durum=1').then((r) => r.json()); fsAcik = !!(d && d.acik); if (!fsAcik) return; }
+      fsSonuc = { yukleniyor: true }; ciz();
+      const r = await fetch('/api/comeback/fs?ara=' + encodeURIComponent(q)); const j = await r.json();
+      fsSonuc = r.ok ? { liste: (j.liste || []).filter((g) => g && g.porsiyon && g.porsiyon.some((x) => x.gram > 0)) } : { hata: j.hata || 'Arama şu an yapılamıyor.' };
+      if (fsSonuc.liste) { fsSonuc.liste.forEach(fsKoy); fsOnYaz(); }
+    } catch (e) { fsSonuc = fsAcik ? { hata: 'Bağlantı kurulamadı. İnternetini kontrol et.' } : null; }
+    if (q !== aramaQ.trim()) return; ciz();
+  }
+  const fsPor = (g) => g.porsiyon.filter((x) => x.gram > 0).sort((a, b) => (b.varsayilan ? 1 : 0) - (a.varsayilan ? 1 : 0))[0];
+  function fsListe() {
+    if (!fsSonuc) return '';
+    const bas = '<div class="satir fs-bas"><span class="k">ABD veritabanı</span>' + FS_ATIF + '</div>';
+    if (fsSonuc.yukleniyor) return '<div class="t">' + bas + '<span class="ik">Aranıyor…</span></div>';
+    if (fsSonuc.hata) return '<div class="t">' + bas + '<span class="hata">' + esc(fsSonuc.hata) + '</span></div>';
+    if (!fsSonuc.liste.length) return '<div class="t">' + bas + '<span class="ik">ABD veritabanında bu adla ürün bulunamadı. İngilizce adıyla dene.</span></div>';
+    return '<div class="t" style="padding:14px 16px 4px">' + bas + '<div class="liste">' + fsSonuc.liste.map((g, i) => { const x = fsPor(g); return '<button data-act="fs-sec" data-i="' + i + '" style="border:none;background:none;text-align:left;width:100%;padding:0"><div class="ad"><b>' + esc(g.ad) + '</b><span class="ik num">' + esc(g.marka || '') + (g.marka ? ' · ' : '') + sayi(x.k) + ' kcal / ' + esc(x.ad) + '</span></div><span class="yuvarlak" aria-hidden="true">+</span></button>'; }).join('') + '</div><span class="ik" style="padding:8px 0 12px">Bu veritabanından eklediklerin koça ve önerilere gösterilmez.</span></div>';
+  }
   function sonYenenler() {
     const l = []; const gor = {};
     Object.keys(S.gunluk || {}).sort().reverse().slice(0, 10).forEach((k) => (S.gunluk[k].ogun || []).slice().reverse().forEach((o) => {
-      if (gor[o.ad] || !(o.g > 0) || o.kaynak === 'foto') return; gor[o.ad] = 1;
+      if (o.fs || gor[o.ad] || !(o.g > 0) || o.kaynak === 'foto') return; gor[o.ad] = 1; // FatSecret gıdası değerleriyle kopyalanamaz
       const ana = (S.urunlerim || []).concat(D.YEMEK).find((y) => y.ad === o.ad);
       l.push(ana || { ad: o.ad, k: (o.k / o.g) * 100, p: (o.p / o.g) * 100, kh: (o.kh / o.g) * 100, y: (o.y / o.g) * 100, g: Math.round(o.g), birim: 'son yediğin' });
     }));
@@ -4428,7 +4481,7 @@
       '<div class="t genis"><span class="k">Hızlı seç</span><div class="haplar">' + hizli.map((x) => '<button class="hap" data-act="por-hizli" data-g="' + x + '" aria-pressed="' + (x === g) + '">' + x + ' g</button>').join('') + '</div></div>' +
       '<fieldset class="t genis"><legend>Öğün</legend><div class="haplar">' + Object.keys(OGUN_AD).map((t) => '<button type="button" class="hap siyah" data-act="hap" data-grup="ogun" data-deger="' + t + '" aria-pressed="' + (t === (u.ogun || ogunTuru())) + '">' + OGUN_AD[t] + '</button>').join('') + '</div></fieldset>' +
       '</div>' +
-      '<p class="not">Değerler 100 g başına ' + sayi(u.k) + ' kcal üzerinden hesaplanır' + (u.kaynak === 'off' ? ' (Open Food Facts).' : ' ve yaklaşıktır.') + '</p>' +
+      '<p class="not">Değerler 100 g başına ' + sayi(u.k) + ' kcal üzerinden hesaplanır' + (u.kaynak === 'off' ? ' (Open Food Facts).' : u.kaynak === 'fs' ? '. ' + FS_ATIF : ' ve yaklaşıktır.') + '</p>' +
       '<button class="btn ana buyuk-btn" data-act="por-ekle">Öğüne ekle' + IK.ok + '</button>';
   }
 
@@ -6053,6 +6106,7 @@
     nsDur = () => { gor = false; cancelAnimationFrame(rf); io.disconnect(); };
   }
   function render() {
+    try { fsBagla(); } catch (e) { /* besin önbelleği okunamadı; kayıt bozulmaz */ }
     const yol = (location.hash.slice(1) || '/').split('?')[0];
     const parca = yol.split('/').filter(Boolean);
     if (parca[0] !== 'hareket') hareketDonus = location.hash || '#/';
@@ -6691,10 +6745,10 @@
     'kayitli-sil'(el) { const l = S.kayitliOgun || []; const i = +el.dataset.i; const x = l.splice(i, 1)[0]; kaydet(true); render(); if (x) geriAl('Kayıtlı öğün silindi.', () => { (S.kayitliOgun = S.kayitliOgun || []).splice(i, 0, x); }); },
     async oneri() {
       if (!hesap) { toast('Öneri için giriş yap.'); return; }
-      const g = gun(); const tp = toplam(g.ogun); const h = S.hedef;
+      const g = gun(); const tp = toplam(fsHaric(g.ogun)); const h = S.hedef;
       oneriYuk = true; oneri = null; render();
       try {
-        const r = await fetch('/api/comeback/koc', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tur: 'yemek', ogun: OGUN_AD[ogunTuru()], kalan_kcal: Math.round(h.kcal - tp.k), kalan_protein: Math.round(h.protein - tp.p), hedef: S.profil.hedef, bugun: g.ogun.map((o) => o.ad).slice(0, 12) }) });
+        const r = await fetch('/api/comeback/koc', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tur: 'yemek', ogun: OGUN_AD[ogunTuru()], kalan_kcal: Math.round(h.kcal - tp.k), kalan_protein: Math.round(h.protein - tp.p), hedef: S.profil.hedef, bugun: fsHaric(g.ogun).map((o) => o.ad).slice(0, 12) }) });
         const j = await r.json().catch(() => ({}));
         if (r.ok && Array.isArray(j.liste)) { oneri = { liste: j.liste }; olay('koc_mesaj'); } else toast(j.hata || 'Öneri alınamadı.');
       } catch (e) { toast('Bağlantı kurulamadı.'); }
@@ -6720,10 +6774,15 @@
       const u = aramaSonuc && aramaSonuc.urunler[+el.dataset.i]; if (!u) return;
       taslak = Object.assign({}, u, { secilenG: u.g || 100, kaynak: 'off', donus: '#/ekle/ara' }); git('#/porsiyon');
     },
+    'fs-sec'(el) {
+      const g = fsSonuc && fsSonuc.liste && fsSonuc.liste[+el.dataset.i]; if (!g) return; const x = fsPor(g); const o = 100 / x.gram;
+      taslak = { ad: g.ad, marka: g.marka, k: x.k * o, p: x.p * o, kh: x.kh * o, y: x.y * o, g: Math.round(x.gram), birim: x.ad, secilenG: Math.round(x.gram), kaynak: 'fs', fs: { fid: g.fid, sid: x.sid, gram: x.gram }, donus: '#/ekle/ara' }; git('#/porsiyon');
+    },
     'por-hizli'(el) { taslak.secilenG = +el.dataset.g; render(); },
     'por-ekle'() {
       const g = taslak.secilenG || 0; if (!(g > 0)) { toast('Gram miktarını gir.'); return; }
-      gun().ogun.push({ id: kimlik(), ad: taslak.ad + (taslak.marka ? ' · ' + taslak.marka : ''), g, k: (taslak.k * g) / 100, p: (taslak.p * g) / 100, kh: (taslak.kh * g) / 100, y: (taslak.y * g) / 100, ogun: taslak.ogun || ogunTuru(), saat: saat() });
+      if (taslak.kaynak === 'fs') { const o = { id: kimlik(), fs: { fid: taslak.fs.fid, sid: taslak.fs.sid, miktar: Math.round((g / taslak.fs.gram) * 1000) / 1000 }, g, ogun: taslak.ogun || ogunTuru(), saat: saat(), kaynak: 'fs' }; fsDoldur(o); gun().ogun.push(o); }
+      else gun().ogun.push({ id: kimlik(), ad: taslak.ad + (taslak.marka ? ' · ' + taslak.marka : ''), g, k: (taslak.k * g) / 100, p: (taslak.p * g) / 100, kh: (taslak.kh * g) / 100, y: (taslak.y * g) / 100, ogun: taslak.ogun || ogunTuru(), saat: saat() });
       olay(taslak.donus === '#/ekle/barkod' ? 'ogun_barkod' : 'ogun_liste');
       kaydet(true); toast(taslak.ad + ' eklendi.'); taslak = null; git('#/beslenme');
     },
@@ -6758,7 +6817,7 @@
       try { if ('serviceWorker' in navigator && 'PushManager' in window) { const rg = await navigator.serviceWorker.getRegistration(); const ab = rg && await rg.pushManager.getSubscription(); if (ab) { await fetch('/api/comeback/hatirlat/cik', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ uc: ab.endpoint }) }).catch(() => {}); await ab.unsubscribe().catch(() => {}); } } } catch (e) { /* yine de çık */ }
       try { hatSon = ''; } catch (e) { /* yok */ }
       try { await istek('cikis', 'POST', {}); } catch (e) { /* yine de çık */ }
-      hesap = null; S = bos(); try { localStorage.removeItem(ANAHTAR); localStorage.removeItem('cb-sira-ozet'); localStorage.removeItem(GKEY); G = null; } catch (e) { /* yok */ } sgKes();
+      hesap = null; S = bos(); try { localStorage.removeItem(ANAHTAR); localStorage.removeItem('cb-sira-ozet'); localStorage.removeItem(GKEY); G = null; localStorage.removeItem(FS_KEY); fsOn = null; } catch (e) { /* yok */ } sgKes();
       toast('Çıkış yapıldı.'); git('#/');
     },
     'bekleme-hedef'(el) { beklemeHedef = el.getAttribute('aria-pressed') === 'true' ? '' : el.dataset.deger; el.parentNode.querySelectorAll('.hap').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.deger === beklemeHedef))); },
@@ -7645,7 +7704,7 @@
     if (el.dataset && el.dataset.guc) { const g = el.closest('label').querySelector('.sifre-guc'); if (g) { const [p, y] = sifreGucu(el.value); g.dataset.s = p; g.querySelector('.sg-yazi').textContent = y; } return; }
     if (el.id === 'odAra') { odAra = el.value; const l = document.getElementById('odEkleListe'); if (l) l.innerHTML = odEkleListe(); return; }
     if (el.id === 'araQ') {
-      aramaQ = el.value; aramaSonuc = null;
+      aramaQ = el.value; aramaSonuc = null; fsSonuc = null; { const fk = document.getElementById('fsSonuc'); if (fk) fk.innerHTML = ''; }
       document.getElementById('yerelListe').innerHTML = yerelListe(aramaQ);
       document.getElementById('markaSonuc').innerHTML = '';
       // market ürünleri ayrıca düğmeyle aranmaz: yazmayı bırakınca kendiliğinden gelir
@@ -7853,7 +7912,7 @@
     if (f.dataset.form === 'bekleme') return beklemeGonder(v);
     if (f.dataset.form === 'hesap-sil') return hesapSil(v);
     if (f.dataset.form === 'sifre-degistir' || f.dataset.form === 'eposta-degistir') return hesapDegis(f.dataset.form, v);
-    if (f.dataset.form === 'ara') { if (aramaQ.trim().length >= 2) markaAra(aramaQ); return; }
+    if (f.dataset.form === 'ara') { if (aramaQ.trim().length >= 2) { markaAra(aramaQ); fsAra(aramaQ); } return; }
     if (f.dataset.form === 'barkod') return barkodBul(String(v.kod || '').replace(/\D/g, ''));
     if (f.dataset.form === 'olcu') {
       const o = { tarih: tarihKey() }; let n = 0;
@@ -7910,7 +7969,7 @@
     try {
       const r = await istek('sil', 'POST', Object.assign({ sifre: String(v.sifre) }, silNeden ? { neden: silNeden } : {}));
       if (!r.ok) { btn.disabled = false; btn.textContent = 'Kalıcı sil'; hataEl.textContent = r.j.hata || 'Silinemedi. Tekrar dene.'; hataEl.hidden = false; return; }
-      hesap = null; silAcik = false; S = bos(); try { localStorage.removeItem(ANAHTAR); localStorage.removeItem(GKEY); G = null; localStorage.removeItem(KM_KEY); localStorage.removeItem('comeback:kamera-ayar'); localStorage.removeItem(SG_KEY); SGV = null; indexedDB.deleteDatabase('comeback-foto'); } catch (e) { /* yok */ } fotoListe = null; fotoUrl = {};
+      hesap = null; silAcik = false; S = bos(); try { localStorage.removeItem(ANAHTAR); localStorage.removeItem(GKEY); G = null; localStorage.removeItem(FS_KEY); fsOn = null; localStorage.removeItem(KM_KEY); localStorage.removeItem('comeback:kamera-ayar'); localStorage.removeItem(SG_KEY); SGV = null; indexedDB.deleteDatabase('comeback-foto'); } catch (e) { /* yok */ } fotoListe = null; fotoUrl = {};
       silNeden = ''; git('#/veda');
     } catch (e) { btn.disabled = false; btn.textContent = 'Kalıcı sil'; hataEl.textContent = 'Bağlantı kurulamadı.'; hataEl.hidden = false; }
   }
