@@ -2906,9 +2906,12 @@
   const SG_OKU = ['steps', 'distance', 'calories', 'workouts', 'weight'];
   const SG_TUR = { running: 'Koşu', walking: 'Yürüyüş', hiking: 'Doğa yürüyüşü', cycling: 'Bisiklet', bikingStationary: 'Bisiklet', swimming: 'Yüzme', swimmingPool: 'Yüzme', swimmingOpenWater: 'Yüzme', strengthTraining: 'Ağırlık', traditionalStrengthTraining: 'Ağırlık', functionalStrengthTraining: 'Ağırlık', weightlifting: 'Ağırlık', highIntensityIntervalTraining: 'HIIT', crossTraining: 'Karma antrenman', mixedCardio: 'Kardiyo', elliptical: 'Eliptik', rowing: 'Kürek', stairClimbing: 'Merdiven', stairs: 'Merdiven', yoga: 'Yoga', pilates: 'Pilates', dance: 'Dans', jumpRope: 'İp atlama', boxing: 'Boks', kickboxing: 'Kick boks', martialArts: 'Dövüş sporu', soccer: 'Futbol', basketball: 'Basketbol', volleyball: 'Voleybol', tennis: 'Tenis', tableTennis: 'Masa tenisi', climbing: 'Tırmanış', coreTraining: 'Karın', flexibility: 'Esneme', cooldown: 'Soğuma', calisthenics: 'Kalistenik' };
   let SGV = null; const sg = { yuk: false, hata: '', kilo: null };
-  const sgEk = () => (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Health) || null;
+  // CB_SAGLIK_YOK: paket katmanı (yerel.js) o platformda sağlık bağlantısı henüz hazır değilse koyar (ör. iOS'ta HealthKit yetkisi eklenene kadar)
+  const sgEk = () => (!window.CB_SAGLIK_YOK && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Health) || null;
   const sgIos = () => !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios');
   const sgAd = () => (sgIos() ? 'Apple Sağlık' : 'Health Connect');
+  // bisiklet mesafesi yalnız Apple Sağlık'ta ayrı tutulur; Health Connect'te toplam mesafenin içindedir, bisiklet sürüşleri antrenman listesinden gelir
+  const sgOkuTur = () => SG_OKU.concat(sgIos() ? ['distanceCycling'] : []);
   function sgOku() { if (SGV) return SGV; try { SGV = JSON.parse(localStorage.getItem(SG_KEY) || 'null'); } catch (e) { SGV = null; } if (!SGV || typeof SGV !== 'object') SGV = {}; SGV.gun = SGV.gun || {}; SGV.ant = SGV.ant || []; return SGV; }
   function sgYaz() {
     const d = sgOku(); const sinir = Date.now() - 120 * 864e5; const sinirK = tarihKey(new Date(sinir));
@@ -2924,12 +2927,12 @@
     try {
       const bit = new Date(); const bas = new Date(); bas.setHours(0, 0, 0, 0); bas.setDate(bas.getDate() - 13);
       const tur = (dataType) => ek.queryAggregated({ dataType, startDate: bas.toISOString(), endDate: bit.toISOString(), bucket: 'day', aggregation: 'sum' }).then((r) => (r && r.samples) || [], () => null);
-      const [adim, mesafe, kalori] = await Promise.all([tur('steps'), tur('distance'), tur('calories')]);
+      const [adim, mesafe, kalori, bisiklet] = await Promise.all([tur('steps'), tur('distance'), tur('calories'), sgIos() ? tur('distanceCycling') : Promise.resolve(null)]);
       if (adim === null && mesafe === null && kalori === null) throw new Error('okunamadı');
       // son 14 gün baştan yazılır: kaynakta silinen ya da düzelen değer eskisiyle kalmasın
       for (let i = 0; i < 14; i++) { const x = new Date(bas); x.setDate(bas.getDate() + i); d.gun[tarihKey(x)] = {}; }
       const koy = (l, alan) => (l || []).forEach((s) => { const k = tarihKey(new Date(s.startDate)); (d.gun[k] = d.gun[k] || {})[alan] = Math.round(s.value || 0); });
-      koy(adim, 'adim'); koy(mesafe, 'm'); koy(kalori, 'kcal');
+      koy(adim, 'adim'); koy(mesafe, 'm'); koy(kalori, 'kcal'); koy(bisiklet, 'bm');
       const ab = Date.now() - 30 * 864e5;
       const w = await ek.queryWorkouts({ startDate: new Date(ab).toISOString(), endDate: bit.toISOString(), limit: 200, ascending: false }).then((r) => (r && r.workouts) || [], () => null);
       if (w) d.ant = d.ant.filter((a) => a.bas < ab).concat(w.map((x) => ({ id: x.platformId || x.startDate + x.workoutType, tur: x.workoutType, bas: +new Date(x.startDate), dk: Math.round((x.duration || 0) / 60), m: Math.round(x.totalDistance || 0), kcal: Math.round(x.totalEnergyBurned || 0), kaynak: String(x.sourceName || '').slice(0, 40) }))).sort((a, b) => a.bas - b.bas);
@@ -2947,7 +2950,7 @@
       const a = await ek.isAvailable();
       if (!a || !a.available) { sg.yuk = false; sg.hata = sgIos() ? 'Bu cihazda sağlık verisi kullanılamıyor.' : 'Health Connect bu telefonda kurulu değil ya da güncel değil. Play Store’dan “Health Connect” uygulamasını kur, sonra yeniden dene.'; render(); return; }
       const d = sgOku();
-      await ek.requestAuthorization({ read: SG_OKU, write: d.kiloYaz === false ? [] : ['weight'] });
+      await ek.requestAuthorization({ read: sgOkuTur(), write: d.kiloYaz === false ? [] : ['weight'] });
       d.bagli = true; d.bagT = Date.now(); if (d.kiloYaz == null) d.kiloYaz = true; sgYaz(); sg.yuk = false;
       await sgEsitle(true);
     } catch (e) { sg.yuk = false; sg.hata = 'Bağlanamadı. Telefonun ayarlarından ' + sgAd() + ' izinlerini açıp yeniden dene.'; }
@@ -2965,7 +2968,7 @@
   }
   function ekranSaglik() {
     const ek = sgEk(); const d = sgOku(); const bas = ust(geri('#/profil'), '<span class="alt">Sağlık uygulamaları</span>');
-    const neOkur = '<ul class="sg-liste"><li><b>Adım, mesafe, aktif kalori</b><span>Gün gün; Bugün ekranında ve burada görünür.</span></li><li><b>Koşu, yürüyüş, bisiklet ve diğer antrenmanlar</b><span>Saatinle ya da başka uygulamayla kaydettiklerin: süre, mesafe, kalori.</span></li><li><b>Kilo</b><span>Akıllı tartın yazdıysa görürsün; istersen tartına eklersin. COMEBACK.’te girdiğin tartı oraya da yazılır.</span></li></ul>';
+    const neOkur = '<ul class="sg-liste"><li><b>Adım, yürüyüş ve koşu mesafesi, aktif kalori</b><span>Telefonunun ve saatinin saydığı; gün gün, Bugün ekranında ve burada görünür.</span></li><li><b>Yürüyüş, koşu, bisiklet, yüzme ve diğer antrenmanlar</b><span>Saatinle ya da başka uygulamayla kaydettiklerin: süre, mesafe, kalori.</span></li><li><b>Kilo</b><span>Akıllı tartın yazdıysa görürsün; istersen tartına eklersin. COMEBACK.’te girdiğin tartı oraya da yazılır.</span></li></ul>';
     const gizli = '<div class="t genis sg-gizli"><span class="k">Gizlilik</span><b>Sağlık verin telefonunda kalır.</b><span class="ik">Hesabına yüklenmez, koça gönderilmez, reklam için kullanılmaz, kimseyle paylaşılmaz. Bağlantıyı istediğin an kesersin; kesince buradaki kopya silinir.</span></div>';
     if (!ek) return bas + '<h1 class="baslik">Sağlık<span class="nokta">.</span></h1><div class="izgara">' +
       '<div class="t genis" style="gap:10px"><span class="k">Apple Sağlık · Health Connect</span><b style="font-size:19px;line-height:1.3">Bu bağlantı App Store ve Google Play uygulamasında çalışır.</b><span class="ik">Tarayıcı sağlık verisine erişemez. Uygulamada bir kez bağlanırsın; saatin ve diğer uygulamaların yazdığı her şey gelir.</span>' + neOkur + '</div>' + gizli + '</div>';
@@ -2981,7 +2984,7 @@
       : '<span class="ik">Son 30 günde kayıtlı antrenman yok. Saatinle ya da telefonunla bir koşu kaydedince burada görünür.</span>';
     const sonKilo = (S.kilo || []).slice(-1)[0]; const kiloOner = sg.kilo && (!sonKilo || sg.kilo.tarih > sonKilo.tarih);
     return bas + '<h1 class="baslik">Sağlık<span class="nokta">.</span></h1><div class="izgara">' +
-      '<div class="t koyu genis sg-bugun"><div class="k satir"><span>Bugün</span><span class="num">' + sgAd() + '</span></div><span class="dev num">' + sayi(g.adim || 0) + '<span style="color:var(--mavi-gece)">.</span></span><span class="ik num" style="color:var(--koyu-ikincil)">adım' + (g.m ? ' · ' + sgKm(g.m) + ' km' : '') + (g.kcal ? ' · ' + sayi(g.kcal) + ' kcal aktif' : '') + '</span></div>' +
+      '<div class="t koyu genis sg-bugun"><div class="k satir"><span>Bugün</span><span class="num">' + sgAd() + '</span></div><span class="dev num">' + sayi(g.adim || 0) + '<span style="color:var(--mavi-gece)">.</span></span><span class="ik num" style="color:var(--koyu-ikincil)">adım' + (g.m ? ' · ' + sgKm(g.m) + ' km' : '') + (g.bm ? ' · bisiklet ' + sgKm(g.bm) + ' km' : '') + (g.kcal ? ' · ' + sayi(g.kcal) + ' kcal aktif' : '') + '</span></div>' +
       '<div class="t genis" style="gap:10px"><div class="satir"><span class="k">Son 14 gün</span><span class="ik num">7 gün ortalaması ' + sayi(ort) + '</span></div>' + cubuk + '</div>' +
       (kiloOner ? '<div class="t genis" style="gap:8px"><span class="k">Kilo</span><b class="num" style="font-size:17px">' + sgAd() + '’ta ' + sayi(sg.kilo.kg, 1) + ' kg · ' + esc(sg.kilo.tarih.split('-').reverse().slice(0, 2).join('.')) + '</b><span class="ik">' + (sg.kilo.kaynak ? esc(sg.kilo.kaynak) + ' yazmış. ' : '') + 'İstersen COMEBACK. tartına ekle.</span><button class="btn cerceve kucuk" data-act="sg-kilo-al" style="align-self:flex-start">Tartıma ekle</button></div>' : '') +
       '<div class="t genis" style="gap:10px"><div class="satir"><span class="k">Antrenmanlar · son 30 gün</span>' + (ant.length ? '<span class="ik num">' + d.ant.filter((a) => a.bas > Date.now() - 30 * 864e5).length + ' kayıt</span>' : '') + '</div>' + antHtml + '</div>' +
