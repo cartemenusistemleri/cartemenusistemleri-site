@@ -30,3 +30,6 @@ Tasarım: claude.ai'deki maskot tuvali, "Nokta yoldaş" sayfası. Belge: proje i
 **Mekân.** `sec.mekan`: `studyo`, `salon`, `ev`, `park`; gece temasında kararır. Mekân çerçevelemeye girmez (`sabit` kümesi), kamera Nokta'ya bakar; `doluluk` 0,45 civarı mekânı gösterir. Yalnız Nokta'nın sayfası için; antrenman ekranında kullanılmaz.
 
 **Eşyalar.** `sec.elde` tarifin elindekini değiştirir: `{ tur: matara | galon | cam | termos | fincan | elma | vitamin | shaker | kase, renk, kapak, icRenk }`.
+
+## esya.js (6 Aralık 22:30)
+Eşyaların ayrıntılı tasarımı (11 eşya: matara, galon, cam şişe, termos, shaker, siyah shaker, haftalık hap kutusu, yulaf ve salata kasesi, fincan, elma; dikey COMEBACK. logosu). `urun.html` tek eşya çekimi. Motordaki elde nesne (ELDE) hâlâ basit; bu modeller motora alınınca Nokta'nın elinde de görünür.

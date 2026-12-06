@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Nokta eşya çekimi</title>
+<style>@font-face{font-family:'Schibsted Grotesk';font-weight:400 900;src:url(./sg.woff2) format('woff2')}html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head>
+<body><div id="k"></div>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { ESYALAR } from './esya.js';
+let r, s, kam;
+window.kur = async (o) => {
+  await document.fonts.load("900 84px 'Schibsted Grotesk'"); await document.fonts.load("800 44px 'Schibsted Grotesk'");
+  const k = document.getElementById('k'); k.innerHTML = ''; const c = document.createElement('canvas'); k.appendChild(c);
+  r = new THREE.WebGLRenderer({ canvas: c, antialias: true, preserveDrawingBuffer: true, alpha: true }); r.setPixelRatio(1); r.setSize(o.w || o.px, o.h || o.px, false);
+  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.0;
+  s = new THREE.Scene(); if (!o.seffaf) s.background = new THREE.Color(o.zemin || 0xECECE8);
+  const pm = new THREE.PMREMGenerator(r); s.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; s.environmentIntensity = 0.7;
+  s.add(new THREE.HemisphereLight(0xffffff, 0xBFBFB8, 1.0));
+  const isik = new THREE.DirectionalLight(0xffffff, 2.2); isik.position.set(0.6, 1.6, 0.9); isik.castShadow = true; isik.shadow.mapSize.set(2048, 2048);
+  const sc = isik.shadow.camera; sc.left = -0.4; sc.right = 0.4; sc.top = 0.4; sc.bottom = -0.4; sc.near = 0.1; sc.far = 5; isik.shadow.radius = 8; isik.shadow.bias = -0.0004; s.add(isik);
+  const kenar = new THREE.DirectionalLight(0xC8D2FF, 0.7); kenar.position.set(-1, 0.8, -1); s.add(kenar);
+  const z = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.ShadowMaterial({ opacity: 0.18 })); z.rotation.x = -Math.PI / 2; z.receiveShadow = true; s.add(z);
+  const e = ESYALAR[o.esya](); if (o.don) e.rotation.y = o.don; s.add(e);
+  const b = new THREE.Box3().setFromObject(e), m = b.getCenter(new THREE.Vector3()), boy = b.getSize(new THREE.Vector3()).length();
+  kam = new THREE.PerspectiveCamera(24, (o.w || o.px) / (o.h || o.px), 0.01, 20);
+  const yn = new THREE.Vector3(...(o.kamera || [0.5, 0.42, 1])).normalize(); kam.position.copy(m).addScaledVector(yn, boy * (o.uzak || 2.35)); kam.lookAt(m);
+  return 1;
+};
+window.kare = () => { r.render(s, kam); return r.domElement.toDataURL('image/png'); };
+window.hazir = true;
+</script></body></html>
