@@ -26,7 +26,7 @@ async function sinir(db, anahtar, n, pencereSn) {
 
 export async function onRequestGet(ctx) {
   const { env, request } = ctx; const u = new URL(request.url); const s = u.searchParams;
-  if (s.get('durum')) { const b = (v) => { const t = String(v || ''); return t ? { uzunluk: t.trim().length, bosluk: t !== t.trim(), onaltilik: /^[0-9a-f]+$/i.test(t.trim()) } : null; }; return json({ acik: ayarli(env), kimlik: kimlikTuru(env), bicim: { kimlik: b(env.FATSECRET_CLIENT_ID), gizli: b(env.FATSECRET_CONSUMER_SECRET) } }); }
+  if (s.get('durum')) return json({ acik: ayarli(env), kimlik: kimlikTuru(env) });
   if (!ayarli(env)) return hata('Bu besin kaynağı henüz açık değil.', 503, { acik: false });
   const db = env.COMEBACK_DB; if (!db) return hata('Kapalı.', 503);
   const kim = await kimDir(db, request); if (!kim) return hata('Giriş yapılmamış.', 401);
