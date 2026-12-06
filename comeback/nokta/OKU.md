@@ -26,3 +26,11 @@
 - `g/`: dolap (o01–o18) ve mekân küçük resimleri.
 - Uygulama: `#/nokta` (Menü → Uygulama → Nokta), şimdilik `esIzin()` (yönetici ve deneme açanlar). `S.nokta = { acik, ad, kiy, ten, kafaKobalt, krenk, mekan }`. Yetiştirme açıksa hareket görselleri kullanıcının Nokta'sıyla.
 - Motor sohbeti yeni motor verirse: yoldaş eki (`.github/comeback-hareket/nokta-yoldas/` yamaları ve bu klasördeki fark) yeni motora yeniden uygulanmalı.
+
+## 3/ (6 Aralık gece): Nokta herkese açık
+- `motor.js`, `hareketler.js`: 2/ ile aynı. `sahne.js`: durağan pozlar (içme, kase, kutlama, oturma) bir kez çizilir, her karede yeniden çizilmez. `g/e_*.webp`: eşya küçük resimleri (`.github/comeback-hareket/nokta-yoldas/esya.js` + `urun.html` ile çekildi).
+- Uygulama: `#/nokta` herkese açık (menü satırı ve rotadaki `esIzin()` kalktı). Tanışma bir kez: kurulum ya da antrenman bitince `S.nkTanis = 1`, Bugün'e ilk dönüşte alt sayfa (Yetiştir / Şimdilik değil); seçim `S.nokta.soruldu` ile bir daha sorulmaz.
+- Anlar (yalnız yetiştirenlerde, `S.nokta.anlar !== false`): su → `ic` + seçili su eşyası; öğün → `kase`, ara öğün → `ic` + elma, kahve/çay → `ic` + fincan; takviye → `shaker` + seçili shaker, kapsül/tablet → hap kutusu. Sağ altta 132 px kart, 2,8 sn; Nokta'nın sayfasında "Nokta anları" anahtarı.
+- Rekor anında limon kartta `kutla`, rekor kıyafeti, mutlu yüz (kart 3,2 sn). Set bitince ayrıca bir şey yok.
+- Bugün kartı (yetiştirenlerde): oturan Nokta, "Seviye N · Bu hafta x / y", `#/nokta`'ya gider.
+- Eşyalar rafı: `S.nokta.esya = { su, takviye }`. Su: matara (açık), galon (4 hafta su hedefi: haftada en az 4 gün hedef), cam şişe ve termos (Premium). Takviye: shaker (açık), siyah shaker (8 hafta takviye kaydı), hap kutusu (açık).
