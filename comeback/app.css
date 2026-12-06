@@ -3198,3 +3198,15 @@ body.az-hareket .km-sayi.vur{animation:none}
 .fs-atif .ge{display:none}
 body.gece .fs-atif .gu{display:none}
 body.gece .fs-atif .ge{display:block}
+/* canlı Nokta: hareket görseli (nokta/1/sahne.js) */
+.hg.nk{background:#ECECE8;touch-action:pan-y;user-select:none;-webkit-user-select:none;width:100%;align-self:stretch;flex:none}
+body.gece .hg.nk{background:#0B0B0D}
+.hg.nk canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.hg.nk canvas:active{cursor:grabbing}
+.hg.nk.nk-hazir>img{display:none}
+.hg.nk>img{object-fit:contain}
+.hg.nk:not(.nk-hazir):not(:has(img))::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#2E4BFF;animation:nkNabiz 1.2s ease-in-out infinite}
+body.gece .hg.nk:not(.nk-hazir):not(:has(img))::after{background:#4A63FF}
+@keyframes nkNabiz{0%,100%{transform:scale(.7);opacity:.5}50%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.hg.nk::after{animation:none}}
+.hg.nk.nk-yok:not(:has(img)),.nk-kapali .hg.nk:not(:has(img)){display:none}

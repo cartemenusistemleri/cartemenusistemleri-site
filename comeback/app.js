@@ -2490,7 +2490,7 @@
     const sx = S.seans ? seansHareket(S.seans).find((y) => y.id === id) : null;
     const nasil = hr.ipucu ? esc(hr.ipucu) + (sx && sx.not ? ' <b>' + esc(sx.not) + '.</b>' : '') : '';
     const g = hgListe(id, a.b || 'tekrar');
-    return { etiket: hr.ad + ' bilgisi', ic: '<h2 class="sik-bas">' + esc(hr.ad) + '<span class="nokta">.</span></h2>' +
+    return { etiket: hr.ad + ' bilgisi', ic: '<h2 class="sik-bas">' + esc(hr.ad) + '<span class="nokta">.</span></h2>' + hareketGorsel(kid) +
       (nasil ? '<div class="hb-bolum"><span class="k">Nasıl yapılır</span><p class="hb-nasil">' + nasil + '</p></div>' : '') +
       '<div class="hb-bolum"><span class="k">Önceki antrenmanlar' + (g.n ? ' · son ' + g.n : '') + '</span>' + g.html + '</div>' +
       '<a class="metin-btn kucuk-metin" href="#/hareket/' + encodeURIComponent(kid) + '" style="align-self:center">Hareketin sayfası, grafik ve rekorlar' + IK.ok + '</a>' };
@@ -3536,17 +3536,30 @@
   }
 
   // hareket görseli: kullanıcının cinsiyetine göre (yoksa diğeri); başlangıç ve bitiş üst üste, yavaşça geçiş yapar
-  function hareketGorsel(id) {
+  // hareket görseli: canlı Nokta (nokta/1/sahne.js, ilk gerekince yüklenir). Eski fotoğraf yalnız 3B açılamazsa görünür.
+  let nkSoz = null;
+  function noktaYukle() {
+    if (nkSoz) return nkSoz;
+    nkSoz = import(new URL('nokta/1/sahne.js', location.href.split('#')[0].replace(/[^/]*$/, '')).href).then((m) => { m.basla(); return m; });
+    nkSoz.catch(() => { document.body.classList.add('nk-kapali'); });
+    return nkSoz;
+  }
+  function hareketGorselEski(id) {
     const g = (window.CB_GORSEL || {})[id]; if (!g) return '';
     const tam = (l) => l && (l.indexOf('tut') >= 0 || (l.indexOf('bas') >= 0 && l.indexOf('bit') >= 0));
     const c0 = S.profil && S.profil.cinsiyet === 'k' ? 'k' : 'e';
     const c = tam(g[c0]) ? c0 : tam(g[c0 === 'k' ? 'e' : 'k']) ? (c0 === 'k' ? 'e' : 'k') : null;
     if (!c) return '';
     const ad = esc(D.HAREKET[id] ? D.HAREKET[id].ad : id);
-    const src = (k) => 'gorsel/' + id + '_' + c + '_' + k + '.webp';
-    if (g[c].indexOf('tut') >= 0) return '<figure class="hg"><img src="' + src('tut') + '" alt="' + ad + ' doğru duruş" loading="lazy" decoding="async" width="960" height="720"></figure>';
-    return '<figure class="hg dongu"><img src="' + src('bas') + '" alt="' + ad + ' başlangıç" loading="lazy" decoding="async" width="960" height="720"><img class="ust" src="' + src('bit') + '" alt="' + ad + ' bitiş" loading="lazy" decoding="async" width="960" height="720"><figcaption><span>Başlangıç</span><span>Bitiş</span></figcaption></figure>';
+    return '<img src="gorsel/' + id + '_' + c + '_' + (g[c].indexOf('tut') >= 0 ? 'tut' : 'bas') + '.webp" alt="' + ad + '" loading="lazy" decoding="async" width="960" height="720">';
   }
+  function hareketGorsel(id) {
+    if (!D.HAREKET[id] && !(window.CB_GORSEL || {})[id]) return '';
+    noktaYukle();
+    const ad = esc(D.HAREKET[id] ? D.HAREKET[id].ad : id);
+    return '<figure class="hg nk" data-nk="' + esc(id) + '" data-nk-ad="' + ad + '" aria-label="' + ad + '">' + hareketGorselEski(id) + '</figure>';
+  }
+
 
   // ısınma ve soğuma: günün ağırlıklı bölgesine göre (genel ısınma + dinamik hareket; soğumada statik esneme)
   const ISINMA = {
