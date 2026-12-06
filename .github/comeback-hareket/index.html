@@ -1,12 +1,23 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><title>COMEBACK. hareket motoru</title>
-<style>html,body{margin:0;background:#ECECE8}canvas{display:block}</style></head>
-<body><canvas id="c" width="720" height="720"></canvas>
+<style>@font-face{font-family:'Schibsted Grotesk';font-weight:400 900;src:url(./sg.woff2) format('woff2')}html,body{margin:0;background:#ECECE8}canvas{display:block}</style></head>
+<body><div id="k"></div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
 <script type="module">
-import { sahneKur, toplamSure } from './motor.js';
-import { HAREKETLER } from './hareketler.js';
-let S = null, H = null;
-window.kur = (ad, tema, px) => { S = sahneKur(document.getElementById('c'), tema, 1); S.boyut(px, px); H = HAREKETLER[ad]; S.cercevele(H); return toplamSure(H); };
-window.kare = (t) => { S.ciz(H, t); return document.getElementById('c').toDataURL('image/png'); };
+import { sahneKur, toplamSure, olcu } from './motor.js';
+import { tarifler } from './hareketler.js';
+let S = null, H = null, C = null;
+// kur({ hareket, tema, px | w,h, maskot, kiyafet, ten, seffaf, zemin, izgara, kamera, doluluk, bakis }) → döngü süresi (sn)
+window.kur = async (o) => {
+  try { await document.fonts.load("900 84px 'Schibsted Grotesk'"); } catch (e) { /* sg.woff2 yoksa göğüs yazısı sistem yazısıyla çizilir */ }
+  if (S) S.kapat(); const k = document.getElementById('k'); k.innerHTML = ''; C = document.createElement('canvas'); k.appendChild(C);
+  S = sahneKur(C, o.tema || 'gunduz', 1, o); S.boyut(o.w || o.px || 540, o.h || o.px || 540);
+  H = tarifler(olcu())[o.hareket]; if (!H) throw new Error('Tarif yok: ' + o.hareket);
+  S.cercevele(H); return toplamSure(H);
+};
+window.kare = (sn) => { S.ciz(H, sn); return C.toDataURL('image/png'); };
+// her adımın ortası (üst, iniş, dip, çıkış): durağan kare çekerken kullanılır
+window.anlar = () => { let t = 0; return H.adim.map((a) => { const m = t + a.sure / 2; t += a.sure; return m; }); };
+window.liste = () => Object.keys(tarifler(olcu()));
 window.hazir = true;
 </script></body></html>
