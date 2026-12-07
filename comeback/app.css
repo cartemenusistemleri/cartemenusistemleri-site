@@ -3288,3 +3288,22 @@ body.gece .nk-an{box-shadow:0 14px 32px -12px rgba(0,0,0,.7),0 0 0 1px rgba(255,
 .kz-yok ul{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
 .kz-yok li{display:flex;flex-direction:column;gap:2px}
 .kz-yok li b{font-size:15px}
+/* Ölçüler: tahmini yağ oranı ve şema */
+.yag-ana{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.yag-ana b{font-size:44px;font-weight:900;letter-spacing:-.04em;line-height:1}
+.yag-bilgi{line-height:1.5}
+.yag-liste{list-style:none;margin:2px 0;padding:0;display:flex;flex-direction:column}
+.yag-liste li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--zemin)}
+.yag-liste li>b{font-size:18px;font-weight:800;white-space:nowrap}
+.yag-liste li>.ik{text-align:right;max-width:46%}
+.olcu-sema{display:block;width:100%;max-width:340px;height:auto;margin:4px auto 0}
+.sema-govde>*{fill:var(--zemin);stroke:none}
+.sema-olcu{cursor:pointer;outline:none}
+.sema-olcu ellipse{fill:none;stroke:var(--kobalt);stroke-width:2.2}
+.sema-olcu line{stroke:var(--kobalt);stroke-width:1;stroke-dasharray:2 3;opacity:.7}
+.sema-olcu text{font:700 13px 'Schibsted Grotesk',system-ui,sans-serif;fill:var(--murekkep)}
+.sema-olcu:hover text,.sema-olcu:focus-visible text{fill:var(--kobalt-yazi,var(--kobalt))}
+.sema-olcu:focus-visible ellipse{stroke-width:3.4}
+.olcu-nasil-liste{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.olcu-nasil-liste li{display:flex;flex-direction:column;gap:1px;font-size:14px;line-height:1.4}
+.olcu-nasil-liste li span{color:var(--ikincil)}

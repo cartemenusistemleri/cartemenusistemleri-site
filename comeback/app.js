@@ -4882,6 +4882,52 @@
       img.onerror = () => { URL.revokeObjectURL(u); red(new Error('foto')); }; img.src = u;
     });
   }
+  /* --- tahmini yağ oranı: üç yöntem, ortalama ve aralık ---
+     ABD Donanması (Hodgdon ve Beckett 1984): boy, boyun, bel (erkekte göbek hizası), kadında kalça da.
+     RFM (Woolcott ve Bergman 2018, Sci Rep 8:10980): boy ve bel. Deurenberg (1991, Br J Nutr 65:105): BKİ, yaş, cinsiyet; yalnız 18 yaş üstü.
+     Hepsi tahmindir; yağ oranı kaydı kullanıcı "kaydet" demedikçe yazılmaz. */
+  function yagHesap(deger) {
+    const p = S.profil || {}; const kadin = p.cinsiyet === 'k'; const boy = +p.boy || 0; const yas = +p.yas || 0;
+    const sk = (S.kilo || []).slice(-1)[0]; const kilo = sk ? +sk.kg : +p.kilo || 0;
+    const boyun = deger('boyun'), bel = deger('bel'), karin = deger('karin'), kalca = deger('kalca');
+    const sinirla = (x) => (isFinite(x) && x >= 3 && x <= 60 ? Math.round(x * 10) / 10 : null);
+    const lg = Math.log10; const l = [];
+    // Donanma: erkekte bel göbek hizasında ölçülür (karın), kadında en ince yerden (bel)
+    const dBel = kadin ? bel || karin : karin || bel;
+    l.push({ ad: 'Çevre ölçüleri', alt: 'ABD Donanması formülü · boy, boyun, bel' + (kadin ? ', kalça' : ''), eksik: !boy ? 'boy' : !boyun ? 'boyun' : !dBel ? 'bel' : kadin && !kalca ? 'kalça' : '',
+      d: boy && boyun && dBel && (!kadin || kalca) ? sinirla(kadin ? 495 / (1.29579 - 0.35004 * lg(dBel + kalca - boyun) + 0.221 * lg(boy)) - 450 : (dBel > boyun ? 495 / (1.0324 - 0.19077 * lg(dBel - boyun) + 0.15456 * lg(boy)) - 450 : NaN)) : null });
+    const rBel = karin || bel;
+    l.push({ ad: 'Boy ve bel', alt: 'RFM · boyunun bel çevrene oranı', eksik: !boy ? 'boy' : !rBel ? 'bel' : '', d: boy && rBel ? sinirla((kadin ? 76 : 64) - 20 * (boy / rBel)) : null });
+    const bki = boy && kilo ? kilo / Math.pow(boy / 100, 2) : 0;
+    l.push({ ad: 'Boy, kilo ve yaş', alt: 'Deurenberg formülü · beden kitle indeksi', eksik: !boy ? 'boy' : !kilo ? 'kilo' : !(yas >= 18) ? 'yaş' : '', d: bki && yas >= 18 ? sinirla(1.2 * bki + 0.23 * yas - 10.8 * (kadin ? 0 : 1) - 5.4) : null });
+    const v = l.filter((x) => x.d != null).map((x) => x.d);
+    return { l, ort: v.length ? Math.round((v.reduce((a, x) => a + x, 0) / v.length) * 10) / 10 : null, en: v.length ? Math.min.apply(null, v) : null, ek: v.length ? Math.max.apply(null, v) : null, boy, kilo, yas, bki, kadin, rBel, sk };
+  }
+  function yagKart(deger) {
+    const y = yagHesap(deger); const p = S.profil || {};
+    const bilgi = [y.boy ? 'Boy ' + y.boy + ' cm' : '', y.kilo ? 'Kilo ' + sayi(y.kilo, 1) + ' kg' : '', y.yas ? 'Yaş ' + y.yas : '', p.cinsiyet === 'k' ? 'Kadın' : p.cinsiyet ? 'Erkek' : '', y.bki ? 'BKİ ' + sayi(y.bki, 1) : '', y.boy && y.rBel ? 'Bel / boy ' + sayi(y.rBel / y.boy, 2) : ''].filter(Boolean);
+    const EK = { boy: 'Profiline boyunu yaz.', kilo: 'Tartını gir.', 'yaş': 'Profiline doğum tarihini yaz.', boyun: 'Boyun ölçünü gir.', bel: 'Bel ölçünü gir.', 'kalça': 'Kalça ölçünü gir.' };
+    return '<div class="t genis yag-kart"><div class="satir"><span class="k">Tahmini yağ oranı</span>' + (y.ort != null ? '<button class="metin-btn kucuk-metin" data-act="yag-kaydet" data-deger="' + y.ort + '">Ölçülere kaydet</button>' : '') + '</div>' +
+      (y.ort != null ? '<div class="yag-ana"><b class="num">%' + sayi(y.ort, 1) + '</b>' + (y.en !== y.ek ? '<span class="ik num">%' + sayi(y.en, 1) + ' – %' + sayi(y.ek, 1) + ' arası</span>' : '') + '</div>'
+        : '<p class="ik" style="margin:2px 0 4px;line-height:1.45">Hesap için boyun, bel' + (p.cinsiyet === 'k' ? ', kalça' : '') + ' ölçün ya da kilon gerekiyor.</p>') +
+      '<div class="yag-bilgi ik num">' + bilgi.map(esc).join(' · ') + ' <a href="#/profilim" class="kucuk-metin">Değiştir</a></div>' +
+      '<ul class="yag-liste">' + y.l.map((x) => '<li><span class="yigin"><b>' + x.ad + '</b><span class="ik">' + x.alt + '</span></span>' + (x.d != null ? '<b class="num">%' + sayi(x.d, 1) + '</b>' : '<span class="ik">' + (EK[x.eksik] || '—') + '</span>') + '</li>').join('') + '</ul>' +
+      '<span class="ik" style="line-height:1.45">Üçü de tahmindir; gerçek değerden birkaç puan sapabilir. Kaslı vücutta boy-kilo hesabı yüksek çıkar. Değişimi görmek için hep aynı yerden, aynı saatte ölç.</span></div>';
+  }
+  // ön görünüşte ölçü yerleri; etikete dokununca o ölçünün kutusuna gider
+  function olcuSema() {
+    const S1 = [ // [anahtar, ad, y, x1, x2, yan (s/sağ), etiket y]
+      ['boyun', 'Boyun', 74, 160, 180, 'r'], ['omuz', 'Omuz', 94, 104, 236, 'l'], ['gogus', 'Göğüs', 124, 116, 224, 'r'], ['sag_kol', 'Pazu', 142, 84, 104, 'l'],
+      ['bel', 'Bel', 170, 134, 206, 'l'], ['karin', 'Karın', 192, 131, 209, 'r'], ['sag_onkol', 'Ön kol', 208, 80, 98, 'l'], ['kalca', 'Kalça', 228, 124, 216, 'r'],
+      ['sag_uyluk', 'Uyluk', 284, 128, 166, 'l'], ['sag_baldir', 'Baldır', 352, 182, 210, 'r']];
+    const govde = '<g class="sema-govde"><circle cx="170" cy="38" r="24"/><rect x="159" y="58" width="22" height="24" rx="8"/>' +
+      '<path d="M112 86 Q170 74 228 86 Q238 90 236 104 L226 150 Q210 170 207 178 Q216 206 218 232 L214 250 L126 250 L122 232 Q124 206 133 178 Q130 170 114 150 L104 104 Q102 90 112 86Z"/>' +
+      '<path d="M104 92 Q88 98 86 124 L82 170 Q78 200 78 236 Q80 248 90 246 Q98 236 98 206 L104 164 L110 124Z"/><path d="M236 92 Q252 98 254 124 L258 170 Q262 200 262 236 Q260 248 250 246 Q242 236 242 206 L236 164 L230 124Z"/>' +
+      '<path d="M126 244 L168 244 L166 330 Q164 380 162 414 Q160 426 148 426 Q140 422 142 410 Q138 360 134 330 Q126 290 126 244Z"/><path d="M214 244 L172 244 L174 330 Q176 380 178 414 Q180 426 192 426 Q200 422 198 410 Q202 360 206 330 Q214 290 214 244Z"/></g>';
+    const cizgi = S1.map((x) => { const [k, ad, y, a, b, yan] = x; const tx = yan === 'l' ? 70 : 270; const ux = yan === 'l' ? a : b;
+      return '<g class="sema-olcu" data-act="olcu-odak" data-k="' + k + '" role="button" tabindex="0" aria-label="' + ad + ' ölçüsünün kutusuna git"><ellipse cx="' + (a + b) / 2 + '" cy="' + y + '" rx="' + (b - a) / 2 + '" ry="3.2"/><line x1="' + ux + '" y1="' + y + '" x2="' + (yan === 'l' ? tx + 4 : tx - 4) + '" y2="' + y + '"/><text x="' + tx + '" y="' + (y + 4) + '" text-anchor="' + (yan === 'l' ? 'end' : 'start') + '">' + ad + '</text></g>'; }).join('');
+    return '<svg class="olcu-sema" viewBox="0 0 340 440" role="img" aria-label="Önden insan şeması: boyun, omuz, göğüs, pazu, bel, karın, ön kol, kalça, uyluk ve baldır ölçülerinin yeri">' + govde + cizgi + '</svg>';
+  }
   function ekranOlcu() {
     if (!S.profil) return ekranKarsilama();
     const l = (S.olcu || []).slice().sort((a, b) => (a.tarih < b.tarih ? -1 : 1));
@@ -4905,16 +4951,18 @@
       if (!satir.length) return '';
       return '<div class="olcu-grup"><span class="k">' + g[0] + '</span><div class="olcu-izgara">' + satir.filter((x) => x.indexOf('olcu-cift') < 0).join('') + '</div>' + satir.filter((x) => x.indexOf('olcu-cift') >= 0).join('') + '</div>';
     }).join('') : '';
-    const girdi = (k, ad) => '<label class="mini"><span>' + ad + '</span><input name="' + k + '" inputmode="decimal" placeholder="' + (deger(k) != null ? sayi(deger(k), 1) : '—') + '"></label>';
+    const girdi = (k, ad) => '<label class="mini"><span>' + ad + '</span><input id="olcu_' + k + '" name="' + k + '" inputmode="decimal" placeholder="' + (deger(k) != null ? sayi(deger(k), 1) : '—') + '"></label>';
     const eski = son && OLCU_ESKI.some((o) => son[o[0]] != null) ? '<span class="ik">Eski kayıtların: ' + OLCU_ESKI.filter((o) => son[o[0]] != null).map((o) => o[1] + ' ' + sayi(son[o[0]], 1) + ' cm').join(' · ') + '</span>' : '';
     return ust(geri('#/ilerleme'), '<span class="alt">Vücut</span>') +
       '<h1 class="baslik">Ölçüler<span class="nokta">.</span></h1>' +
       '<div class="izgara">' +
       (son ? '<div class="t genis"><div class="satir"><span class="k">Son ölçüm · ' + esc(tarihOf(son.tarih)) + '</span>' + (l.length > 1 ? '<span class="ik">ilk ölçüme göre</span>' : '') + '</div>' + ozet + eski + '</div>' : '') +
+      yagKart(deger) +
       (l.length > 1 ? olcuGecmis(l) : '') +
+      '<div class="t genis olcu-nereden"><span class="k">Nereden ölçülür</span>' + olcuSema() + '<ul class="olcu-nasil-liste">' + OLCU_NASIL.map((x) => '<li><b>' + x[0] + '</b><span>' + x[1] + '</span></li>').join('') + '</ul><span class="ik">Mezurayı sıkmadan, cilde düz değecek şekilde sar. Şemadaki bir yere dokununca o ölçünün kutusuna gidersin.</span></div>' +
       '<form data-form="olcu" class="t genis" novalidate style="gap:12px"><span class="k">Bugünkü ölçülerin · cm</span>' +
+      '<fieldset class="olcu-fs"><legend>Genel</legend><div class="olcu-form"><label class="mini"><span>Boy · cm</span><input value="' + esc(S.profil.boy || '') + '" disabled aria-describedby="olcuBoyNot"></label><label class="mini"><span>Kilo · kg</span><input name="olcu_kilo" inputmode="decimal" placeholder="' + ((S.kilo || []).length ? sayi(S.kilo[S.kilo.length - 1].kg, 1) : '—') + '"></label></div><span class="ik" id="olcuBoyNot">Boyu profilinden değiştirirsin; kilo yazarsan bugünkü tartın olarak da kaydedilir.</span></fieldset>' +
       OLCU_GRUP.map((g) => '<fieldset class="olcu-fs"><legend>' + g[0] + '</legend><div class="olcu-form' + (g[1].some((o) => o[2]) ? ' cift' : '') + '">' + g[1].map((o) => o[2] ? girdi(o[0], o[1] + ' · sağ') + girdi(o[2], o[1] + ' · sol') : girdi(o[0], o[1] + (o[0] === 'yag' ? ', %' : ''))).join('') + '</div></fieldset>').join('') +
-      '<details class="olcu-nasil"><summary>Nasıl ölçülür?</summary><ul>' + OLCU_NASIL.map((x) => '<li><b>' + x[0] + ':</b> ' + x[1] + '</li>').join('') + '</ul></details>' +
       '<span class="ik">Hepsini girmen gerekmez; ölçtüklerini yaz. Sabah, aç karnına ve hep aynı yerden ölç.</span><button class="btn siyah" type="submit">Kaydet</button></form>' +
       '</div>';
   }
@@ -7085,6 +7133,11 @@
       toast(el.dataset.durum === 'onayli' ? 'Onaylandı. Artık bu e-postayla kayıt olabilir.' : 'Reddedildi.');
       yon.veri = null; render();
     },
+    'yag-kaydet'(el) {
+      const d = +el.dataset.deger; if (!(d > 0)) return; const t = tarihKey(); const once = (S.olcu || []).find((x) => x.tarih === t);
+      S.olcu = (S.olcu || []).filter((x) => x.tarih !== t).concat(Object.assign({}, once || { tarih: t }, { yag: d })); kaydet(true); toast('Yağ oranın bugünün ölçülerine kaydedildi.'); const sY = window.scrollY; render(); window.scrollTo(0, sY);
+    },
+    'olcu-odak'(el) { const i = document.getElementById('olcu_' + el.dataset.k); if (!i) return; const az = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; i.scrollIntoView({ behavior: az ? 'auto' : 'smooth', block: 'center' }); setTimeout(() => { try { i.focus({ preventScroll: true }); } catch (e) { i.focus(); } }, az ? 0 : 380); },
     'olcu-sec'(el) { olcuSec = el.dataset.deger; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
     'sira-sec'(el) { sira[el.dataset.tur] = el.dataset.deger; sira.veri = null; render(); },
     async 'sira-katil'(el) {
@@ -8166,6 +8219,9 @@
     if (f.dataset.form === 'olcu') {
       const o = { tarih: tarihKey() }; let n = 0;
       OLCU.forEach((x) => { if (v[x[0]] == null) return; const d = oku(v[x[0]]); if (d > 0 && d < (x[0] === 'yag' ? 70 : 250)) { o[x[0]] = d; n++; } });
+      const okg = v.olcu_kilo != null && String(v.olcu_kilo).trim() ? oku(v.olcu_kilo) : null;
+      if (okg != null && !(okg >= 30 && okg <= 250)) { toast('Kilonu 30–250 kg arasında gir.'); return; }
+      if (okg != null) { const kk = tarihKey(); S.kilo = (S.kilo || []).filter((x) => x.tarih !== kk).concat({ tarih: kk, kg: okg }); S.profil.kilo = okg; sgKiloYaz(okg); if (!n) { kaydet(true); toast('Tartın kaydedildi.'); render(); return; } }
       if (!n) { toast('En az bir ölçü gir.'); return; }
       const once = (S.olcu || []).find((x) => x.tarih === o.tarih);
       S.olcu = (S.olcu || []).filter((x) => x.tarih !== o.tarih).concat(Object.assign({}, once || {}, o));
