@@ -986,14 +986,18 @@ export function tarifler({ L, R, KAFA, BOYUN, OMUZ }) {
     T.selam = an('Selam', [kal(I0, 0.4)].concat(SELAM, BOS.slice(0, 4), [gec(I1, 0.9)]));
 
     // yürüyüş: kök yönü d derece, başlangıç noktası a; adım başına zemin üstünde kaymadan ilerler
-    const yuru = (d, a, n) => { const L_ = [], N = 12, h = [cs(d), 0, -sn(d)];
+    const yuru = (d, a, n, bk) => { const L_ = [], N = 12, h = [cs(d), 0, -sn(d)];
       for (let c = 0; c < n; c++) for (let i = 0; i < N; i++) { const f = i / N, u = c + f, cf = Math.cos(2 * Math.PI * f);
-        L_.push({ poz: Object.assign(yg.P(f), { kok: K({ d, y: [a[0] + h[0] * yg.D * u, 0, a[2] + h[2] * yg.D * u] }), kolIk: elSark(-0.085 * cf), kolIkUzak: elSark(0.085 * cf), bakis: d > 0 ? 66 : -66, kafaEgim: 0, kafa: 0, surat: 'normal' }), sure: yg.adim[0].sure * N / N, egri: 'dogrusal' }); }
+        L_.push({ poz: Object.assign(yg.P(f), { kok: K({ d, y: [a[0] + h[0] * yg.D * u, 0, a[2] + h[2] * yg.D * u] }), kolIk: elSark(-0.085 * cf), kolIkUzak: elSark(0.085 * cf), bakis: bk != null ? bk : d > 0 ? 66 : -66, kafaEgim: 0, kafa: 0, surat: 'normal' }), sure: yg.adim[0].sure * N / N, egri: 'dogrusal' }); }
       return { adim: L_, son: [a[0] + h[0] * yg.D * n, 0, a[2] + h[2] * yg.D * n] }; };
     const DS = 45, A = [-0.25, 0, 0.3], y1 = yuru(DS, A, 2), y2 = yuru(DS - 180, y1.son, 2);
     const dur_ = (y, o = {}) => Object.assign({ kok: K({ y }) }, o);
     const YURU_ = [kal(dur_(A), 0.5), gec(dur_(A), 0.35)].concat(y1.adim, [gec(dur_(y1.son, { kok: K({ y: y1.son }), bakis: 30, surat: 'mutlu', kafaEgim: 5 }), 0.4), kal(dur_(y1.son, { bakis: 30, surat: 'mutlu', kafaEgim: 5 }), 0.7), gec(dur_(y1.son, { bakis: 44, kafaEgim: -3 }), 0.35)], y2.adim, [gec(dur_(A, { kafaEgim: 3 }), 0.4)]);
     T.yuru = an('Yürüyüş', YURU_, { kamera: [0.9, 0.18, 1] });
+    // salon yürüyüşü (8 Aralık, Batu: "nokta isterse gezsin orayı hareketleri yapsın sürekli"): sahne.js'deki yönetmen Nokta'yı istasyondan istasyona yürütür.
+    // n adım döngüsü, yerel +x yönünde; bk: başın izleyene dönük açısı. son: yürüyüşün bittiği nokta (yerel). Sayılmaz (enumerable değil): hareket listelerine girmez.
+    Object.defineProperty(T, 'yuruYap', { enumerable: false, value: (n, bk = 40) => { const O = [0, 0, 0], y = yuru(0, O, n, bk), D = Object.assign({ bakis: bk, kafaEgim: 0 });
+      return Object.assign(an('Yürüyüş', [gec(dur_(O, D), 0.22)].concat(y.adim, [gec(dur_(y.son, D), 0.32)]), { nefes: false }), { son: y.son }); } });
 
     // yaşam (Nokta'nın sayfası): boşta durur, el sallar, odada iki adım gidip gelir
     T.yasam = an('Nokta', [kal(dur_(A), 0.6), gec(dur_(A), 0.4)].concat(SELAM.map((x) => Object.assign({}, x, { poz: Object.assign({ kok: K({ y: A }) }, x.poz, x.poz.kok ? { kok: K({ x: 1, y: A }) } : {}) })), [kal(dur_(A, { kafaEgim: 5, bakis: 30 }), 0.8), gec(dur_(A, { kafaEgim: 5, bakis: 30 }), 0.4)], YURU_.slice(1)));

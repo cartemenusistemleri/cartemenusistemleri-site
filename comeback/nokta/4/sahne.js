@@ -3,8 +3,9 @@
 // Motor: hareket motoru sohbetinin kontrol sayfası sürümü + Nokta yoldaş eki (kıyafet, renk, mekân, mutlu ifade, elde nesne). Bkz. ../OKU.md.
 // 4 (7 Aralık): canlı katman (göz kırpma, nefes, ana göre ifade), animasyonlu yoldaş anları, mekânda Dreamina fotoğrafı (kamera sabit; sürükleme kapalı).
 // Figür seçenekleri: data-nk-stil (JSON: kiyafet, ten, kafaRenk, elde, seffaf, yuk), data-nk-mekan, data-nk-ifade, data-nk-oda (mekân çerçevesi).
-import { sahneKur, toplamSure, olcu, bedenSec, yukKademe } from './motor.js?v=5';
-import { tarifler } from './hareketler.js?v=5';
+// 8 Aralık: Nokta'nın salonu. data-nk-yonet ('kart' ana sayfa kartı | 'oda' Nokta'nın sayfası) olan figürde Nokta boş durmaz: yönetmen aşağıda.
+import { sahneKur, toplamSure, olcu, bedenSec, yukKademe } from './motor.js?v=6';
+import { tarifler } from './hareketler.js?v=6';
 
 bedenSec('nokta');
 const T = tarifler(olcu());
@@ -17,7 +18,7 @@ const dpr = () => Math.min(window.devicePixelRatio || 1, 2);
 
 export const varMi = (id) => !!T[id];
 
-function kapat(k) { try { k.S.kapat(); } catch (e) { /* bağlam zaten gitmiş */ } k.c.remove(); SAHNE.delete(k.id); }
+function kapat(k) { try { k.S.kapat(); } catch (e) { /* bağlam zaten gitmiş */ } k.c.remove(); if (k.iz) k.iz.remove(); SAHNE.delete(k.id); }
 
 function yer(fig) {
   // görünmeyen eski sahnelerden en uzun süredir kullanılmayanı kapat
@@ -27,7 +28,7 @@ function yer(fig) {
   kapat(aday); return true;
 }
 
-const anahtar = (fig) => [fig.dataset.nk, fig.dataset.nkStil || '', fig.dataset.nkMekan || '', fig.dataset.nkIfade || ''].join('|');
+const anahtar = (fig) => [fig.dataset.nk, fig.dataset.nkStil || '', fig.dataset.nkMekan || '', fig.dataset.nkIfade || '', fig.dataset.nkYonet || ''].join('|');
 // yük kademesi (Batu, 6 Aralık): uygulama son setin kilosunu (kg) verir; tür tariften çıkar (halter, dambıl, kettlebell, ağırlık kuleli makine, plakalı makine)
 const yukTur = (H) => { const e = H.ekipman || []; if (e.includes('halter')) return 'halter'; if (e.includes('dambil') || e.includes('dambilTek')) return 'dambil'; if (e.includes('kettlebell')) return 'kettlebell'; if (e.includes('landmine') || (!H.kule && H.hteker)) return 'plakali'; if (H.kule) return 'makine'; return null; };
 function secenek(fig, H) {
@@ -38,11 +39,72 @@ function secenek(fig, H) {
   if (fig.dataset.nkIfade) s.ifade = fig.dataset.nkIfade;
   return s;
 }
+// ---------- Nokta'nın salonu (8 Aralık 2026) ----------
+// Batu: "nokta boş durmasın, sürekli hareketler yapsın … noktanın odasına büyük bir salon kuralım bütün hareketleri yapabileceği … nokta isterse gezsin orayı hareketleri yapsın sürekli".
+// Yönetmen: Nokta bir yerde bir hareketi birkaç tekrar yapar, ara sıra su içer, shaker sallar ya da soluklanır, sonra odada başka bir yere yürür ve yeni harekete geçer.
+// Kamera ve mekân fotoğrafı sabit; Nokta'yı ve ekipmanını taşıyan kök (motor: yer) odada yer değiştirir ve her hareket kendi en iyi görüş açısından görünsün diye döner.
+// Ekipman değişirken eski kare üstte kalır ve yumuşakça silinir (geçiş tuvali .nk-iz). Azaltılmış harekette yönetmen çalışmaz (figürün kendi tarifi tek kare).
+const BAG = ['squat', 'deadlift', 'db_ohp', 'curl', 'kb_swing', 'goblet', 'lateral', 'row', 'hammer', 'arnold', 'pushup', 'jumping_jack', 'mb_slam', 'rdl', 'bench', 'front_squat', 'kb_press', 'db_row'];
+const EV = ['bw_squat', 'goblet', 'pushup', 'glute_bridge', 'rev_lunge', 'curl', 'crunch', 'jumping_jack', 'mountain_climber', 'burpee', 'birddog', 'db_ohp', 'kb_swing', 'squat_jump', 'plank', 'db_row', 'lateral', 'pike_pushup', 'shadow_box', 'deadbug'];
+const PLAN = {
+  // salon: serbest ağırlık, makine, kablo, kardiyo. Ana sayfa kartı küçük ve yakın çekim: uzun kuleli makineler ve büyük kardiyo aletleri yalnız Nokta'nın sayfasında.
+  salon: { kart: BAG, oda: BAG.concat(['box_jump', 'lat', 'cable_row', 'facepull', 'legpress', 'hipthrust', 'rower', 'pec_deck', 'incline_db', 'dips', 'pullup', 'legext', 'cable_fly', 'treadmill', 'bike']) },
+  ev: { kart: EV, oda: EV },
+  park: { kart: ['jumping_jack', 'pushup', 'bw_squat', 'squat_jump', 'rev_lunge', 'burpee', 'shadow_box', 'mountain_climber', 'park_pushup', 'lateral_bound', 'pogo', 'plank', 'inverted_row'], oda: ['jumping_jack', 'pushup', 'bw_squat', 'squat_jump', 'rev_lunge', 'burpee', 'shadow_box', 'mountain_climber', 'park_pushup', 'lateral_bound', 'pogo', 'plank', 'inverted_row', 'pullup', 'dips', 'box_jump'] },
+  studyo: { kart: EV.concat(['arnold', 'box_jump', 'mb_slam', 'kb_press', 'hammer']), oda: EV.concat(['arnold', 'box_jump', 'mb_slam', 'kb_press', 'hammer']) }
+};
+const MOLA = { kart: ['ic', 'shaker', 'bekle'], oda: ['ic', 'shaker', 'bekle', 'selam'] };
+// duruş yerleri, kameraya göre: [sağa, kameraya doğru] (birim: metre gibi). Kart yakın çekim, yerler dar.
+const YERLER = { kart: [[0, 0], [-0.14, 0.08], [0.14, -0.04], [0.03, 0.16], [-0.06, -0.14]], oda: [[0, 0], [-0.55, 0.15], [0.55, -0.1], [-0.3, -0.45], [0.35, 0.35], [0.1, -0.5]] };
+const KAM = [1, 0.3, 0.6]; // mekân kamerası (secenek ile aynı yön)
+const cuz = Math.hypot(KAM[0], KAM[2]), ON = [KAM[0] / cuz, KAM[2] / cuz], SAG = [KAM[2] / cuz, -KAM[0] / cuz];
+const azi = (v) => Math.atan2(v[0], v[2]);
+const hareketDon = (H) => azi(KAM) - azi(H.kamera || [0.32, 0.36, 1]); // kök dönüşü: kamera tarifin kendi bakış açısından görsün
+const karistir = (l) => { const a = l.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const YURU = new Map();
+function yuruAl(n, bk) { const a = n + '|' + bk; if (!YURU.has(a)) YURU.set(a, T.yuruYap(n, bk)); return YURU.get(a); }
+function yonetmen(k, mod, mekan, esya) {
+  const P = PLAN[mekan] || PLAN.salon, liste = P[mod].filter((id) => T[id]), mola = MOLA[mod].filter((id) => T[id]);
+  const NOK = YERLER[mod].map(([a, b]) => [a * SAG[0] + b * ON[0], a * SAG[1] + b * ON[1]]), D = T.yuruYap ? T.yuruYap(1).son[0] : 0;
+  let torba = [], son = null, ni = 0, yer = NOK[0], say = 0;
+  const siradaki = () => { if (!torba.length) { torba = karistir(liste); if (torba[0] === son && torba.length > 1) torba.push(torba.shift()); } return (son = torba.shift()); };
+  function* akis() {
+    for (;;) {
+      const H = T[siradaki()], s = toplamSure(H), tekrar = Math.max(2, Math.min(12, Math.round(8.5 / s)));
+      yield { H, sure: tekrar * s, yer, don: hareketDon(H) }; say++;
+      if (say % 3 === 0 || Math.random() < 0.12) { const id = mola[Math.floor(Math.random() * mola.length)], M = T[id];
+        yield { H: M, sure: toplamSure(M), yer, don: hareketDon(M), elde: id === 'ic' ? esya.su : id === 'shaker' ? esya.takviye : null }; }
+      if (!D) continue;
+      // odada başka bir yere yürü: yön, adım sayısı; baş izleyene dönük
+      let yeni = ni; while (NOK.length > 1 && yeni === ni) yeni = Math.floor(Math.random() * NOK.length); ni = yeni;
+      const Q = NOK[ni], ux = Q[0] - yer[0], uz = Q[1] - yer[1], uz_ = Math.hypot(ux, uz); if (uz_ < 0.12) continue;
+      const don = Math.atan2(-uz, ux), n = Math.max(1, Math.round(uz_ / D));
+      const cx = KAM[0] * Math.cos(don) - KAM[2] * Math.sin(don), cz = KAM[0] * Math.sin(don) + KAM[2] * Math.cos(don);
+      const bk = Math.round(Math.max(-60, Math.min(60, Math.atan2(cz, cx) * 180 / Math.PI)) / 10) * 10, W = yuruAl(n, bk);
+      yield { H: W, sure: toplamSure(W), yer, don };
+      yer = [yer[0] + Math.cos(don) * W.son[0], yer[1] - Math.sin(don) * W.son[0]];
+    }
+  }
+  const g = akis(); let faz = null, t = 0;
+  const uygula = () => { k.H = faz.H; k.sec.elde = faz.elde || null; k.S.yer(faz.yer[0], faz.yer[1], faz.don); };
+  faz = g.next().value; uygula();
+  return {
+    adim(dt) { t += dt; if (t >= faz.sure) { gecis(k); t = 0; faz = g.next().value; uygula(); } k.zaman = t; }
+  };
+}
+// geçiş: son kare üst tuvale kopyalanır, yenisi altta çizilirken üstteki yumuşakça silinir (ekipman belirir ya da kaybolur, Nokta yer değiştirir)
+function gecis(k) {
+  const o = k.iz; if (!o || !k.c.width || azHareket.matches) return;
+  if (o.width !== k.c.width || o.height !== k.c.height) { o.width = k.c.width; o.height = k.c.height; }
+  const g = o.getContext('2d'); g.clearRect(0, 0, o.width, o.height); try { g.drawImage(k.c, 0, 0); } catch (e) { return; }
+  o.style.transition = 'none'; o.style.opacity = '1'; void o.offsetWidth; o.style.transition = ''; o.style.opacity = '0';
+}
+
 function kur(fig) {
   const id = fig.dataset.nk, H = T[id], ak = anahtar(fig);
   if (!H) { fig.classList.add('nk-yok'); return; }
   let k = SAHNE.get(ak);
-  if (k) { if (k.fig !== fig) { k.fig = fig; fig.prepend(k.c); } fig.classList.add('nk-hazir'); k.kullan = performance.now(); return; }
+  if (k) { if (k.fig !== fig) { k.fig = fig; fig.prepend(k.c); if (k.iz) k.c.after(k.iz); } fig.classList.add('nk-hazir'); k.kullan = performance.now(); return; }
   if (!yer(fig)) return;
   const c = document.createElement('canvas');
   c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Nokta, ' + (fig.dataset.nkAd || H.ad) + ' hareketini gösteriyor');
@@ -53,7 +115,15 @@ function kur(fig) {
   const sabit = H.adim.every((a) => !a.poz || !Object.keys(a.poz).length);
   k = { id: ak, c, S, H, sec, fig, sure: toplamSure(H), zaman: 0, w: 0, h: 0, gorunur: true, kullan: performance.now(), ciz: true, sabit };
   sec.yenile = () => { k.ciz = true; }; // mekân fotoğrafı yüklenince (azaltılmış harekette) bir kez daha çiz
-  SAHNE.set(ak, k); fig.prepend(c); if (!S.foto) surukle(k); fig.classList.add('nk-hazir');
+  // yönetmen: yalnız mekânda (sabit kamera, fotoğraf) ve hareket azaltılmamışsa
+  const ym = fig.dataset.nkYonet;
+  if (ym && S.foto && T.yuruYap && !azHareket.matches) {
+    let esya = {}; try { esya = JSON.parse(fig.dataset.nkEsya || '{}') || {}; } catch (e) { esya = {}; }
+    k.iz = document.createElement('canvas'); k.iz.className = 'nk-iz'; k.iz.setAttribute('aria-hidden', 'true'); k.kisit = ym === 'kart';
+    k.yon = yonetmen(k, ym === 'kart' ? 'kart' : 'oda', fig.dataset.nkMekan, esya); k.sabit = false; k.bir = 1;
+    c.setAttribute('aria-label', 'Nokta salonda hareket yapıyor');
+  }
+  SAHNE.set(ak, k); fig.prepend(c); if (k.iz) c.after(k.iz); if (!S.foto) surukle(k); fig.classList.add('nk-hazir');
   if (!calisiyor) { calisiyor = true; requestAnimationFrame(dongu); }
 }
 
@@ -81,6 +151,7 @@ function dongu(simdi) {
     const w = Math.round(k.fig.clientWidth), h = Math.round(k.fig.clientHeight);
     if (w > 2 && h > 2 && (w !== k.w || h !== k.h)) { k.w = w; k.h = h; k.S.boyut(w, h); k.cevir = true; k.ciz = true; }
     if (k.cevir) { k.S.cercevele(k.H); k.cevir = false; }
+    if (k.yon) { k.yon.adim(dt); if (k.kisit) { k.bir += dt; if (k.bir < 1 / 30) continue; k.bir = 0; } k.S.ciz(k.H, k.zaman); continue; } // salon: ana sayfa kartı saniyede 30 kare (pil)
     if (azHareket.matches || k.sabit) { if (k.ciz) { k.S.ciz(k.H, k.H.nefes ? 0.3 : k.sure * 0.45); k.ciz = false; } continue; }
     k.zaman += dt; k.S.ciz(k.H, k.zaman);
   }

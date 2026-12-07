@@ -2179,8 +2179,9 @@
   function nkBugunKart() {
     if (!nkAcikMi()) return ''; const hb = haftaBasi(), y = haftaYapilan(hb), h = haftaHedefi(hb); noktaYukle();
     // Batu (7 Aralık): yatay çubuk yerine küçük kare; Nokta odasında. 20:16: "seviyesi kocaman yazıyor, nokta gözükmüyor" → ad ve seviye sol üstte küçük cam hapta, Nokta bütün görünür. Yanında haftanın kartı.
-    const st = esc(JSON.stringify(Object.assign({}, nkStil() || {}, { foto: { kirp: [0.5, 0.6, 1.55] } })));
-    return '<a class="t nk-bugun nk-kare" href="#/nokta" aria-label="' + esc(S.nokta.ad || 'Nokta') + ', seviye ' + nkSeviye() + '"><figure class="hg nk nk-oda nk-kare-oda" data-nk="otur" data-nk-mekan="' + esc(S.nokta.mekan || 'salon') + '" data-nk-ifade="mutlu" data-nk-stil="' + st + '" aria-hidden="true"></figure>' +
+    // 8 Aralık ("nokta boş durmasın"): Nokta kartta durmaz; salonda hareket yapar, su içer, yürür (nokta/4/sahne.js yönetmen). Ayakta ve zıplarken bütün görünsün diye kırpma daha geniş.
+    const st = esc(JSON.stringify(Object.assign({}, nkStil() || {}, { foto: { kirp: [0.5, 0.53, 1.3] } })));
+    return '<a class="t nk-bugun nk-kare" href="#/nokta" aria-label="' + esc(S.nokta.ad || 'Nokta') + ', seviye ' + nkSeviye() + '"><figure class="hg nk nk-oda nk-kare-oda" data-nk="otur" data-nk-yonet="kart" data-nk-mekan="' + esc(S.nokta.mekan || 'salon') + '" data-nk-ifade="mutlu" data-nk-stil="' + st + '"' + nkEsyaAttr() + ' aria-hidden="true"></figure>' +
       '<span class="nk-cam" data-cam-kart="1"><span class="nk-cam-y">' + esc(S.nokta.ad || 'Nokta') + ' · <b class="num">Sv. ' + nkSeviye() + '</b></span></span></a>' +
       haftaKutu(false);
   }
@@ -2197,13 +2198,15 @@
     return st;
   }
   const nkStilAttr = () => { const st = nkStil(); return st ? ' data-nk-stil="' + esc(JSON.stringify(st)) + '"' : ''; };
+  // Nokta'nın salonu (8 Aralık): yönetmen molada kendi seçtiği su ve takviye eşyasını eline alır
+  const nkEsyaAttr = () => (nkAcikMi() ? ' data-nk-esya="' + esc(JSON.stringify({ su: NK_ELDE[nkEsyaSec('su')] || null, takviye: NK_ELDE[nkEsyaSec('takviye')] || null })) + '"' : '');
   function nkSeviye() {
     const g = Object.keys(S.gunluk || {}).filter((k) => S.gunluk[k].antrenman).sort(); if (!g.length) return 1;
     const b = haftaBasi(g[0] + 'T12:00:00'), bu = haftaBasi(); let n = 0;
     for (let i = 0; i < 400 && b <= bu; i++) { if (haftaYapilan(b) >= haftaHedefi(b)) n++; b.setDate(b.getDate() + 7); }
     return n + 1;
   }
-  const nkSahne = (oda) => (noktaYukle(), '') + '<figure class="hg nk nk-oda" data-nk="yasam" data-nk-mekan="' + esc(oda) + '" data-nk-ifade="mutlu"' + nkStilAttr() + ' aria-label="Nokta odasında"></figure>';
+  const nkSahne = (oda) => (noktaYukle(), '') + '<figure class="hg nk nk-oda" data-nk="yasam" data-nk-yonet="oda" data-nk-mekan="' + esc(oda) + '" data-nk-ifade="mutlu"' + nkStilAttr() + nkEsyaAttr() + ' aria-label="Nokta odasında"></figure>';
   function ekranNokta() {
     const n = S.nokta || {}; const bas = ust(geri('#/menu/uygulama'), '<span class="alt">Nokta</span>');
     if (!n.acik) return bas + '<h1 class="baslik">Bu Nokta<span class="nokta">.</span></h1>' +
@@ -3699,7 +3702,7 @@
   let nkSoz = null;
   function noktaYukle() {
     if (nkSoz) return nkSoz;
-    nkSoz = import(new URL(NK_YOL + 'sahne.js?v=3', location.href.split('#')[0].replace(/[^/]*$/, '')).href).then((m) => { m.basla(); return m; });
+    nkSoz = import(new URL(NK_YOL + 'sahne.js?v=4', location.href.split('#')[0].replace(/[^/]*$/, '')).href).then((m) => { m.basla(); return m; });
     nkSoz.catch(() => { document.body.classList.add('nk-kapali'); });
     return nkSoz;
   }

@@ -43,3 +43,12 @@ Batu: "noktaya animasyonlar ekleyelim el sallasın yürüsün canlı gibi olsun 
 - hareketler.js: yoldaş anları artık hareketli öyküler: bekle (boşta), selam (el sallama + boşta), yuru (iki adım gidip gelme), yasam (Nokta'nın sayfası: boşta → selam → yürüyüş), ic (su), shaker, kase, kutla (iki zıplama + yumruk), otur (yerde rahat oturur: bacaklar önde, eller arkada yere dayalı, ayak uçlarını oynatır, etrafa bakar). Duruş yürüyüşle aynı dilde (kalça + ayak hedefi). Tarif alanları: `nefes`, `duraksa: 1` (bekleme kısaltılmaz), adım pozunda `surat`.
 - sahne.js: her figür `canli`; mekân fotoğrafında sürükleyerek çevirme kapalı (fotoğrafın bakışı sabit); azaltılmış harekette yoldaş anları ayakta duruş karesiyle çizilir.
 - g/m_*.webp: mekân seçim kartları yeni fotoğraflarla yeniden üretildi.
+
+## 4/ güncellemesi (8 Aralık): Nokta'nın salonu
+Batu: "nokta boş durmasın, sürekli hareketler yapsın … noktanın odasına büyük bir salon kuralım bütün hareketleri yapabileceği … nokta isterse gezsin orayı hareketleri yapsın sürekli".
+- Klasör aynı (`4/`); önbellek için sorgu artırıldı: `sahne.js?v=4` (app.js), `motor.js?v=6`, `hareketler.js?v=6` (sahne.js). Görseller (`g/`) değişmedi.
+- `motor.js`: figür, ekipman (kule, yazı dahil) ve temas gölgesi tek kökte (`KG`). Yeni `yer(x, z, don)`: kökü odada taşır ve döndürür; ışık, zemin, mekân yerinde kalır. Kökü taşımayan sahnelerde (hareket görselleri) hiçbir şey değişmez.
+- `hareketler.js`: yoldaş yürüyüşüne baş açısı (`bk`) eklendi; `T.yuruYap(n, bk)` (enumerable değil, listelere girmez) n adımlık yürüyüş tarifi verir, `son` yürüyüşün bittiği yerdir (bir adım döngüsü ≈ 0,4).
+- `sahne.js`: yönetmen. `data-nk-yonet="kart"` (Bugün'deki kare kart) ya da `"oda"` (Nokta'nın sayfası) olan, mekânlı (fotoğraflı) figürde Nokta durmaz: mekâna göre listeden (salon, ev, park, stüdyo) karışık bir hareketi ~8,5 sn tekrarlar, her üç harekette bir (ve ara sıra) mola verir (su: seçili su eşyasıyla, shaker: seçili takviye eşyasıyla, soluklanma; odada el sallama da), sonra odada başka bir yere yürür. Her hareket kendi tarif kamerasının açısından görünsün diye kök döner. Ekipman değişirken eski kare üst tuvalde (`.nk-iz`) yumuşakça silinir. Kart saniyede 30 kare çizer. Azaltılmış harekette yönetmen çalışmaz; figürün kendi tarifi (kart: oturma, oda: yaşam) tek kare.
+- Kart listesinde uzun kuleli makineler, büyük kardiyo aletleri ve kutuya sıçrama yok (yakın çekim, kırpma `[0.5, 0.53, 1.3]`).
+- Motor sohbeti yeni motor verirse: KG kökü ve `yuruYap` eki de yeniden uygulanmalı.

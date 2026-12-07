@@ -333,7 +333,9 @@ export function sahneKur(tuval, temaAd, olcek, sec = {}) {
   }
   const sil = new THREE.CylinderGeometry(1, 1, 1, 28), kure = new THREE.SphereGeometry(1, 48, 32);
   // figür tek grupta durur: tarif 'kok' verirse bütün figür döner ve taşınır (yan yatış, yan plank). Elde taşınan ekipman da bu gruptadır.
-  const FG = new THREE.Group(); s.add(FG); let ebeveyn = FG;
+  // KG (8 Aralık, Nokta'nın salonu): figür, elindeki ve önündeki ekipman ve temas gölgesi tek kökte durur; yönetmen bu kökü odada bir yere taşıyıp döndürür (yer()). Işıklar, zemin ve mekân yerinde kalır.
+  const KG = new THREE.Group(); s.add(KG); KG.add(temas);
+  const FG = new THREE.Group(); KG.add(FG); let ebeveyn = FG;
   const golgeli = (m, ust = ebeveyn) => { m.castShadow = true; m.receiveShadow = true; ust.add(m); return m; };
   function kapsul(malz) { const g = golgeli(new THREE.Mesh(sil, malz)), a = golgeli(new THREE.Mesh(kure, malz)), b = golgeli(new THREE.Mesh(kure, malz)); return { kur(p, q, rr) { const P = new THREE.Vector3(...p), Q = new THREE.Vector3(...q); const d = Q.clone().sub(P); const l = Math.max(d.length(), 1e-4); g.position.copy(P).addScaledVector(d, 0.5); g.scale.set(rr, l, rr); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); a.position.copy(P); b.position.copy(Q); a.scale.setScalar(rr); b.scale.setScalar(rr); g.visible = a.visible = b.visible = true; }, gor(v) { g.visible = a.visible = b.visible = v; }, malz(m) { g.material = a.material = b.material = m; } }; }
 
@@ -445,7 +447,7 @@ export function sahneKur(tuval, temaAd, olcek, sec = {}) {
   const yaziDoku = {}; const yaziYap = (acik, w) => { const d = yaziDoku[acik] || (yaziDoku[acik] = logoDoku(acik)); return new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshStandardMaterial({ map: d, transparent: true, roughness: 0.7, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); };
   // ağırlık kulesi: taban, ön direk, arka direk, üst köprü, iki krom kılavuz, plaka yığını (üst plakalar yükle kalkar), kobalt seçici pim, makara ve taşıyıcısı.
   // Kule kendi ekseninde durur: yerel +x yığının direğe göre yönü (dir), yerel z yan.
-  const kuleYap = () => { const g = new THREE.Group(); s.add(g); const eski = ebeveyn; ebeveyn = g; const kt = (malz) => golgeli(new THREE.Mesh(kutuGeo, malz)), sl = (malz) => golgeli(new THREE.Mesh(sil48, malz));
+  const kuleYap = () => { const g = new THREE.Group(); KG.add(g); const eski = ebeveyn; ebeveyn = g; const kt = (malz) => golgeli(new THREE.Mesh(kutuGeo, malz)), sl = (malz) => golgeli(new THREE.Mesh(sil48, malz));
     const P = { taban: kt(M.ekipman), direk: kt(M.ekipman), arka: kt(M.ekipman), kopru: kt(M.ekipman), tasiyici: kt(M.ekipman), ray: [sl(M.krom), sl(M.krom)], plaka: Array.from({ length: 12 }, () => kt(M.plaka)), mil: sl(M.krom), halat: sl(M.kablo), pim: sl(M.kobalt), pimTop: golgeli(new THREE.Mesh(kure, M.kobalt)), makara: sl(M.plaka), gobek: sl(M.krom), yazi: [0, 1].map(() => { const y = yaziYap(!gece, 0.2); g.add(y); return y; }) };
     ebeveyn = eski; const kk = (m, w, hh, d, x, y, rr = 0.012) => { m.geometry = yuvarlak(w, hh, d, rr); m.position.set(x, y, 0); };
     return { kur(q, kalk, Mw, oran) { const H = q.h, dx = q.dir[0], dz = q.dir[1]; g.position.set(q.x, 0, q.z || 0); g.rotation.y = -Math.atan2(dz, dx); g.visible = true;
@@ -479,7 +481,7 @@ export function sahneKur(tuval, temaAd, olcek, sec = {}) {
     top: golgeli(new THREE.Mesh(kure, M.plaka)),
     ped: havuz(pedYap), direk: havuz(() => kapsul(M.ekipman)), ip: havuz(() => kapsul(M.ekipman)), teker: havuz(tekerYap), kule: havuz(kuleYap),
     // yazi: makine gövdesinde küçük "COMEBACK." yazısı. { c: [x, y, z], w: genişlik, yon: 'z' | '-z' | 'x' | '-x' (baktığı yön), egim: derece }
-    yazi: havuz(() => { const m = yaziYap(!gece, 1); s.add(m); return { kur(q) { m.position.set(q.c[0], q.c[1], q.c[2] || 0); m.scale.setScalar(q.w || 0.16); m.rotation.set(0, q.yon === '-z' ? Math.PI : q.yon === 'x' ? Math.PI / 2 : q.yon === '-x' ? -Math.PI / 2 : 0, rad(q.egim || 0)); m.visible = true; }, gor(v) { m.visible = v; } }; })
+    yazi: havuz(() => { const m = yaziYap(!gece, 1); KG.add(m); return { kur(q) { m.position.set(q.c[0], q.c[1], q.c[2] || 0); m.scale.setScalar(q.w || 0.16); m.rotation.set(0, q.yon === '-z' ? Math.PI : q.yon === 'x' ? Math.PI / 2 : q.yon === '-x' ? -Math.PI / 2 : 0, rad(q.egim || 0)); m.visible = true; }, gor(v) { m.visible = v; } }; })
   };
   ebeveyn = s; // bundan sonra oluşanlar (ped, direk, ip) sahnede durur
   E.top.scale.setScalar(0.09);
@@ -617,5 +619,5 @@ export function sahneKur(tuval, temaAd, olcek, sec = {}) {
     }
     kam.position.copy(hedef).addScaledVector(yn, D); kam.lookAt(hedef); kam.updateProjectionMatrix();
   }
-  return { foto: !!fotoAyar, ciz(h, t) { ciz(h, t); r.render(s, kam); }, yuk(k) { sec.yuk = yukNo(k); }, cercevele, boyut(w, hh) { r.setSize(w, hh, false); kam.aspect = w / hh; if (fotoAyar) kirpKamera(); kam.updateProjectionMatrix(); kapla(); }, kapat() { pm.dispose(); r.dispose(); r.forceContextLoss(); } };
+  return { foto: !!fotoAyar, ciz(h, t) { ciz(h, t); r.render(s, kam); }, yuk(k) { sec.yuk = yukNo(k); }, cercevele, yer(x, z, don) { KG.position.set(x, 0, z); KG.rotation.set(0, don || 0, 0); }, boyut(w, hh) { r.setSize(w, hh, false); kam.aspect = w / hh; if (fotoAyar) kirpKamera(); kam.updateProjectionMatrix(); kapla(); }, kapat() { pm.dispose(); r.dispose(); r.forceContextLoss(); } };
 }
