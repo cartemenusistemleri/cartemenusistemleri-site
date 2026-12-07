@@ -96,7 +96,10 @@ function anahtarGiydir(sp: HTMLElement) {
   let kap = key ? anahtarlar.get(key) : undefined
   if (!kap) { kap = document.createElement('span'); kap.className = 'cam-anahtar-kap cam-kok'; if (key) anahtarlar.set(key, kap) }
   sp.appendChild(kap)
-  ciz(kap, <Switch checked={on} onChange={() => {}} label="" size="sm" color="#2E4BFF" />)
+  const k2 = kap
+  const ciz2 = () => ciz(k2, <Switch checked={!!btn && (btn.getAttribute('aria-pressed') === 'true' || btn.getAttribute('aria-checked') === 'true')} onChange={() => {}} label="" size="sm" color="#2E4BFF" />)
+  ciz2(); void on
+  if (btn) new MutationObserver(() => { if (sp.isConnected && sp.contains(k2)) ciz2() }).observe(btn, { attributes: true, attributeFilter: ['aria-pressed', 'aria-checked'] })
 }
 
 // 7) seçim listeleri: kitin GlassSelect'i; asıl <select> formda gizli kalır, seçim ona yazılır, uygulamanın change dinleyicisi çalışır
@@ -187,7 +190,72 @@ function grupGiydir(g: HTMLElement) {
     </GlassButtonGroup>))
 }
 
+// 14) kg / tekrar seçici (Batu: "akıllı saatlerde kilo değiştirmek için basarız, bu tasarım çıkar, sayıları değiştirip kilo ayarlanır"): kutuya basılı tutunca üstünde cam şerit açılır;
+// sayıya dokununca mercek kayar, değer yazılır, uygulama kaydeder. Titreşim yok.
+let secici: HTMLElement | null = null
+function seciciKapat() { const s = secici; if (!s) return; secici = null; s.classList.add('cik'); setTimeout(() => { s.remove(); temizle() }, 180) }
+function seciciAc(inp: HTMLInputElement) {
+  seciciKapat()
+  const kg = inp.dataset.in === 'kg'; const v0 = parseFloat((inp.value || inp.placeholder || '0').replace(',', '.')) || (kg ? 20 : 8)
+  const adim = kg ? (v0 >= 40 ? 2.5 : 1.25) : 1; const l: number[] = []
+  for (let i = -6; i <= 6; i++) { const v = Math.round((v0 + i * adim) * 100) / 100; if (v > 0) l.push(v) }
+  const yaz = (v: number) => (kg ? String(v).replace('.', ',') : String(v))
+  const k = document.createElement('div'); k.className = 'cam-secici'; k.setAttribute('role', 'radiogroup'); k.setAttribute('aria-label', kg ? 'Kilo seç' : 'Tekrar seç'); k.dataset.camSeg = ''
+  k.innerHTML = l.map((v) => '<button type="button" role="radio" aria-checked="' + (v === v0) + '" data-v="' + v + '">' + yaz(v) + (kg ? '<small>kg</small>' : '') + '</button>').join('')
+  document.body.appendChild(k); secici = k
+  const r = inp.getBoundingClientRect(); k.style.top = Math.max(12, r.top - 76) + 'px'
+  segGiydir(k)
+  const sec = k.querySelector<HTMLElement>('[aria-checked="true"]'); if (sec) k.scrollLeft = sec.offsetLeft - k.clientWidth / 2 + sec.offsetWidth / 2
+  k.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-v]'); if (!b) return
+    k.querySelectorAll('[role="radio"]').forEach((x) => x.setAttribute('aria-checked', String(x === b)))
+    inp.value = yaz(+b.dataset.v!); inp.dispatchEvent(new Event('input', { bubbles: true }))
+    setTimeout(() => { seciciKapat(); inp.dispatchEvent(new Event('change', { bubbles: true })) }, 420) })
+}
+{ let zaman = 0, acildi = 0, bas: { x: number; y: number } | null = null
+  document.addEventListener('pointerdown', (e) => {
+    const t = e.target as Element
+    if (secici && !secici.contains(t)) seciciKapat()
+    const inp = t.closest && t.closest<HTMLInputElement>('.od-adim-in'); if (!inp) return
+    bas = { x: e.clientX, y: e.clientY }; clearTimeout(zaman)
+    zaman = window.setTimeout(() => { bas = null; inp.blur(); acildi = Date.now(); seciciAc(inp) }, 430)
+  }, true)
+  document.addEventListener('pointermove', (e) => { if (bas && Math.hypot(e.clientX - bas.x, e.clientY - bas.y) > 8) { clearTimeout(zaman); bas = null } }, true)
+  document.addEventListener('pointerup', () => { clearTimeout(zaman); bas = null }, true)
+  document.addEventListener('focusin', (e) => { const t = e.target as HTMLElement; if (secici && Date.now() - acildi < 900 && t.matches && t.matches('.od-adim-in')) t.blur() }, true)
+  document.addEventListener('contextmenu', (e) => { if (secici && Date.now() - acildi < 1500) e.preventDefault() }, true)
+  document.addEventListener('keydown', (e) => { if (secici && e.key === 'Escape') seciciKapat() }) }
+
+// 15) açılır pencere (Popover): [data-cam-pop="şablon-id"] düğmesi, içerik <template>'ten; içindeki data-act'ler uygulamada aynen (ör. takviye hatırlatmaları)
+function popGiydir(t: HTMLElement) {
+  if (t.dataset.camKok) return
+  const tpl = document.getElementById(t.dataset.camPop || '') as HTMLTemplateElement | null; if (!tpl) return
+  const ic = tpl.innerHTML; const yazi = (t.textContent || '').trim(); const cls = 'cam-pop-tus ' + (t.dataset.camPopSinif || '')
+  const yer = document.createElement('span'); yer.className = 'cam-kok cam-pop'; yer.dataset.camKok = 'pop'; t.replaceWith(yer)
+  import('./components/liquid-glass/glass-popover').then(({ GlassPopover, GlassPopoverTrigger, GlassPopoverContent }) => ciz(yer,
+    <GlassPopover><GlassPopoverTrigger className={cls}>{yazi}</GlassPopoverTrigger>
+      <GlassPopoverContent over="edge" side="bottom" align="end"><div className="cam-pop-ic" dangerouslySetInnerHTML={{ __html: ic }} /></GlassPopoverContent></GlassPopover>))
+}
+
+// 16) açılır kutular (<details>): kitin "tiles" akordeonunun hareketi. Yükseklik yayla açılır (hafif taşar, oturur), içerik bulanıklıktan süzülür; kapanırken hızlı.
+const yay = (a: number, b: number, k = 420, c = 30, ms = 420) => { const f: Keyframe[] = []; let x = 0, v = 0; const dt = 1 / 240; const n = Math.round(ms / (1000 / 60))
+  for (let i = 0, t = 0; i <= n; i++) { f.push({ height: (a + (b - a) * x) + 'px', offset: i / n }); const hedef = t + 1 / 60; while (t < hedef) { const kuv = -k * (x - 1) - c * v; v += kuv * dt; x += v * dt; t += dt } }
+  f[f.length - 1] = { height: b + 'px', offset: 1 }; return f }
+document.addEventListener('click', (e) => {
+  const sm = (e.target as Element).closest && (e.target as Element).closest('summary'); if (!sm) return
+  const d = sm.parentElement as HTMLDetailsElement | null; if (!d || d.tagName !== 'DETAILS' || d.dataset.camAk === 'kos') return
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('az-hareket') || !d.animate) return
+  e.preventDefault(); d.dataset.camAk = 'kos'
+  const ic = Array.from(d.children).filter((x) => x !== sm) as HTMLElement[]
+  const bas = d.offsetHeight; const acilis = !d.open
+  d.open = !d.open; const son = d.offsetHeight; if (!acilis) d.open = true
+  d.style.overflow = 'hidden'
+  const an = d.animate(acilis ? yay(bas, son) : [{ height: bas + 'px' }, { height: son + 'px' }], acilis ? { duration: 420, easing: 'linear' } : { duration: 240, easing: 'cubic-bezier(.4,0,.2,1)' })
+  ic.forEach((x) => x.animate(acilis ? [{ opacity: 0, filter: 'blur(3px)', transform: 'translateY(10px)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }] : [{ opacity: 1 }, { opacity: 0 }], acilis ? { duration: 320, delay: 90, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' } : { duration: 130, easing: 'ease-out', fill: 'forwards' }))
+  an.onfinish = an.oncancel = () => { if (!acilis) d.open = false; d.style.overflow = ''; ic.forEach((x) => x.getAnimations().forEach((a) => a.cancel())); delete d.dataset.camAk }
+})
+
 function tara(kok: ParentNode) {
+  hepsi<HTMLElement>(kok, '[data-cam-pop]').forEach(popGiydir)
   hepsi<HTMLElement>(kok, '.bes-ekle, [data-cam-grup]').forEach(grupGiydir)
   hepsi<HTMLElement>(kok, '.uc-kap').forEach(ucGiydir)
   hepsi<HTMLElement>(kok, '.ara-kap').forEach(araGiydir)

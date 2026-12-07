@@ -1737,6 +1737,15 @@
     sesIsaretle();
   }
   // elle yazmaya başlayınca, form gönderilince, sayfa değişince ya da uygulama arka plana geçince dinleme durur
+  // takviye arama: hızlı ekle hapları yerinde süzülür; listede yoksa yazılan adla eklenir
+  document.addEventListener('input', (e) => {
+    if (!e.target || e.target.id !== 'tkAra') return;
+    const ham = e.target.value.trim().slice(0, 40); const q = normal(ham).trim(); const kap = e.target.closest('.t'); if (!kap) return; let n = 0;
+    kap.querySelectorAll('.tk-hazir-l .hap:not(.tk-yeni)').forEach((b) => { const g = !q || normal(b.dataset.ad).includes(q); b.hidden = !g; if (g) n++; });
+    const yeni = kap.querySelector('.tk-yeni'); const tam = q && [...kap.querySelectorAll('.tk-hazir-l .hap:not(.tk-yeni)')].some((b) => normal(b.dataset.ad).trim() === q);
+    if (yeni) { yeni.hidden = !q || tam || ham.length < 2; yeni.dataset.ad = ham; yeni.textContent = '+ ' + ham; }
+    const yok = kap.querySelector('.tk-ara-yok'); if (yok) yok.hidden = !(q && !n && ham.length >= 2);
+  });
   document.addEventListener('input', (e) => { if (e.isTrusted && sesRec && sesSec && e.target.matches && e.target.matches(sesSec)) sesDur(); }, true);
   document.addEventListener('submit', () => { if (sesRec) sesDur(); }, true);
   window.addEventListener('hashchange', () => { if (sesRec) sesDur(); });
@@ -2731,12 +2740,22 @@
       (hatAcikMi() && Notification.permission === 'granted' ? '<button class="metin-btn" data-act="hat-dene" style="color:var(--kobalt-yazi);padding:12px 0 2px;text-align:left">Deneme bildirimi gönder</button>' : '') +
       (hatDurum ? '<span class="ik" style="padding-top:6px">' + esc(hatDurum) + '</span>' : '') + '</div>';
   }
+  // takviye hatırlatıcısı: takviye kutusunun başlığındaki "Hatırlat" düğmesi cam açılır pencerede açılır (cam yoksa Ayarlar › Hatırlatıcılar'a gider)
+  function tkHatPop() {
+    const a = hatAyar(); const acik = !!a.takviye; let ic;
+    if (!pushVar()) ic = '<b>Takviye hatırlatıcısı</b><span class="ik">' + (iosMu() ? 'iPhone’da hatırlatıcılar için COMEBACK.’ı ana ekrana ekle (Paylaş → Ana Ekrana Ekle), sonra oradan aç.' : 'Bu tarayıcı bildirimleri desteklemiyor.') + '</span>';
+    else if (!hesap || hesap.rol === 'demo') ic = '<b>Takviye hatırlatıcısı</b><span class="ik">Hatırlatıcılar için hesabınla giriş yap.</span>';
+    else ic = '<button class="ayar-satir tk-pop-ac" data-act="tk-hat" aria-pressed="' + acik + '"><span class="yigin" style="min-width:0"><b>Takviye hatırlatıcısı</b><span class="ik">Seçtiğin saatte gelir, uygulama kapalıyken de.</span></span><span class="anahtar" aria-hidden="true"><i></i></span></button>' +
+      '<div class="hat-saatler"' + (acik ? '' : ' hidden') + '>' + hatSaat('sabah', a.sabah, 'Sabah') + hatSaat('ogle', a.ogle, 'Öğle') + hatSaat('aksam', a.aksam, 'Akşam') + '</div>' +
+      (Notification.permission === 'denied' ? '<span class="hata">Bildirim izni kapalı. Telefonun ayarlarından COMEBACK. için bildirimlere izin ver.</span>' : '');
+    return '<a class="metin-btn kucuk-metin tk-hat-tus" href="#/ayar/hatirlat" data-cam-pop="tkHatPop">Hatırlat</a><template id="tkHatPop">' + ic + '</template>';
+  }
   const TAKVIYE_ZAMAN = [['sabah', 'Sabah'], ['ogle', 'Öğle'], ['aksam', 'Akşam'], ['once', 'Antrenman öncesi'], ['sonra', 'Antrenman sonrası']];
   function takviyeKutu(g) {
     const l = S.takviye || [];
     if (!l.length) return '<a class="t genis takviye-kutu" href="#/takviye" style="flex-direction:row;align-items:center;justify-content:space-between"><span class="yigin"><span class="k b-baslik">' + bIk('takviye') + 'Takviyeler</span><b>Kreatin, vitamin, sitrülin… takip et</b></span>' + IK.ok.replace('<svg', '<svg width="20" height="20" style="fill:none;stroke:currentColor;stroke-width:2.4;flex:none"') + '</a>';
     const al = (g.takviye || {}); const n = l.filter((x) => al[x.id]).length;
-    return '<div class="t genis takviye-kutu"><div class="satir"><span class="k b-baslik">' + bIk('takviye') + 'Takviyeler · ' + n + ' / ' + l.length + '</span><a class="metin-btn kucuk-metin" href="#/takviye">Düzenle</a></div><div class="haplar">' +
+    return '<div class="t genis takviye-kutu"><div class="satir"><span class="k b-baslik">' + bIk('takviye') + 'Takviyeler · ' + n + ' / ' + l.length + '</span><span class="tk-bas-tus">' + tkHatPop() + '<a class="metin-btn kucuk-metin" href="#/takviye">Düzenle</a></span></div><div class="haplar">' +
       l.map((x) => '<button class="hap takviye' + (al[x.id] ? ' alindi' : '') + '" data-act="tk-al" data-id="' + x.id + '" aria-pressed="' + !!al[x.id] + '">' + (al[x.id] ? IK.tik.replace('<svg', '<svg width="14" height="14" style="fill:none;stroke:currentColor;stroke-width:3"') : '') + esc(x.ad) + (x.doz ? ' · ' + esc(x.doz) : '') + '</button>').join('') + '</div></div>';
   }
   function ekranTakviye() {
@@ -2751,7 +2770,7 @@
         if (tkDuzen === x.id) return '<div class="tk-duzen-satir">' + tkForm(x) + '</div>';
         return '<div><button class="tk-tik" data-act="tk-al" data-id="' + x.id + '" aria-pressed="' + !!((g.takviye || {})[x.id]) + '" aria-label="' + esc(x.ad) + ' bugün alındı">' + IK.tik + '</button><div class="ad"><b>' + esc(x.ad) + '</b><span class="ik num">' + [x.doz, (TAKVIYE_ZAMAN.find((z) => z[0] === x.zaman) || ['', ''])[1], 'son 30 günde ' + say + ' gün'].filter(Boolean).join(' · ') + '</span></div><button class="metin-btn kucuk-metin" data-act="tk-duzen" data-id="' + x.id + '">Düzenle</button><button class="sil" data-act="tk-sil" data-id="' + x.id + '" aria-label="' + esc(x.ad) + ' listeden çıkar">' + IK.kapat + '</button></div>';
       }).join('') + '</div></div>' : bosEkran('Takviye listen boş', 'Aşağıdan seç ya da kendin yaz; her gün aldığında tek dokunuşla işaretlersin.')) +
-      '<div class="t genis"><span class="k">Hızlı ekle</span><div class="haplar">' + TAKVIYE_HAZIR.filter((h) => !l.some((x) => x.ad === h[0])).map((h) => '<button class="hap" data-act="tk-hazir" data-ad="' + esc(h[0]) + '" data-doz="' + esc(h[1]) + '">+ ' + esc(h[0]) + '</button>').join('') + '</div></div>' +
+      '<div class="t genis" style="gap:10px"><span class="k">Hızlı ekle</span><input id="tkAra" type="search" autocomplete="off" enterkeyhint="search" placeholder="Takviye ara: kreatin, D vitamini…" aria-label="Takviye ara"><div class="haplar tk-hazir-l">' + TAKVIYE_HAZIR.filter((h) => !l.some((x) => x.ad === h[0])).map((h) => '<button class="hap" data-act="tk-hazir" data-ad="' + esc(h[0]) + '" data-doz="' + esc(h[1]) + '">+ ' + esc(h[0]) + '</button>').join('') + '<button class="hap tk-yeni" data-act="tk-hazir" data-ad="" data-doz="" hidden></button></div><span class="ik tk-ara-yok" hidden>Listede yok. Adıyla eklemek için dokun.</span></div>' +
       '<details class="t genis ac-kutu"><summary><b>Listede yok mu? Kendin ekle</b><span class="ik">Ad, etiketteki miktar, zaman</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>' + tkForm(null) + '</details>' +
       '<p class="not genis">Burası yalnızca takip içindir. Doz ve kullanım için ürün etiketine uy; ilaç kullanıyorsan ya da bir rahatsızlığın varsa önce doktoruna danış.</p>' +
       '</div>';
@@ -7244,7 +7263,15 @@
       }
       kaydet(); const sY = window.scrollY; render(); window.scrollTo(0, sY);
     },
-    'tk-hazir'(el) { S.takviye = (S.takviye || []).concat([{ id: kimlik(), ad: el.dataset.ad, doz: el.dataset.doz || '', zaman: '' }]); kaydet(true); render(); toast(el.dataset.ad + ' eklendi.'); },
+    async 'tk-hat'(el) {
+      S.ayar = S.ayar || {}; const a = hatAyar(); const ac = !a.takviye;
+      if (ac && Notification.permission !== 'granted') { const d = await Notification.requestPermission(); if (d !== 'granted') { toast('Bildirim izni verilmedi. Ayarlardan açabilirsin.'); return; } }
+      a.takviye = ac; S.ayar.hat = a; kaydet(true);
+      el.setAttribute('aria-pressed', String(ac)); const sa = el.parentElement && el.parentElement.querySelector('.hat-saatler'); if (sa) sa.hidden = !ac;
+      await hatEsitle(true);
+      toast('Takviye hatırlatıcısı ' + (ac ? 'açık.' : 'kapalı.'));
+    },
+    'tk-hazir'(el) { if (!el.dataset.ad) return; S.takviye = (S.takviye || []).concat([{ id: kimlik(), ad: el.dataset.ad, doz: el.dataset.doz || '', zaman: '' }]); kaydet(true); render(); toast(el.dataset.ad + ' eklendi.'); },
     'tk-duzen'(el) { tkDuzen = el.dataset.id || null; render(); },
     'tk-sil'(el) { const l = S.takviye || []; const i = l.findIndex((x) => x.id === el.dataset.id); if (i < 0) return; const x = l.splice(i, 1)[0]; kaydet(true); render(); geriAl(x.ad + ' listeden çıktı.', () => { (S.takviye = S.takviye || []).splice(i, 0, x); }); },
     async 'ai-bildir'(el) {
@@ -8663,6 +8690,6 @@
   hesapYukle().then(render, render).then(kisayolIsle).then(() => { if (sgBagli()) sgEsitle(false); });
   // cam katmanı (7 Aralık, Liquid Glass UI, MIT; bkz. cam/OKU.md): alt çubuk merceği, büyük düğmeler, kaydırarak bitir. İlk çizimden sonra yüklenir.
   window.cbCam = { bitir() { if (!S.seans) return false; bitirOnay = true; EYLEM.bitir(); return !S.seans; }, bitirOlur() { return !!S.seans && Object.keys(S.seans.setler || {}).some((h) => (S.seans.setler[h] || []).some((x) => x.ok && !x.atla && x.tur !== 'isinma')); } };
-  setTimeout(() => { const kok = location.href.split('#')[0].replace(/[^/]*$/, ''); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = kok + 'cam/cam.css?v=8'; document.head.appendChild(l); import(kok + 'cam/cam.js?v=8').then((m) => m.basla()).catch(() => {}); }, 60);
+  setTimeout(() => { const kok = location.href.split('#')[0].replace(/[^/]*$/, ''); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = kok + 'cam/cam.css?v=9'; document.head.appendChild(l); import(kok + 'cam/cam.js?v=9').then((m) => m.basla()).catch(() => {}); }, 60);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && sgBagli()) sgEsitle(false); });
 })();
