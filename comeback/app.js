@@ -2108,7 +2108,7 @@
   const premiumAlt = () => (hesap && hesap.premium ? (hesap.premium.bitis ? premiumTarih(hesap.premium.bitis) + ' tarihine kadar' : 'Süresiz') : '');
   // ---------- Nokta: yetiştirme (6 Aralık 2026; şimdilik yönetici ve deneme açanlarda: esIzin) ----------
   // Ayrıntı ve kararlar: proje belgesi claude/comeback-nokta-yoldas.md. Kazanılan kıyafet ve mekânın koşulu rozetlerle aynı.
-  const NK_YOL = 'nokta/3/';
+  const NK_YOL = 'nokta/4/';
   const NK_HEX = { grafit: 0x26262B, beyaz: 0xF6F5F0, kum: 0xD8CDBA, tas: 0x8C8A84, gece: 0x1E2342, zeytin: 0x5C6946, bordo: 0x6A2231, buz: 0xC9DAEA, kiremit: 0xB0533A };
   const NK_AD = { kobalt: 'Kobalt', grafit: 'Grafit', beyaz: 'Beyaz', kum: 'Kum', tas: 'Taş', gece: 'Gece', zeytin: 'Zeytin', bordo: 'Bordo', buz: 'Buz', kiremit: 'Kiremit' };
   const NK_TEN = [['kobalt', '#2E4BFF', 0x2E4BFF], ['beyaz', '#F2F1EC', 0xF2F1EC], ['grafit', '#34343A', 0x34343A], ['buz', '#D2E1EF', 0xD2E1EF], ['gece', '#232850', 0x232850], ['zeytin', '#6A7852', 0x6A7852], ['bordo', '#7A2838', 0x7A2838], ['kiremit', '#BE5E43', 0xBE5E43]];
@@ -2186,7 +2186,7 @@
     for (let i = 0; i < 400 && b <= bu; i++) { if (haftaYapilan(b) >= haftaHedefi(b)) n++; b.setDate(b.getDate() + 7); }
     return n + 1;
   }
-  const nkSahne = (oda) => (noktaYukle(), '') + '<figure class="hg nk nk-oda" data-nk="selam" data-nk-mekan="' + esc(oda) + '" data-nk-ifade="mutlu"' + nkStilAttr() + ' aria-label="Nokta el sallıyor"></figure>';
+  const nkSahne = (oda) => (noktaYukle(), '') + '<figure class="hg nk nk-oda" data-nk="yasam" data-nk-mekan="' + esc(oda) + '" data-nk-ifade="mutlu"' + nkStilAttr() + ' aria-label="Nokta odasında"></figure>';
   function ekranNokta() {
     const n = S.nokta || {}; const bas = ust(geri('#/menu/uygulama'), '<span class="alt">Nokta</span>');
     if (!n.acik) return bas + '<h1 class="baslik">Bu Nokta<span class="nokta">.</span></h1>' +
