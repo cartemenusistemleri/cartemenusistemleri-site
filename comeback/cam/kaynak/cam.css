@@ -43,3 +43,15 @@
 .cam-kutu-ic{display:inline-flex;pointer-events:none}
 .cam-kutu-ic label{display:none!important}
 .cam-kutu-ic>div{gap:0!important}
+.cam-ara{position:relative;isolation:isolate}
+.cam-ara-arka{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.cam-ara-cam{position:absolute!important;inset:0}
+.cam-ara input{background:transparent!important}
+.cam-seg{position:relative;isolation:isolate}
+.cam-seg>.cam-lens{position:absolute;inset:0;pointer-events:none;z-index:0}
+.cam-seg>[role=tab],.cam-seg>[role=radio]{position:relative;isolation:isolate;z-index:1}
+.cam-seg>[aria-selected=true],.cam-seg>[aria-checked=true]{background:transparent!important;box-shadow:none!important}
+.cam-vurgu-seg{position:absolute;inset:0;border-radius:inherit;background:var(--kutu,#fff);box-shadow:0 1px 2px rgba(0,0,0,.08);z-index:-1}
+.pr-seg.cam-seg::before{display:none}
+.pr-seg.cam-seg .cam-vurgu-seg{background:var(--kobalt,#2E4BFF)}
+[data-glass-moving] .cam-vurgu-seg{opacity:0}

@@ -11649,10 +11649,35 @@ function Bi(e) {
 	})));
 }
 function Vi(e) {
-	e.querySelectorAll("select").forEach(Ri), e.querySelectorAll("input[type=\"checkbox\"]").forEach(zi), e.querySelectorAll("button[data-act*=\"kaydet\"]").forEach(Bi), e.querySelectorAll(".anahtar").forEach(Li), e.querySelectorAll("[data-cam-kart]").forEach(Ni), e.querySelectorAll("button[data-act=\"bitir\"]").forEach(Mi), e.querySelectorAll("button.buyuk-btn, button.btn.ana, button.btn.siyah, button.btn.beyaz").forEach(Ai);
+	if (e.dataset.camAra) return;
+	e.dataset.camAra = "1", e.classList.add("cam-ara");
+	let t = document.createElement("span");
+	t.className = "cam-ara-arka cam-kok", t.setAttribute("aria-hidden", "true"), e.prepend(t), Di(t, /* @__PURE__ */ (0, B.jsx)(Wn, { className: "cam-ara-cam rounded-full" }));
 }
-function Hi() {
-	window.cbCam = Object.assign(window.cbCam || {}, { toast: Fi }), ki(), Vi(document);
+function Hi(e) {
+	if (!e.dataset.camSeg) {
+		e.dataset.camSeg = "1", e.setAttribute("data-glass-host", ""), e.classList.add("cam-seg");
+		let t = document.createElement("span");
+		t.className = "cam-lens cam-kok", t.setAttribute("aria-hidden", "true"), e.prepend(t), new MutationObserver(() => Hi(e)).observe(e, {
+			attributes: !0,
+			attributeFilter: ["aria-selected", "aria-checked"],
+			subtree: !0
+		});
+	}
+	let t = e.querySelector(":scope > .cam-lens");
+	if (!t) return;
+	let n = null;
+	e.querySelectorAll(":scope > [role=\"tab\"], :scope > [role=\"radio\"]").forEach((e, t) => {
+		let r = e.getAttribute("aria-selected") === "true" || e.getAttribute("aria-checked") === "true", i = e.querySelector(":scope > [data-glass-highlight]");
+		r ? (n = String(t), i || (i = document.createElement("span"), i.setAttribute("data-glass-highlight", ""), i.className = "cam-vurgu-seg", e.prepend(i))) : i && i.remove();
+	}), Di(t, /* @__PURE__ */ (0, B.jsx)(dt, { value: n }));
+}
+var Ui = (e, t) => [...e instanceof Element && e.matches(t) ? [e] : [], ...Array.from(e.querySelectorAll(t))];
+function Wi(e) {
+	Ui(e, ".ara-kap").forEach(Vi), Ui(e, ".od-seg[role=\"tablist\"], .pr-seg[role=\"radiogroup\"], [data-cam-seg]").forEach(Hi), Ui(e, "select").forEach(Ri), Ui(e, "input[type=\"checkbox\"]").forEach(zi), Ui(e, "button[data-act*=\"kaydet\"]").forEach(Bi), Ui(e, ".anahtar").forEach(Li), Ui(e, "[data-cam-kart]").forEach(Ni), Ui(e, "button[data-act=\"bitir\"]").forEach(Mi), Ui(e, "button.buyuk-btn, button.btn.ana, button.btn.siyah, button.btn.beyaz").forEach(Ai);
+}
+function Gi() {
+	window.cbCam = Object.assign(window.cbCam || {}, { toast: Fi }), ki(), Wi(document);
 	let e = document.getElementById("nav");
 	e && (new MutationObserver(ki).observe(e, {
 		attributes: !0,
@@ -11662,11 +11687,11 @@ function Hi() {
 	let t = document.body;
 	new MutationObserver((e) => {
 		let t = !1;
-		for (let n of e) for (let e of Array.from(n.addedNodes)) e.nodeType === 1 && !e.closest("[data-cam-kok], .cam-kok") && (Vi(e), t = !0);
+		for (let n of e) for (let e of Array.from(n.addedNodes)) e.nodeType === 1 && !e.closest("[data-cam-kok], .cam-kok") && (Wi(e), t = !0);
 		t && Oi();
 	}).observe(t, {
 		childList: !0,
 		subtree: !0
 	});
 }
-export { Hi as basla };
+export { Gi as basla };

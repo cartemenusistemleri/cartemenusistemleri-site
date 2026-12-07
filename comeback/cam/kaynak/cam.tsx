@@ -131,14 +131,38 @@ function eylemGiydir(b: HTMLButtonElement) {
   import('./components/liquid-glass/glass-action-button').then(({ GlassActionButton }) => ciz(kap, <GlassActionButton {...at} material={renkli ? 'tinted' : 'clear'} pendingLabel="Kaydediliyor" successLabel="Kaydedildi" resetAfter={1600} onAction={() => new Promise<void>((r) => setTimeout(r, 420))}>{yazi}</GlassActionButton>))
 }
 
+// 10) arama alanları: kitin buzlu cam yüzeyi alanın arkasında (Search'ün alan camı); uygulamanın kendi alanı, temizle düğmesi ve dinleyicileri aynen kalır
+function araGiydir(k: HTMLElement) {
+  if (k.dataset.camAra) return
+  k.dataset.camAra = '1'; k.classList.add('cam-ara')
+  const arka = document.createElement('span'); arka.className = 'cam-ara-arka cam-kok'; arka.setAttribute('aria-hidden', 'true'); k.prepend(arka)
+  ciz(arka, <GlassCard className="cam-ara-cam rounded-full" />)
+}
+
+// 11) bölüm seçiciler (.od-seg, .pr-seg): alt çubuktaki gibi cam mercek; seçili seçenekte düz vurgu, basılı tutunca cam açılır
+function segGiydir(seg: HTMLElement) {
+  if (!seg.dataset.camSeg) { seg.dataset.camSeg = '1'; seg.setAttribute('data-glass-host', ''); seg.classList.add('cam-seg'); const y = document.createElement('span'); y.className = 'cam-lens cam-kok'; y.setAttribute('aria-hidden', 'true'); seg.prepend(y); new MutationObserver(() => segGiydir(seg)).observe(seg, { attributes: true, attributeFilter: ['aria-selected', 'aria-checked'], subtree: true }) }
+  const y = seg.querySelector(':scope > .cam-lens'); if (!y) return
+  let sec: string | null = null
+  seg.querySelectorAll<HTMLElement>(':scope > [role="tab"], :scope > [role="radio"]').forEach((b, i) => {
+    const on = b.getAttribute('aria-selected') === 'true' || b.getAttribute('aria-checked') === 'true'
+    let h = b.querySelector(':scope > [data-glass-highlight]')
+    if (on) { sec = String(i); if (!h) { h = document.createElement('span'); h.setAttribute('data-glass-highlight', ''); h.className = 'cam-vurgu-seg'; b.prepend(h) } } else if (h) h.remove()
+  })
+  ciz(y, <GlassLens value={sec} />)
+}
+
+const hepsi = <T extends Element>(kok: ParentNode, sec: string): T[] => [...(kok instanceof Element && kok.matches(sec) ? [kok as T] : []), ...Array.from(kok.querySelectorAll<T>(sec))]
 function tara(kok: ParentNode) {
-  kok.querySelectorAll<HTMLSelectElement>('select').forEach(secGiydir)
-  kok.querySelectorAll<HTMLInputElement>('input[type="checkbox"]').forEach(kutuGiydir)
-  kok.querySelectorAll<HTMLButtonElement>('button[data-act*="kaydet"]').forEach(eylemGiydir)
-  kok.querySelectorAll<HTMLElement>('.anahtar').forEach(anahtarGiydir)
-  kok.querySelectorAll<HTMLElement>('[data-cam-kart]').forEach(kartGiydir)
-  kok.querySelectorAll<HTMLButtonElement>('button[data-act="bitir"]').forEach(bitirGiydir)
-  kok.querySelectorAll<HTMLButtonElement>('button.buyuk-btn, button.btn.ana, button.btn.siyah, button.btn.beyaz').forEach(dugmeGiydir)
+  hepsi<HTMLElement>(kok, '.ara-kap').forEach(araGiydir)
+  hepsi<HTMLElement>(kok, '.od-seg[role="tablist"], .pr-seg[role="radiogroup"], [data-cam-seg]').forEach(segGiydir)
+  hepsi<HTMLSelectElement>(kok, 'select').forEach(secGiydir)
+  hepsi<HTMLInputElement>(kok, 'input[type="checkbox"]').forEach(kutuGiydir)
+  hepsi<HTMLButtonElement>(kok, 'button[data-act*="kaydet"]').forEach(eylemGiydir)
+  hepsi<HTMLElement>(kok, '.anahtar').forEach(anahtarGiydir)
+  hepsi<HTMLElement>(kok, '[data-cam-kart]').forEach(kartGiydir)
+  hepsi<HTMLButtonElement>(kok, 'button[data-act="bitir"]').forEach(bitirGiydir)
+  hepsi<HTMLButtonElement>(kok, 'button.buyuk-btn, button.btn.ana, button.btn.siyah, button.btn.beyaz').forEach(dugmeGiydir)
 }
 
 export function basla() {
