@@ -83,9 +83,9 @@ function sayfa(t, dil) {
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="${kok}favicon-32.png" sizes="32x32" type="image/png">
-<link rel="icon" href="${kok}favicon-192.png" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="${kok}apple-touch-icon.png">
+<link rel="icon" href="${kok}favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="icon" href="${kok}favicon-192.png?v=2" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="${kok}apple-touch-icon.png?v=2">
 <link rel="preload" href="${kok}font/sg-latin.woff2" as="font" type="font/woff2" crossorigin>${tr ? `\n<link rel="preload" href="${kok}font/sg-latin-ext.woff2" as="font" type="font/woff2" crossorigin>` : ''}
 <link rel="stylesheet" href="${kok}site.css${ONIZLEME ? '' : '?v=' + SURUM}">
 <script>document.documentElement.classList.add('js')</script>
@@ -207,9 +207,9 @@ function yasalSayfa(y, t) {
 <meta name="description" content="${esc(y.aciklama)}">
 <meta name="theme-color" content="#ECECE8">
 <link rel="canonical" href="${ALAN}/${y.dosya}">
-<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-<link rel="icon" href="favicon-192.png" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon-192.png?v=2" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="preload" href="font/sg-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css${ONIZLEME ? '' : '?v=' + SURUM}">
 </head>
