@@ -4,8 +4,8 @@
 // 4 (7 Aralık): canlı katman (göz kırpma, nefes, ana göre ifade), animasyonlu yoldaş anları, mekânda Dreamina fotoğrafı (kamera sabit; sürükleme kapalı).
 // Figür seçenekleri: data-nk-stil (JSON: kiyafet, ten, kafaRenk, elde, seffaf, yuk), data-nk-mekan, data-nk-ifade, data-nk-oda (mekân çerçevesi).
 // 8 Aralık: Nokta'nın salonu. data-nk-yonet ('kart' ana sayfa kartı | 'oda' Nokta'nın sayfası) olan figürde Nokta boş durmaz: yönetmen aşağıda.
-import { sahneKur, toplamSure, olcu, bedenSec, yukKademe } from './motor.js?v=8';
-import { tarifler } from './hareketler.js?v=8';
+import { sahneKur, toplamSure, olcu, bedenSec, yukKademe } from './motor.js?v=9';
+import { tarifler } from './hareketler.js?v=9';
 
 bedenSec('nokta');
 const T = tarifler(olcu());
@@ -57,6 +57,7 @@ const MOLA = { kart: ['ic', 'shaker', 'bekle'], oda: ['ic', 'shaker', 'bekle', '
 // duruş yerleri, kameraya göre: [sağa, kameraya doğru] (birim: metre gibi). Kart yakın çekim, yerler dar.
 // panorama salonda (8 Aralık, geniş fotoğraf, kamera Nokta'yı izler) yerler salonun boyunca dağılır; sağ öndeki koşu bantlarından uzak durulur
 const YERLER_PANO = { oda: [[0, 0], [-1.6, 0.15], [1.05, -0.2], [-0.8, -0.45], [0.7, 0.3], [-2.3, 0], [1.25, -0.55]], kart: [[0, 0], [-1.0, 0.1], [0.8, -0.1], [-0.5, -0.3], [0.5, 0.2], [-1.5, 0]] };
+const OLCEK = { salon: 1, park: 1, studyo: 0.8, ev: 0.55 };
 const YERLER = { kart: [[0, 0], [-0.14, 0.08], [0.14, -0.04], [0.03, 0.16], [-0.06, -0.14]], oda: [[0, 0], [-0.55, 0.15], [0.55, -0.1], [-0.3, -0.45], [0.35, 0.35], [0.1, -0.5]] };
 const KAM = [1, 0.3, 0.6]; // mekân kamerası (secenek ile aynı yön)
 const cuz = Math.hypot(KAM[0], KAM[2]), ON = [KAM[0] / cuz, KAM[2] / cuz], SAG = [KAM[2] / cuz, -KAM[0] / cuz];
@@ -67,7 +68,8 @@ const YURU = new Map();
 function yuruAl(n, bk) { const a = n + '|' + bk; if (!YURU.has(a)) YURU.set(a, T.yuruYap(n, bk)); return YURU.get(a); }
 function yonetmen(k, mod, mekan, esya) {
   const P = PLAN[mekan] || PLAN.salon, liste = P[mod].filter((id) => T[id]), mola = MOLA[mod].filter((id) => T[id]);
-  const NOK = (k.S.pan ? YERLER_PANO : YERLER)[mod].map(([a, b]) => [a * SAG[0] + b * ON[0], a * SAG[1] + b * ON[1]]), D = T.yuruYap ? T.yuruYap(1).son[0] : 0;
+  const ol = k.S.pan ? (OLCEK[mekan] || 1) : 1; // panoramada mekânın boş zeminine göre yayılım
+  const NOK = (k.S.pan ? YERLER_PANO : YERLER)[mod].map(([a, b]) => [a * ol * SAG[0] + b * ON[0], a * ol * SAG[1] + b * ON[1]]), D = T.yuruYap ? T.yuruYap(1).son[0] : 0;
   let torba = [], son = null, ni = 0, yer = NOK[0], say = 0;
   const siradaki = () => { if (!torba.length) { torba = karistir(liste); if (torba[0] === son && torba.length > 1) torba.push(torba.shift()); } return (son = torba.shift()); };
   function* akis() {
