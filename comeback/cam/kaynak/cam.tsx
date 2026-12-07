@@ -12,7 +12,7 @@ import { GlassToaster, toast as camToast } from './components/liquid-glass/glass
 import { Switch } from './components/liquid-glass/controls/Switch'
 import './cam.css'
 
-declare global { interface Window { cbCam?: { bitir?: () => boolean; toast?: (m: string, geri?: { label: string; onAction: () => void }) => void } } }
+declare global { interface Window { cbCam?: { bitir?: () => boolean; bitirOlur?: () => boolean; toast?: (m: string, geri?: { label: string; onAction: () => void }) => void } } }
 
 const kokler = new Map<Element, Root>()
 const ciz = (yer: Element, el: ReactElement) => { let r = kokler.get(yer); if (!r) { r = createRoot(yer); kokler.set(yer, r) } r.render(el) }
@@ -38,9 +38,13 @@ function navGiydir() {
 
 // 2) ana düğmeler (.btn.ana, .btn.siyah, .btn.beyaz, .buyuk-btn): renkli cam (rengini düğmenin kendi arka planından alır)
 function dugmeGiydir(b: HTMLButtonElement) {
-  if (b.closest('[data-cam-kok]') || b.dataset.act === 'bitir') return
+  if (b.closest('[data-cam-kok]') || b.dataset.act === 'bitir' || /kaydet/.test(b.dataset.act || '')) return
   const kap = document.createElement('span'); kap.dataset.camKok = 'dugme'; kap.style.display = 'contents'
   b.replaceWith(kap)
+  const at = ozellik(b)
+  ciz(kap, <GlassButton asChild material="tinted"><button {...at}><span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: b.innerHTML }} /></button></GlassButton>)
+}
+function ozellik(b: Element) {
   const at: Record<string, unknown> = {}
   for (const a of Array.from(b.attributes)) {
     if (a.name === 'class') at.className = a.value
@@ -49,7 +53,7 @@ function dugmeGiydir(b: HTMLButtonElement) {
     else if (a.name === 'disabled') at.disabled = true
     else at[a.name] = a.value
   }
-  ciz(kap, <GlassButton asChild material="tinted"><button {...at}><span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: b.innerHTML }} /></button></GlassButton>)
+  return at
 }
 
 // 3) antrenmanı bitir: kaydırarak onayla (yanlışlıkla bitmez; eski "bir kez daha bas" yerine)
@@ -57,7 +61,13 @@ function bitirGiydir(b: HTMLButtonElement) {
   if (b.closest('[data-cam-kok]')) return
   const kap = document.createElement('div'); kap.dataset.camKok = 'bitir'; kap.className = 'cam-kayd'
   b.replaceWith(kap)
-  const onayla = () => new Promise<void>((tamam, ret) => { const ok = window.cbCam && window.cbCam.bitir ? window.cbCam.bitir() : false; ok ? tamam() : ret(new Error('bitmedi')) })
+  const onayla = () => new Promise<void>((tamam, ret) => {
+    const c = window.cbCam
+    if (!c || !c.bitir || (c.bitirOlur && !c.bitirOlur())) { ret(new Error('bitmedi')); return }
+    tamam()
+    // "Bitti" görününce sayfa kobalt bir dalgayla döner ve özet gelir (Turn: sweepPage)
+    setTimeout(() => { import('./components/liquid-glass/glass-sweep').then(({ sweepPage, sweepFrom }) => { let oldu = false; try { oldu = sweepPage({ ...sweepFrom(kap, 'bottom'), work: Promise.resolve(), change: () => { c.bitir && c.bitir() }, colors: ['#0D0F22', '#2E4BFF', '#7A8EFF', '#E8ECFF'] }) } catch (e) { oldu = false } if (!oldu) c.bitir && c.bitir() }).catch(() => { c.bitir && c.bitir() }) }, 700)
+  })
   ciz(kap, <GlassSlideToConfirm pendingLabel="Bitiriliyor" successLabel="Bitti" errorLabel="Önce bir set" onConfirm={onayla}>Kaydır, antrenmanı bitir</GlassSlideToConfirm>)
 }
 
@@ -84,12 +94,47 @@ function anahtarGiydir(sp: HTMLElement) {
   const key = btn ? Object.entries(btn.dataset).map(([k, v]) => k + '=' + v).join('|') : ''
   sp.dataset.camKok = 'anahtar'; sp.classList.add('cam-anahtar'); sp.innerHTML = ''
   let kap = key ? anahtarlar.get(key) : undefined
-  if (!kap) { kap = document.createElement('span'); kap.className = 'cam-anahtar-kap'; if (key) anahtarlar.set(key, kap) }
+  if (!kap) { kap = document.createElement('span'); kap.className = 'cam-anahtar-kap cam-kok'; if (key) anahtarlar.set(key, kap) }
   sp.appendChild(kap)
   ciz(kap, <Switch checked={on} onChange={() => {}} label="" size="sm" color="#2E4BFF" />)
 }
 
+// 7) seçim listeleri: kitin GlassSelect'i; asıl <select> formda gizli kalır, seçim ona yazılır, uygulamanın change dinleyicisi çalışır
+function secGiydir(sel: HTMLSelectElement) {
+  if (sel.dataset.camKok || sel.multiple || sel.closest('.cam-kok')) return
+  sel.dataset.camKok = 'sec'; sel.classList.add('cam-gizli'); sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true')
+  const kap = document.createElement('span'); kap.className = 'cam-sec cam-kok'; sel.after(kap)
+  const etiket = sel.getAttribute('aria-label') || (sel.labels && sel.labels[0] ? (sel.labels[0].textContent || '').trim() : '') || 'Seç'
+  const yaz = () => import('./components/liquid-glass/glass-select').then(({ GlassSelect }) => ciz(kap, <GlassSelect label={<span className="sr-only">{etiket}</span>} options={Array.from(sel.options).map((o) => ({ value: o.value, label: (o.textContent || o.value).trim() }))} value={sel.value}
+    onValueChange={(v) => { if (v == null) return; sel.value = v; sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); yaz() }} />))
+  yaz()
+}
+
+// 8) onay kutuları: kitin Checkbox'ı görünür, asıl kutu üstünde saydam durur (tıklama ve uygulamanın dinleyicileri aynen)
+function kutuGiydir(inp: HTMLInputElement) {
+  if (inp.dataset.camKok || inp.closest('.cam-kok')) return
+  inp.dataset.camKok = 'kutu'
+  const kap = document.createElement('span'); kap.className = 'cam-kutu'; inp.before(kap); kap.appendChild(inp)
+  const yer = document.createElement('span'); yer.className = 'cam-kutu-ic cam-kok'; yer.setAttribute('aria-hidden', 'true'); kap.prepend(yer)
+  inp.classList.add('cam-kutu-in')
+  const yaz = () => import('./components/liquid-glass/controls/Checkbox').then(({ Checkbox }) => ciz(yer, <Checkbox checked={inp.checked} onChange={() => {}} label="" size="sm" color="#2E4BFF" disabled={inp.disabled} />))
+  inp.addEventListener('change', yaz); yaz()
+}
+
+// 9) kaydet düğmeleri: Kaydet → Kaydediliyor → Kaydedildi (Merge); tıklama uygulamanın data-act işleyicisine aynen gider
+function eylemGiydir(b: HTMLButtonElement) {
+  if (b.closest('[data-cam-kok]')) return
+  const kap = document.createElement('span'); kap.dataset.camKok = 'eylem'; kap.style.display = 'contents'
+  b.replaceWith(kap)
+  const at = ozellik(b); const yazi = (b.textContent || 'Kaydet').trim()
+  const renkli = /(^|\s)(ana|siyah|kobalt)(\s|$)/.test(b.className)
+  import('./components/liquid-glass/glass-action-button').then(({ GlassActionButton }) => ciz(kap, <GlassActionButton {...at} material={renkli ? 'tinted' : 'clear'} pendingLabel="Kaydediliyor" successLabel="Kaydedildi" resetAfter={1600} onAction={() => new Promise<void>((r) => setTimeout(r, 420))}>{yazi}</GlassActionButton>))
+}
+
 function tara(kok: ParentNode) {
+  kok.querySelectorAll<HTMLSelectElement>('select').forEach(secGiydir)
+  kok.querySelectorAll<HTMLInputElement>('input[type="checkbox"]').forEach(kutuGiydir)
+  kok.querySelectorAll<HTMLButtonElement>('button[data-act*="kaydet"]').forEach(eylemGiydir)
   kok.querySelectorAll<HTMLElement>('.anahtar').forEach(anahtarGiydir)
   kok.querySelectorAll<HTMLElement>('[data-cam-kart]').forEach(kartGiydir)
   kok.querySelectorAll<HTMLButtonElement>('button[data-act="bitir"]').forEach(bitirGiydir)
@@ -102,6 +147,6 @@ export function basla() {
   const nav = document.getElementById('nav')
   if (nav) { new MutationObserver(navGiydir).observe(nav, { attributes: true, attributeFilter: ['aria-current'], subtree: true }); new MutationObserver(navGiydir).observe(nav, { childList: true }) }
   const app = document.body
-  new MutationObserver((l) => { let deg = false; for (const m of l) for (const n of Array.from(m.addedNodes)) if (n.nodeType === 1 && !(n as Element).closest('[data-cam-kok]')) { tara(n as Element); deg = true } if (deg) temizle() })
+  new MutationObserver((l) => { let deg = false; for (const m of l) for (const n of Array.from(m.addedNodes)) if (n.nodeType === 1 && !(n as Element).closest('[data-cam-kok], .cam-kok')) { tara(n as Element); deg = true } if (deg) temizle() })
     .observe(app, { childList: true, subtree: true })
 }

@@ -36,3 +36,10 @@
 .cam-anahtar-kap{display:inline-flex}
 .cam-anahtar-kap label{display:none!important}
 .cam-anahtar-kap>div{gap:0!important}
+.cam-gizli{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important;overflow:hidden!important}
+.cam-sec{display:block;min-width:0}
+.cam-kutu{position:relative;display:inline-flex;flex:none;vertical-align:middle}
+.cam-kutu-in{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;opacity:0!important;cursor:pointer;z-index:2}
+.cam-kutu-ic{display:inline-flex;pointer-events:none}
+.cam-kutu-ic label{display:none!important}
+.cam-kutu-ic>div{gap:0!important}
