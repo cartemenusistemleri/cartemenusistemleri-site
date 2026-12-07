@@ -2173,7 +2173,7 @@
     const st = esc(JSON.stringify(Object.assign({}, nkStil() || {}, { foto: { kirp: [0.5, 0.57, 1.8] } })));
     return '<a class="t nk-bugun nk-kare" href="#/nokta" aria-label="' + esc(S.nokta.ad || 'Nokta') + ', seviye ' + nkSeviye() + '"><figure class="hg nk nk-oda nk-kare-oda" data-nk="otur" data-nk-mekan="' + esc(S.nokta.mekan || 'salon') + '" data-nk-ifade="mutlu" data-nk-stil="' + st + '" aria-hidden="true"></figure>' +
       '<div class="nk-cam" data-cam-kart><span class="k">' + esc(S.nokta.ad || 'Nokta') + '</span><b class="num">Seviye ' + nkSeviye() + '</b></div></a>' +
-      '<a class="t nk-hafta" href="#/ilerleme"><span class="k">Bu hafta</span><b class="num nk-hafta-say">' + y + '<small> / ' + h + '</small></b><span class="nk-hafta-kutu">' + Array.from({ length: Math.max(1, Math.min(7, h)) }, (_, i) => '<i' + (i < y ? ' class="dolu"' : '') + '></i>').join('') + '</span><span class="ik">antrenman</span></a>';
+      haftaKutu(false);
   }
   function nkKazanildi(kosul, rz) {
     if (!kosul) return true; if (kosul === 'premium') return premiumMu();
@@ -3208,7 +3208,7 @@
     const selam = sa < 5 ? 'İyi geceler' : sa < 12 ? 'Günaydın' : sa < 18 ? 'İyi günler' : 'İyi akşamlar';
     return ust(logo, profilBtn()) +
       '<h1 class="baslik">' + selam + (S.profil.ad ? ', ' + esc(S.profil.ad) : '') + '<span class="nokta">.</span></h1>' +
-      '<div class="izgara">' + uyelikKart() + aylikRaporKutu() + nkBugunKart() + (dogumGunuMu(S.profil) ? '<div class="t limon genis dg-kart"><span class="k">Bugün senin günün</span><span class="orta">İyi ki doğdun' + (S.profil.ad ? ', ' + esc(S.profil.ad) : '') + '<span class="nokta">.</span></span><span style="font-size:15px;font-weight:600;line-height:1.45">' + S.profil.yas + ' yaşın güçlü geçsin. Bugün antrenman yaparsan rekoru kutlamaya say.</span></div>' : '') + atananBant() + gelenBant() + (ilkGun ? antr + (haftaPlanKutu(false) || '') : (haftaPlanKutu(false) || '') + antr) + tartiKutu() + (haftaPlanKutu(false) ? '' : (haftaKart() || sozKutu())) +
+      haftaPerde() + '<div class="izgara">' + uyelikKart() + aylikRaporKutu() + (nkAcikMi() ? nkBugunKart() : haftaKutu(true)) + (dogumGunuMu(S.profil) ? '<div class="t limon genis dg-kart"><span class="k">Bugün senin günün</span><span class="orta">İyi ki doğdun' + (S.profil.ad ? ', ' + esc(S.profil.ad) : '') + '<span class="nokta">.</span></span><span style="font-size:15px;font-weight:600;line-height:1.45">' + S.profil.yas + ' yaşın güçlü geçsin. Bugün antrenman yaparsan rekoru kutlamaya say.</span></div>' : '') + atananBant() + gelenBant() + (ilkGun ? antr + (haftaPlanKutu(false) || '') : (haftaPlanKutu(false) || '') + antr) + tartiKutu() +
       besKutu(tp, h, kalan) +
       '<a class="t genis koc-mini" href="#/koc"><span class="k">' + (S.kocSec ? 'Koç ' + esc(S.kocSec.ad) : 'Koç') + '</span><b class="koc-mini-b">Bir yerin mi ağrıyor?</b><span class="ik">Sor, programına göre cevaplasın.</span></a>' +
       (hocaOgrenciVar() ? hocaAnaKutu() : '') +
@@ -5797,6 +5797,27 @@
     for (let i = 0; i < 7; i++) { const d = new Date(bas); d.setDate(d.getDate() + i); const k = tarihKey(d); const v = !!(S.gunluk[k] && S.gunluk[k].antrenman); if (v) yapilan++; gunler.push({ plan: p.gunler.indexOf(i) >= 0, yapildi: v, gecti: k < tarihKey(), bugun: k === tarihKey() }); }
     return { soz: p.gunler.length, yapilan, gunler };
   }
+  // Bu hafta (Batu, 7 Aralık): haftalık takip ve haftalık plan tek kutuda. Plan yoksa "Haftalık planın seni bekliyor."; dokununca planlayıcı alttan açılır.
+  // Pazar ve pazartesi plan yapılmamışsa büyük plan kartı yine en üstte (haftaPlanKutu(false)); yapılınca kutunun içinde kalır.
+  let hpAcik = false, hpGiris = false;
+  function haftaKutu(genis) {
+    if (!S.program || !antrenmanGunleri().length) return '';
+    const bas = haftaBasi(); const p = (S.haftaPlan || {})[tarihKey(bas)]; const plan = p ? p.gunler : hpVarsayilan(bas); const bugunK = tarihKey();
+    let y = 0; const gun = [];
+    for (let i = 0; i < 7; i++) { const d = new Date(bas); d.setDate(d.getDate() + i); const k = tarihKey(d); const v = !!(S.gunluk[k] && S.gunluk[k].antrenman); if (v) y++; gun.push({ plan: plan.indexOf(i) >= 0, ok: v, bugun: k === bugunK }); }
+    const h = plan.length;
+    return '<button type="button" class="t nk-hafta hafta-kutu' + (genis ? ' genis' : '') + (p ? '' : ' bekliyor') + '" data-act="hp-ac" aria-haspopup="dialog">' +
+      '<span class="k">Bu hafta</span>' +
+      (p ? '<b class="num nk-hafta-say">' + y + '<small> / ' + h + '</small></b>' : '<b class="hafta-bekliyor">Haftalık planın seni bekliyor.</b>') +
+      '<span class="hk-gunler" aria-hidden="true">' + gun.map((g, i) => '<i class="hk-gun' + (g.ok ? ' ok' : '') + (g.plan ? ' plan' : '') + (g.bugun ? ' bugun' : '') + '">' + KISA_GUN[i].charAt(0) + '</i>').join('') + '</span>' +
+      '<span class="ik">' + (p ? 'antrenman · planı aç' : 'Planla') + '</span></button>';
+  }
+  function haftaPerde() {
+    if (!hpAcik) return '';
+    const g = hpGiris; hpGiris = false;
+    return '<div class="hp-perde' + (g ? ' giris' : '') + '"><button type="button" class="hp-arka" data-act="hp-kapat" aria-label="Haftalık planı kapat"></button><div class="hp-sayfa" role="dialog" aria-label="Haftalık plan"><span class="hp-tutamak" aria-hidden="true"></span>' +
+      haftaPlanKutu(true) + sozKutu() + '<button type="button" class="metin-btn hp-kapat" data-act="hp-kapat">Kapat</button></div></div>';
+  }
   function sozKutu() {
     const bas = haftaBasi(); const d = sozDurum(bas); if (!d) return '';
     const tuttu = d.yapilan >= d.soz;
@@ -7234,7 +7255,9 @@
       const sY = window.scrollY; render(); window.scrollTo(0, sY);
     },
     'hp-gun'(el) { if (!hpTaslak) return; const i = +el.dataset.i; const j = hpTaslak.gunler.indexOf(i); if (j >= 0) hpTaslak.gunler.splice(j, 1); else hpTaslak.gunler.push(i); const sY = window.scrollY; render(); window.scrollTo(0, sY); sicra('.hp-gun[data-i="' + i + '"]'); },
-    'hp-kaydet'() { if (!hpTaslak || !hpTaslak.gunler.length) return; haftaPlanUygula(planHaftasi(), hpTaslak.gunler); kaydet(true); olay('haftaplan'); toast('Söz verildi: bu hafta ' + hpTaslak.gunler.length + ' gün. Gerisi sende.'); const sY = window.scrollY; render(); window.scrollTo(0, sY); },
+    'hp-ac'() { hpAcik = true; hpGiris = true; hpTaslak = null; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
+    'hp-kapat'() { const pd = document.querySelector('.hp-perde'); const kapa = () => { hpAcik = false; const sY = window.scrollY; render(); window.scrollTo(0, sY); }; if (pd && !azHareket) { pd.classList.add('cikis'); setTimeout(kapa, 250); } else kapa(); },
+    'hp-kaydet'() { if (!hpTaslak || !hpTaslak.gunler.length) return; hpAcik = false; haftaPlanUygula(planHaftasi(), hpTaslak.gunler); kaydet(true); olay('haftaplan'); toast('Söz verildi: bu hafta ' + hpTaslak.gunler.length + ' gün. Gerisi sende.'); const sY = window.scrollY; render(); window.scrollTo(0, sY); },
     'hk-goster'(el) { const i = +el.dataset.i; hkSec = hkSec === i && el.classList.contains('hk-gun') ? null : Math.max(0, Math.min(6, i)); const sY = window.scrollY; render(); window.scrollTo(0, sY); },
     'hk-gun'(el) {
       const bas = haftaBasi(); const i = +el.dataset.i; const p = (S.haftaPlan || {})[tarihKey(bas)];
@@ -8626,6 +8649,6 @@
   hesapYukle().then(render, render).then(kisayolIsle).then(() => { if (sgBagli()) sgEsitle(false); });
   // cam katmanı (7 Aralık, Liquid Glass UI, MIT; bkz. cam/OKU.md): alt çubuk merceği, büyük düğmeler, kaydırarak bitir. İlk çizimden sonra yüklenir.
   window.cbCam = { bitir() { if (!S.seans) return false; bitirOnay = true; EYLEM.bitir(); return !S.seans; }, bitirOlur() { return !!S.seans && Object.keys(S.seans.setler || {}).some((h) => (S.seans.setler[h] || []).some((x) => x.ok && !x.atla && x.tur !== 'isinma')); } };
-  setTimeout(() => { const kok = location.href.split('#')[0].replace(/[^/]*$/, ''); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = kok + 'cam/cam.css?v=4'; document.head.appendChild(l); import(kok + 'cam/cam.js?v=4').then((m) => m.basla()).catch(() => {}); }, 60);
+  setTimeout(() => { const kok = location.href.split('#')[0].replace(/[^/]*$/, ''); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = kok + 'cam/cam.css?v=5'; document.head.appendChild(l); import(kok + 'cam/cam.js?v=5').then((m) => m.basla()).catch(() => {}); }, 60);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && sgBagli()) sgEsitle(false); });
 })();

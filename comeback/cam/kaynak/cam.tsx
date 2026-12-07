@@ -38,7 +38,7 @@ function navGiydir() {
 
 // 2) ana düğmeler (.btn.ana, .btn.siyah, .btn.beyaz, .buyuk-btn): renkli cam (rengini düğmenin kendi arka planından alır)
 function dugmeGiydir(b: HTMLButtonElement) {
-  if (b.closest('[data-cam-kok]') || b.dataset.act === 'bitir' || /kaydet/.test(b.dataset.act || '')) return
+  if (b.closest('[data-cam-kok]') || b.dataset.act === 'bitir' || kaydetMi(b)) return
   const kap = document.createElement('span'); kap.dataset.camKok = 'dugme'; kap.style.display = 'contents'
   b.replaceWith(kap)
   const at = ozellik(b)
@@ -121,6 +121,8 @@ function kutuGiydir(inp: HTMLInputElement) {
   inp.addEventListener('change', yaz); yaz()
 }
 
+// yalnız yazısı "Kaydet" olan düğmeler (uzun yazılı düğmeler, örn. "Söz veriyorum · 4 gün", düz cam düğme kalır)
+const kaydetMi = (b: HTMLElement) => /kaydet/.test(b.dataset.act || '') && /^kaydet\b/i.test((b.textContent || '').trim())
 // 9) kaydet düğmeleri: Kaydet → Kaydediliyor → Kaydedildi (Merge); tıklama uygulamanın data-act işleyicisine aynen gider
 function eylemGiydir(b: HTMLButtonElement) {
   if (b.closest('[data-cam-kok]')) return
@@ -158,7 +160,7 @@ function tara(kok: ParentNode) {
   hepsi<HTMLElement>(kok, '.od-seg[role="tablist"], .pr-seg[role="radiogroup"], [data-cam-seg]').forEach(segGiydir)
   hepsi<HTMLSelectElement>(kok, 'select').forEach(secGiydir)
   hepsi<HTMLInputElement>(kok, 'input[type="checkbox"]').forEach(kutuGiydir)
-  hepsi<HTMLButtonElement>(kok, 'button[data-act*="kaydet"]').forEach(eylemGiydir)
+  hepsi<HTMLButtonElement>(kok, 'button[data-act*="kaydet"]').filter(kaydetMi).forEach(eylemGiydir)
   hepsi<HTMLElement>(kok, '.anahtar').forEach(anahtarGiydir)
   hepsi<HTMLElement>(kok, '[data-cam-kart]').forEach(kartGiydir)
   hepsi<HTMLButtonElement>(kok, 'button[data-act="bitir"]').forEach(bitirGiydir)

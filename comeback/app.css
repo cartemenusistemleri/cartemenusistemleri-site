@@ -3372,3 +3372,33 @@ body.gece .nk-hafta-kutu i{background:rgba(255,255,255,.08)}
 .kr-cam-logo{display:block;text-align:center;padding:12px 0;font-size:30px;font-weight:900;letter-spacing:-.045em;color:#16161A}
 .kr-cam-logo i{font-style:normal;color:#2E4BFF}
 @media (prefers-reduced-motion:reduce){.kr-akis>div{animation:none}}
+
+/* Bu hafta kutusu (Batu, 7 Aralık): haftalık takip + plan; dokununca planlayıcı alttan açılır */
+.hafta-kutu{appearance:none;border:0;font:inherit;text-align:left;cursor:pointer;color:inherit;width:100%}
+.hafta-kutu.genis{aspect-ratio:auto;min-height:128px}
+.hafta-kutu .hk-gunler{display:flex;gap:4px;margin-top:auto;width:100%}
+.hafta-kutu .hk-gun{flex:1;height:26px;border-radius:8px;background:rgba(17,17,20,.06);font-style:normal;font-size:10px;font-weight:700;display:grid;place-items:center;color:rgba(17,17,20,.4)}
+.hafta-kutu .hk-gun.plan{background:rgba(46,75,255,.12);color:var(--kobalt)}
+.hafta-kutu .hk-gun.ok{background:var(--kobalt);color:#fff;box-shadow:0 6px 14px -6px rgba(46,75,255,.7)}
+.hafta-kutu .hk-gun.bugun{box-shadow:inset 0 0 0 1.5px var(--kobalt)}
+.hafta-kutu .hk-gun.ok.bugun{box-shadow:0 6px 14px -6px rgba(46,75,255,.7)}
+body.gece .hafta-kutu .hk-gun{background:rgba(255,255,255,.07);color:rgba(255,255,255,.45)}
+body.gece .hafta-kutu .hk-gun.plan{background:rgba(92,116,255,.22);color:#AFC0FF}
+.hafta-bekliyor{font-size:16px;line-height:1.25;font-weight:700;letter-spacing:-.01em;margin-top:2px}
+.hafta-kutu.bekliyor{background:radial-gradient(90% 70% at 100% 0%,rgba(46,75,255,.16),rgba(46,75,255,0) 70%),var(--kutu)}
+.hafta-kutu:active{transform:scale(.98)}
+.hp-perde{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.hp-arka{position:absolute;inset:0;border:0;padding:0;background:rgba(10,10,14,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer}
+.hp-sayfa{position:relative;width:min(520px,100%);max-height:88vh;overflow:auto;background:var(--zemin);border-radius:28px 28px 0 0;padding:10px 12px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;box-shadow:0 -20px 50px -20px rgba(0,0,0,.35)}
+.hp-tutamak{width:40px;height:5px;border-radius:3px;background:rgba(17,17,20,.18);align-self:center;margin:2px 0 4px;flex:none}
+body.gece .hp-tutamak{background:rgba(255,255,255,.2)}
+.hp-kapat{align-self:center}
+.hp-perde.giris .hp-arka{animation:hpArka .3s ease both}
+.hp-perde.giris .hp-sayfa{animation:hpSayfa .46s cubic-bezier(.32,.72,0,1) both}
+.hp-perde.cikis .hp-arka{animation:hpArkaC .25s ease both}
+.hp-perde.cikis .hp-sayfa{animation:hpSayfaC .25s cubic-bezier(.32,.72,0,1) both}
+@keyframes hpArka{from{opacity:0}}
+@keyframes hpSayfa{from{transform:translateY(100%)}}
+@keyframes hpArkaC{to{opacity:0}}
+@keyframes hpSayfaC{to{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){.hp-perde .hp-sayfa,.hp-perde .hp-arka{animation:none!important}}

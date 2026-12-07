@@ -1,6 +1,6 @@
 /* COMEBACK. — çevrimdışı çalışma: uygulama kabuğu önbellekte, veriler cihazda (localStorage) ve bağlantı gelince hesapla eşitlenir */
-const SURUM = 'cb-v133';
-const KABUK = ['./', 'app.css?v=106', 'data.js?v=10', 'kutuphane.js?v=14', 'motor.js?v=16', 'rehber.js?v=1', 'makale.js?v=1', 'app.js?v=127', 'gizlilik.html', 'kosullar.html', 'ikon-192.png?v=20'];
+const SURUM = 'cb-v134';
+const KABUK = ['./', 'app.css?v=107', 'data.js?v=10', 'kutuphane.js?v=14', 'motor.js?v=16', 'rehber.js?v=1', 'makale.js?v=1', 'app.js?v=128', 'gizlilik.html', 'kosullar.html', 'ikon-192.png?v=20'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(SURUM).then((c) => c.addAll(KABUK)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((l) => Promise.all(l.filter((k) => k !== SURUM).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {

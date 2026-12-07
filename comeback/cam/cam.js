@@ -11493,7 +11493,7 @@ function ki() {
 	}), Di(t, /* @__PURE__ */ (0, B.jsx)(dt, { value: n }));
 }
 function Ai(e) {
-	if (e.closest("[data-cam-kok]") || e.dataset.act === "bitir" || /kaydet/.test(e.dataset.act || "")) return;
+	if (e.closest("[data-cam-kok]") || e.dataset.act === "bitir" || Bi(e)) return;
 	let t = document.createElement("span");
 	t.dataset.camKok = "dugme", t.style.display = "contents", e.replaceWith(t);
 	let n = ji(e);
@@ -11633,7 +11633,8 @@ function zi(e) {
 	})));
 	e.addEventListener("change", r), r();
 }
-function Bi(e) {
+var Bi = (e) => /kaydet/.test(e.dataset.act || "") && /^kaydet\b/i.test((e.textContent || "").trim());
+function Vi(e) {
 	if (e.closest("[data-cam-kok]")) return;
 	let t = document.createElement("span");
 	t.dataset.camKok = "eylem", t.style.display = "contents", e.replaceWith(t);
@@ -11648,17 +11649,17 @@ function Bi(e) {
 		children: r
 	})));
 }
-function Vi(e) {
+function Hi(e) {
 	if (e.dataset.camAra) return;
 	e.dataset.camAra = "1", e.classList.add("cam-ara");
 	let t = document.createElement("span");
 	t.className = "cam-ara-arka cam-kok", t.setAttribute("aria-hidden", "true"), e.prepend(t), Di(t, /* @__PURE__ */ (0, B.jsx)(Wn, { className: "cam-ara-cam rounded-full" }));
 }
-function Hi(e) {
+function Ui(e) {
 	if (!e.dataset.camSeg) {
 		e.dataset.camSeg = "1", e.setAttribute("data-glass-host", ""), e.classList.add("cam-seg");
 		let t = document.createElement("span");
-		t.className = "cam-lens cam-kok", t.setAttribute("aria-hidden", "true"), e.prepend(t), new MutationObserver(() => Hi(e)).observe(e, {
+		t.className = "cam-lens cam-kok", t.setAttribute("aria-hidden", "true"), e.prepend(t), new MutationObserver(() => Ui(e)).observe(e, {
 			attributes: !0,
 			attributeFilter: ["aria-selected", "aria-checked"],
 			subtree: !0
@@ -11672,12 +11673,12 @@ function Hi(e) {
 		r ? (n = String(t), i || (i = document.createElement("span"), i.setAttribute("data-glass-highlight", ""), i.className = "cam-vurgu-seg", e.prepend(i))) : i && i.remove();
 	}), Di(t, /* @__PURE__ */ (0, B.jsx)(dt, { value: n }));
 }
-var Ui = (e, t) => [...e instanceof Element && e.matches(t) ? [e] : [], ...Array.from(e.querySelectorAll(t))];
-function Wi(e) {
-	Ui(e, ".ara-kap").forEach(Vi), Ui(e, ".od-seg[role=\"tablist\"], .pr-seg[role=\"radiogroup\"], [data-cam-seg]").forEach(Hi), Ui(e, "select").forEach(Ri), Ui(e, "input[type=\"checkbox\"]").forEach(zi), Ui(e, "button[data-act*=\"kaydet\"]").forEach(Bi), Ui(e, ".anahtar").forEach(Li), Ui(e, "[data-cam-kart]").forEach(Ni), Ui(e, "button[data-act=\"bitir\"]").forEach(Mi), Ui(e, "button.buyuk-btn, button.btn.ana, button.btn.siyah, button.btn.beyaz").forEach(Ai);
+var Wi = (e, t) => [...e instanceof Element && e.matches(t) ? [e] : [], ...Array.from(e.querySelectorAll(t))];
+function Gi(e) {
+	Wi(e, ".ara-kap").forEach(Hi), Wi(e, ".od-seg[role=\"tablist\"], .pr-seg[role=\"radiogroup\"], [data-cam-seg]").forEach(Ui), Wi(e, "select").forEach(Ri), Wi(e, "input[type=\"checkbox\"]").forEach(zi), Wi(e, "button[data-act*=\"kaydet\"]").filter(Bi).forEach(Vi), Wi(e, ".anahtar").forEach(Li), Wi(e, "[data-cam-kart]").forEach(Ni), Wi(e, "button[data-act=\"bitir\"]").forEach(Mi), Wi(e, "button.buyuk-btn, button.btn.ana, button.btn.siyah, button.btn.beyaz").forEach(Ai);
 }
-function Gi() {
-	window.cbCam = Object.assign(window.cbCam || {}, { toast: Fi }), ki(), Wi(document);
+function Ki() {
+	window.cbCam = Object.assign(window.cbCam || {}, { toast: Fi }), ki(), Gi(document);
 	let e = document.getElementById("nav");
 	e && (new MutationObserver(ki).observe(e, {
 		attributes: !0,
@@ -11687,11 +11688,11 @@ function Gi() {
 	let t = document.body;
 	new MutationObserver((e) => {
 		let t = !1;
-		for (let n of e) for (let e of Array.from(n.addedNodes)) e.nodeType === 1 && !e.closest("[data-cam-kok], .cam-kok") && (Wi(e), t = !0);
+		for (let n of e) for (let e of Array.from(n.addedNodes)) e.nodeType === 1 && !e.closest("[data-cam-kok], .cam-kok") && (Gi(e), t = !0);
 		t && Oi();
 	}).observe(t, {
 		childList: !0,
 		subtree: !0
 	});
 }
-export { Gi as basla };
+export { Ki as basla };
