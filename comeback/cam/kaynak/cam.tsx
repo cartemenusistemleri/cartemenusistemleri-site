@@ -5,7 +5,6 @@ import type { ReactElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { GlassLens } from './components/liquid-glass/glass-lens'
 import { GlassButton } from './components/liquid-glass/glass-button'
-import { GlassSlideToConfirm } from './components/liquid-glass/glass-slide-to-confirm'
 import { GlassStyles } from './components/liquid-glass/glass-layer'
 import { GlassCard } from './components/liquid-glass/glass-card'
 import { GlassToaster, toast as camToast } from './components/liquid-glass/glass-toast'
@@ -36,13 +35,13 @@ function navGiydir() {
   ciz(y, <GlassLens value={sec} />)
 }
 
-// 2) ana düğmeler (.btn.ana, .btn.siyah, .btn.beyaz, .buyuk-btn): renkli cam (rengini düğmenin kendi arka planından alır)
-function dugmeGiydir(b: HTMLButtonElement) {
-  if (b.closest('[data-cam-kok]') || b.dataset.act === 'bitir' || kaydetMi(b)) return
+// 2) düğmeler: Batu 20:19 "butonları güzel yapmışsın, hepsine uygula" → bütün .btn düğmeler ve .btn bağlantılar renkli cam (rengini kendi arka planından alır; çerçeveliler beyaz cam)
+function dugmeGiydir(b: HTMLElement) {
+  if (b.closest('[data-cam-kok]') || kaydetMi(b)) return
   const kap = document.createElement('span'); kap.dataset.camKok = 'dugme'; kap.style.display = 'contents'
   b.replaceWith(kap)
-  const at = ozellik(b)
-  ciz(kap, <GlassButton asChild material="tinted"><button {...at}><span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: b.innerHTML }} /></button></GlassButton>)
+  const at = ozellik(b); const ic = <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: b.innerHTML }} />
+  ciz(kap, <GlassButton asChild material="tinted">{b.tagName === 'A' ? <a {...at}>{ic}</a> : <button {...at}>{ic}</button>}</GlassButton>)
 }
 function ozellik(b: Element) {
   const at: Record<string, unknown> = {}
@@ -56,20 +55,7 @@ function ozellik(b: Element) {
   return at
 }
 
-// 3) antrenmanı bitir: kaydırarak onayla (yanlışlıkla bitmez; eski "bir kez daha bas" yerine)
-function bitirGiydir(b: HTMLButtonElement) {
-  if (b.closest('[data-cam-kok]')) return
-  const kap = document.createElement('div'); kap.dataset.camKok = 'bitir'; kap.className = 'cam-kayd'
-  b.replaceWith(kap)
-  const onayla = () => new Promise<void>((tamam, ret) => {
-    const c = window.cbCam
-    if (!c || !c.bitir || (c.bitirOlur && !c.bitirOlur())) { ret(new Error('bitmedi')); return }
-    tamam()
-    // "Bitti" görününce sayfa kobalt bir dalgayla döner ve özet gelir (Turn: sweepPage)
-    setTimeout(() => { import('./components/liquid-glass/glass-sweep').then(({ sweepPage, sweepFrom }) => { let oldu = false; try { oldu = sweepPage({ ...sweepFrom(kap, 'bottom'), work: Promise.resolve(), change: () => { c.bitir && c.bitir() }, colors: ['#0D0F22', '#2E4BFF', '#7A8EFF', '#E8ECFF'] }) } catch (e) { oldu = false } if (!oldu) c.bitir && c.bitir() }).catch(() => { c.bitir && c.bitir() }) }, 700)
-  })
-  ciz(kap, <GlassSlideToConfirm pendingLabel="Bitiriliyor" successLabel="Bitti" errorLabel="Önce bir set" onConfirm={onayla}>Kaydır, antrenmanı bitir</GlassSlideToConfirm>)
-}
+// 3) antrenmanı bitir: Batu (7 Aralık 20:16) kaydırmayı istemedi; eski çift dokunuş (app.js) aynen, düğme diğerleri gibi cam. İkinci dokunuşta sayfa kobalt dalgayla döner (app.js → cbCam.sweep).
 
 // 4) cam kart: arkasında hareket eden bir şey olan küçük kart (ana sayfada Nokta'nın odası; Batu 7 Aralık: "noktayı ufak bir karede, kartın içinde gibi")
 function kartGiydir(k: HTMLElement) {
@@ -184,7 +170,7 @@ function grupGiydir(g: HTMLElement) {
   const ogeler = l.map((x) => ({ tag: x.tagName.toLowerCase(), at: ozellik(x), ic: x.innerHTML }))
   g.innerHTML = ''
   import('./components/liquid-glass/glass-button-group').then(({ GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator }) => ciz(g,
-    <GlassButtonGroup aria-label="Ekleme" className="cam-grup">
+    <GlassButtonGroup aria-label="Ekleme" className="cam-grup bg-white dark:bg-[#1C1C22] dark:text-white">
       {ogeler.map((o, i) => [i ? <GlassButtonGroupSeparator key={'s' + i} /> : null,
         <GlassButtonGroupItem key={i} asChild>{o.tag === 'a' ? <a {...o.at} className="cam-grup-oge"><span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: o.ic }} /></a> : <button {...o.at} className="cam-grup-oge"><span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: o.ic }} /></button>}</GlassButtonGroupItem>])}
     </GlassButtonGroup>))
@@ -265,8 +251,7 @@ function tara(kok: ParentNode) {
   hepsi<HTMLButtonElement>(kok, 'button[data-act*="kaydet"]').filter(kaydetMi).forEach(eylemGiydir)
   hepsi<HTMLElement>(kok, '.anahtar').forEach(anahtarGiydir)
   hepsi<HTMLElement>(kok, '[data-cam-kart]').forEach(kartGiydir)
-  hepsi<HTMLButtonElement>(kok, 'button[data-act="bitir"]').forEach(bitirGiydir)
-  hepsi<HTMLButtonElement>(kok, 'button.buyuk-btn, button.btn.ana, button.btn.siyah, button.btn.beyaz').forEach(dugmeGiydir)
+  hepsi<HTMLElement>(kok, 'button.buyuk-btn, button.btn, a.btn').forEach(dugmeGiydir)
 }
 
 export function basla() {

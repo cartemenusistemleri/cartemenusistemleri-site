@@ -40,6 +40,8 @@ p{margin:0;text-wrap:pretty}
 .izgara{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ara)}
 .genis{grid-column:span 2}
 .t{border-radius:var(--r);padding:16px;background:var(--kutu);display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;min-width:0;position:relative}
+/* cam kart (Batu 20:18): beyaz kartın zemini buzlu cam; renkli kartların kendi kuralları bunu ezer */
+.t{background:linear-gradient(165deg,rgba(255,255,255,.88),rgba(255,255,255,.6));-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
 a.t,button.t{transition:transform .25s var(--ease)}
 a.t:active,button.t:active{transform:scale(.985)}
 .t.kobalt{background:var(--kobalt);color:#fff}
@@ -3346,7 +3348,7 @@ body.gece .t.kobalt{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1
 @media (prefers-reduced-transparency:reduce){body::before{display:none}}
 
 /* gecede beyaz kartlar cam: zemindeki kobalt ışık arkadan görünür (A yönü) */
-body.gece .t:not(.kobalt):not(.koyu):not(.limon){background:rgba(255,255,255,.055)}
+:where(body.gece) .t:where(:not(.kobalt,.koyu,.limon,.ak-kart)){background:rgba(255,255,255,.055)}
 /* ana sayfa: Nokta kare kartı (odasında, adı ve seviyesi kitin cam kartında) + haftanın kartı */
 .nk-bugun.nk-kare{display:block;padding:0;aspect-ratio:1/1;overflow:hidden;position:relative}
 .nk-kare .hg.nk.nk-kare-oda,body.gece .nk-kare .hg.nk.nk-kare-oda{position:absolute;inset:0;width:100%;height:100%;max-height:none;max-width:none;aspect-ratio:auto;margin:0;border-radius:inherit}
@@ -3430,3 +3432,36 @@ body.gece .mini input:focus,body.gece .mini select:focus,body.gece .giris:focus{
 #tkAra{width:100%;min-height:48px;border:0;border-radius:999px;padding:0 16px;font:inherit;font-size:16px;background:var(--zemin);color:var(--murekkep);outline:none}
 .tk-hazir-l .hap[hidden]{display:none}
 .tk-yeni{background:var(--kobalt)!important;color:#fff!important}
+/* Nokta kare kartı (Batu 20:16): ad + seviye sol üstte küçük cam hap; Nokta'nın önünü kapatmaz */
+.nk-cam{left:8px;top:8px;right:auto;bottom:auto;max-width:calc(100% - 16px)}
+.nk-cam .cam-kart-ic,.nk-cam:not([data-cam-kok]){display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px}
+.nk-cam .cam-kart-ic{padding:4px 10px}
+.nk-cam-y{font-size:11.5px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em}
+.nk-cam-y b{font-size:inherit;font-weight:800}
+
+/* ===== cam kartlar (Batu 20:18: "antrenman kartının arkasını camlı gibi yap, hepsinin arkası camlı gibi olsun; premium olmayı yakalamaya çalışıyoruz")
+   Zeminde sabit, yumuşak kobalt ışıklar; kartlar buzlu cam: arkayı bulanıklaştırır, üst kenarda ışık çizgisi, köşeden parıltı. */
+html::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(44% 30% at 0% 44%,rgba(46,75,255,.12),rgba(46,75,255,0)),radial-gradient(50% 34% at 100% 84%,rgba(122,142,255,.16),rgba(122,142,255,0)),radial-gradient(60% 40% at 100% 0%,rgba(46,75,255,.10),rgba(46,75,255,0))}
+html:has(body.gece)::before{background:radial-gradient(44% 30% at 0% 44%,rgba(46,75,255,.24),rgba(46,75,255,0)),radial-gradient(50% 34% at 100% 84%,rgba(46,75,255,.18),rgba(46,75,255,0)),radial-gradient(60% 40% at 100% 0%,rgba(46,75,255,.22),rgba(46,75,255,0))}
+@supports selector(:has(a)){body.gece{background:transparent}}
+.t:where(:not(.kobalt,.koyu,.limon,.nk-kare,.ak-kart)){box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -1px 0 rgba(17,17,20,.035),0 1px 2px rgba(17,17,20,.03),0 16px 36px -22px rgba(30,36,90,.28)}
+:where(body.gece) .t:where(:not(.kobalt,.koyu,.limon,.ak-kart)){background:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.035));-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.11),inset 0 0 0 1px rgba(255,255,255,.065),0 18px 40px -24px rgba(0,0,0,.8)}
+/* kobalt kartlar (ana sayfadaki antrenman kartı dahil): koyu lacivert cam; köşeden kobalt ışık, sol üstten parıltı, kenarda ışık çizgisi */
+.t.kobalt,.t.kobalt.ton-ust,.t.kobalt.ton-tam{background:linear-gradient(140deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.045) 28%,rgba(255,255,255,0) 46%),radial-gradient(75% 62% at 90% 6%,rgba(104,128,255,.92),rgba(46,75,255,.55) 36%,rgba(46,75,255,0) 72%),radial-gradient(70% 55% at 0% 104%,rgba(46,75,255,.42),rgba(46,75,255,0) 70%),linear-gradient(180deg,rgba(21,24,58,.86) 0%,rgba(13,15,34,.92) 100%)}
+.t.kobalt.ton-alt{background:linear-gradient(140deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.045) 28%,rgba(255,255,255,0) 46%),radial-gradient(80% 60% at 12% 100%,rgba(92,116,255,.92),rgba(46,75,255,.55) 36%,rgba(46,75,255,0) 72%),radial-gradient(60% 50% at 100% 0%,rgba(46,75,255,.4),rgba(46,75,255,0) 70%),linear-gradient(180deg,rgba(21,24,58,.86) 0%,rgba(13,15,34,.92) 100%)}
+.t.kobalt{-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 0 0 1px rgba(255,255,255,.12),inset 0 -26px 50px -38px rgba(140,160,255,.6),0 22px 46px -22px rgba(46,75,255,.55)}
+body.gece .t.kobalt{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.09),inset 0 -26px 50px -38px rgba(140,160,255,.55),0 18px 50px -18px rgba(46,75,255,.55)}
+.t.koyu,body.gece .t.koyu{background:linear-gradient(140deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.03) 28%,rgba(255,255,255,0) 46%),radial-gradient(70% 55% at 100% 0%,rgba(46,75,255,.3),rgba(46,75,255,0) 70%),linear-gradient(180deg,rgba(24,24,30,.88),rgba(16,16,19,.94));-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.08),0 18px 40px -22px rgba(17,17,20,.5)}
+/* haplar: cam düğme görünümü (WebGL'siz, hafif); seçili hap kobalt cam */
+.hap{background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.66));box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(17,17,20,.065),inset 0 -2px 5px rgba(17,17,20,.05),0 4px 12px -6px rgba(17,17,20,.2);transition:transform .16s cubic-bezier(.23,1,.32,1),box-shadow .2s ease,background-color .2s ease}
+.hap:active{transform:scale(.97)}
+.hap[aria-pressed="true"]{background:linear-gradient(180deg,#5D75FF,#2E4BFF 60%,#2A43E6);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 7px rgba(10,20,120,.28),0 6px 16px -6px rgba(46,75,255,.6)}
+body.gece .hap{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.15),inset 0 0 0 1px rgba(255,255,255,.06),0 4px 12px -6px rgba(0,0,0,.6)}
+body.gece .hap[aria-pressed="true"]{background:linear-gradient(180deg,#5D75FF,#2E4BFF 60%,#2A43E6);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 16px -6px rgba(46,75,255,.7)}
+.t.kobalt .hap:not([aria-pressed="true"]),.t.koyu .hap:not([aria-pressed="true"]){background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.07));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.08)}
+/* çerçeveli düğmeler camla: koyu çizgi yerine ince kenar */
+.btn.cerceve[data-glass-host],.btn.cerceve[data-glass-ready]{border-color:rgba(17,17,20,.1)}
+body.gece .btn.cerceve[data-glass-host],body.gece .btn.cerceve[data-glass-ready]{border-color:rgba(255,255,255,.12)}
+@media (prefers-reduced-transparency:reduce){html::before{display:none}}
+.ak-kart{box-shadow:inset 0 1px 0 rgba(255,255,255,.36),inset 0 0 0 1px rgba(255,255,255,.14),inset 0 -26px 50px -38px rgba(170,185,255,.6),0 22px 46px -22px rgba(46,75,255,.55)}
+.ak-kart::before{background:linear-gradient(140deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.05) 28%,rgba(255,255,255,0) 46%)}

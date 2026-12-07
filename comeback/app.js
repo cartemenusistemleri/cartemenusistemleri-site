@@ -2178,10 +2178,10 @@
   }
   function nkBugunKart() {
     if (!nkAcikMi()) return ''; const hb = haftaBasi(), y = haftaYapilan(hb), h = haftaHedefi(hb); noktaYukle();
-    // Batu (7 Aralık): yatay çubuk yerine küçük kare; Nokta odasında, adı ve seviyesi cam kartta. Yanında haftanın kartı.
-    const st = esc(JSON.stringify(Object.assign({}, nkStil() || {}, { foto: { kirp: [0.5, 0.57, 1.8] } })));
+    // Batu (7 Aralık): yatay çubuk yerine küçük kare; Nokta odasında. 20:16: "seviyesi kocaman yazıyor, nokta gözükmüyor" → ad ve seviye sol üstte küçük cam hapta, Nokta bütün görünür. Yanında haftanın kartı.
+    const st = esc(JSON.stringify(Object.assign({}, nkStil() || {}, { foto: { kirp: [0.5, 0.6, 1.55] } })));
     return '<a class="t nk-bugun nk-kare" href="#/nokta" aria-label="' + esc(S.nokta.ad || 'Nokta') + ', seviye ' + nkSeviye() + '"><figure class="hg nk nk-oda nk-kare-oda" data-nk="otur" data-nk-mekan="' + esc(S.nokta.mekan || 'salon') + '" data-nk-ifade="mutlu" data-nk-stil="' + st + '" aria-hidden="true"></figure>' +
-      '<div class="nk-cam" data-cam-kart="canli"><span class="k">' + esc(S.nokta.ad || 'Nokta') + '</span><b class="num">Seviye ' + nkSeviye() + '</b></div></a>' +
+      '<span class="nk-cam" data-cam-kart="1"><span class="nk-cam-y">' + esc(S.nokta.ad || 'Nokta') + ' · <b class="num">Sv. ' + nkSeviye() + '</b></span></span></a>' +
       haftaKutu(false);
   }
   function nkKazanildi(kosul, rz) {
@@ -4196,7 +4196,7 @@
     if (document.visibilityState === 'hidden' && dinlenme && dinlenme.bitis > Date.now() + 1500 && dinBildirimAcik()) sw.postMessage({ tur: 'dinlenme', bitis: dinlenme.bitis, sirada: dinSirada() });
     else sw.postMessage({ tur: 'dinlenme-iptal' });
   }
-  let iptalOnay = false; let bitirOnay = false; let bitirZaman = 0;
+  let iptalOnay = false; let bitirOnay = false; let bitirDalga = false; let bitirZaman = 0;
   // Görünüm: gunduz (hep açık) · antrenman (antrenmanda gece, varsayılan) · gece (hep siyah) · sistem (telefona göre)
   const TEMA = {
     gunduz: ['Gündüz', 'Her yerde açık renk, antrenmanda da.', '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>'],
@@ -6999,11 +6999,13 @@
       if (!iptalOnay) { iptalOnay = true; const sY = window.scrollY; render(); window.scrollTo(0, sY); return; }
       S.seans = null; iptalOnay = false; dinlenme = null; kaydet(true); git('#/antrenman');
     },
-    bitir() {
+    bitir(el) {
       // yanlışlıkla basılmasın: ilk basış sorar, ikinci basış (4 sn içinde) bitirir
       if (!S.seans) return;
       if (!Object.keys(S.seans.setler || {}).some((h) => (S.seans.setler[h] || []).some((x) => x.ok && !x.atla && x.tur !== 'isinma'))) { toast('Önce en az bir seti tamamla.'); return; }
       if (!bitirOnay) { bitirOnay = true; clearTimeout(bitirZaman); bitirZaman = setTimeout(() => { if (!bitirOnay) return; bitirOnay = false; if (S.seans && document.querySelector('[data-act="bitir"]')) { const sY0 = window.scrollY; render(); window.scrollTo(0, sY0); } }, 4000); const sY = window.scrollY; render(); window.scrollTo(0, sY); return; }
+      // ikinci basış: sayfa kobalt dalgayla döner, özet dalganın arkasından gelir (cam yoksa ya da az harekette doğrudan)
+      if (!bitirDalga && el && window.cbCam && window.cbCam.sweep && !azHareket) { bitirDalga = true; clearTimeout(bitirZaman); window.cbCam.sweep(el, () => { try { EYLEM.bitir(el); } finally { bitirDalga = false; } }); return; }
       bitirOnay = false; clearTimeout(bitirZaman); odMenu = false; odEkle = false;
       const s = S.seans; const g = S.program.gunler.find((x) => x.id === s.gunId) || { ad: s.ad || 'Ortak antrenman', hareketler: seansHareket(s) };
       let set = 0, hacim = 0, yeni = 0, isn = 0; const hk = []; const rk = {}; const detay = [];
@@ -8690,6 +8692,6 @@
   hesapYukle().then(render, render).then(kisayolIsle).then(() => { if (sgBagli()) sgEsitle(false); });
   // cam katmanı (7 Aralık, Liquid Glass UI, MIT; bkz. cam/OKU.md): alt çubuk merceği, büyük düğmeler, kaydırarak bitir. İlk çizimden sonra yüklenir.
   window.cbCam = { bitir() { if (!S.seans) return false; bitirOnay = true; EYLEM.bitir(); return !S.seans; }, bitirOlur() { return !!S.seans && Object.keys(S.seans.setler || {}).some((h) => (S.seans.setler[h] || []).some((x) => x.ok && !x.atla && x.tur !== 'isinma')); } };
-  setTimeout(() => { const kok = location.href.split('#')[0].replace(/[^/]*$/, ''); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = kok + 'cam/cam.css?v=9'; document.head.appendChild(l); import(kok + 'cam/cam.js?v=9').then((m) => m.basla()).catch(() => {}); }, 60);
+  setTimeout(() => { const kok = location.href.split('#')[0].replace(/[^/]*$/, ''); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = kok + 'cam/cam.css?v=10'; document.head.appendChild(l); import(kok + 'cam/cam.js?v=10').then((m) => m.basla()).catch(() => {}); }, 60);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && sgBagli()) sgEsitle(false); });
 })();
