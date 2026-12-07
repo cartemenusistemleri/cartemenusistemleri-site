@@ -173,7 +173,22 @@ function ucGiydir(k: HTMLElement) {
     </GlassDropdownMenu>))
 }
 
+// 13) yan yana iki-üç eylem (.bes-ekle: "Listeden ara · Elle gir"): kitin GlassButtonGroup'u, tek cam gövde; bağlantılar aynen
+function grupGiydir(g: HTMLElement) {
+  if (g.dataset.camKok) return
+  const l = Array.from(g.children).filter((x) => x.matches('a,button')) as HTMLElement[]; if (l.length < 2 || l.length > 5) return
+  g.dataset.camKok = 'grup'
+  const ogeler = l.map((x) => ({ tag: x.tagName.toLowerCase(), at: ozellik(x), ic: x.innerHTML }))
+  g.innerHTML = ''
+  import('./components/liquid-glass/glass-button-group').then(({ GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator }) => ciz(g,
+    <GlassButtonGroup aria-label="Ekleme" className="cam-grup">
+      {ogeler.map((o, i) => [i ? <GlassButtonGroupSeparator key={'s' + i} /> : null,
+        <GlassButtonGroupItem key={i} asChild>{o.tag === 'a' ? <a {...o.at} className="cam-grup-oge"><span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: o.ic }} /></a> : <button {...o.at} className="cam-grup-oge"><span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: o.ic }} /></button>}</GlassButtonGroupItem>])}
+    </GlassButtonGroup>))
+}
+
 function tara(kok: ParentNode) {
+  hepsi<HTMLElement>(kok, '.bes-ekle, [data-cam-grup]').forEach(grupGiydir)
   hepsi<HTMLElement>(kok, '.uc-kap').forEach(ucGiydir)
   hepsi<HTMLElement>(kok, '.ara-kap').forEach(araGiydir)
   hepsi<HTMLElement>(kok, '.od-seg[role="tablist"], .pr-seg[role="radiogroup"], [data-cam-seg]').forEach(segGiydir)
