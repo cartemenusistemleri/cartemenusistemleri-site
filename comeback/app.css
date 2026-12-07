@@ -3307,3 +3307,18 @@ body.gece .nk-an{box-shadow:0 14px 32px -12px rgba(0,0,0,.7),0 0 0 1px rgba(255,
 .olcu-nasil-liste{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
 .olcu-nasil-liste li{display:flex;flex-direction:column;gap:1px;font-size:14px;line-height:1.4}
 .olcu-nasil-liste li span{color:var(--ikincil)}
+/* Ölçü şeması 3B */
+.o3{position:relative;height:min(108vw,440px);margin:2px -8px 0;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 92%,rgba(46,75,255,.06),transparent 60%)}
+.o3-tuval{display:block;width:100%;height:100%;cursor:grab}
+.o3-tuval:active{cursor:grabbing}
+.o3 .olcu-sema{display:none}
+.o3.o3-yok .olcu-sema,body.o3-kapali .o3 .olcu-sema{display:block;height:100%;width:auto;margin:0 auto}
+.o3.o3-yok .o3-etiket,.o3.o3-yok .o3-ipucu,body.o3-kapali .o3 .o3-etiket,body.o3-kapali .o3 .o3-ipucu{display:none}
+.o3-etiket{position:absolute;left:0;top:0;padding:5px 10px;border-radius:999px;background:var(--kobalt);color:#fff;font-size:13px;font-weight:800;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s ease;box-shadow:0 6px 18px -8px rgba(46,75,255,.7)}
+.o3-etiket.acik{opacity:1}
+.o3-ipucu{position:absolute;right:12px;bottom:10px;font-size:12px;pointer-events:none;opacity:.8}
+.o3-haplar{margin-top:6px}
+.o3-secili{display:flex;flex-direction:column;gap:3px;padding:10px 0 2px;border-top:1px solid var(--zemin)}
+.o3-secili b{font-size:17px}
+.o3-secili span{color:var(--ikincil);line-height:1.45}
+.o3-secili .metin-btn{align-self:flex-start;margin-top:4px}

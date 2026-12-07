@@ -4914,7 +4914,18 @@
       '<ul class="yag-liste">' + y.l.map((x) => '<li><span class="yigin"><b>' + x.ad + '</b><span class="ik">' + x.alt + '</span></span>' + (x.d != null ? '<b class="num">%' + sayi(x.d, 1) + '</b>' : '<span class="ik">' + (EK[x.eksik] || '—') + '</span>') + '</li>').join('') + '</ul>' +
       '<span class="ik" style="line-height:1.45">Üçü de tahmindir; gerçek değerden birkaç puan sapabilir. Kaslı vücutta boy-kilo hesabı yüksek çıkar. Değişimi görmek için hep aynı yerden, aynı saatte ölç.</span></div>';
   }
-  // ön görünüşte ölçü yerleri; etikete dokununca o ölçünün kutusuna gider
+  // 3 boyutlu ölçü şeması (comeback/olcu/sema.js): gerçek oranlı manken, ölçü halkaları, sürükleyerek döner. Açılamazsa 2B şema.
+  let o3Soz = null; let o3Sec = 'bel';
+  function o3Yukle() { if (o3Soz) return o3Soz; o3Soz = import(new URL('olcu/sema.js?v=1', location.href.split('#')[0].replace(/[^/]*$/, '')).href).then((m) => { m.basla(); return m; }); o3Soz.catch(() => { document.body.classList.add('o3-kapali'); }); return o3Soz; }
+  const O3_LISTE = [['boyun', 'Boyun'], ['omuz', 'Omuz'], ['gogus', 'Göğüs'], ['sag_kol', 'Pazu'], ['bel', 'Bel'], ['karin', 'Karın'], ['sag_onkol', 'Ön kol'], ['kalca', 'Kalça'], ['sag_uyluk', 'Uyluk'], ['sag_baldir', 'Baldır']];
+  const o3Nasil = (k) => { const ad = (O3_LISTE.find((x) => x[0] === k) || [])[1]; const n = OLCU_NASIL.find((x) => x[0] === ad); return n ? n[1] : ''; };
+  function olcuSema3() {
+    o3Yukle(); const ad = (O3_LISTE.find((x) => x[0] === o3Sec) || [])[1] || '';
+    return '<div class="o3" data-o3 data-o3-sec="' + o3Sec + '" data-o3-ad="' + esc(ad) + '" role="img" aria-label="Döndürülebilir insan mankeni; seçili ölçü: ' + esc(ad) + '"><span class="o3-etiket" aria-hidden="true">' + esc(ad) + '</span><span class="o3-ipucu ik" aria-hidden="true">Çevirmek için sürükle</span>' + olcuSema() + '</div>' +
+      '<div class="haplar o3-haplar" role="group" aria-label="Ölçü seç">' + O3_LISTE.map((x) => '<button class="hap" data-act="o3-sec" data-k="' + x[0] + '" aria-pressed="' + (x[0] === o3Sec) + '">' + x[1] + '</button>').join('') + '</div>' +
+      '<div class="o3-secili"><b id="o3Ad">' + esc(ad) + '</b><span id="o3Nasil">' + esc(o3Nasil(o3Sec)) + '</span><button class="metin-btn kucuk-metin" data-act="o3-gir">Bu ölçüyü gir</button></div>';
+  }
+  // ön görünüşte ölçü yerleri (3B açılamazsa görünür); etikete dokununca o ölçünün kutusuna gider
   function olcuSema() {
     const S1 = [ // [anahtar, ad, y, x1, x2, yan (s/sağ), etiket y]
       ['boyun', 'Boyun', 74, 160, 180, 'r'], ['omuz', 'Omuz', 94, 104, 236, 'l'], ['gogus', 'Göğüs', 124, 116, 224, 'r'], ['sag_kol', 'Pazu', 142, 84, 104, 'l'],
@@ -4959,7 +4970,7 @@
       (son ? '<div class="t genis"><div class="satir"><span class="k">Son ölçüm · ' + esc(tarihOf(son.tarih)) + '</span>' + (l.length > 1 ? '<span class="ik">ilk ölçüme göre</span>' : '') + '</div>' + ozet + eski + '</div>' : '') +
       yagKart(deger) +
       (l.length > 1 ? olcuGecmis(l) : '') +
-      '<div class="t genis olcu-nereden"><span class="k">Nereden ölçülür</span>' + olcuSema() + '<ul class="olcu-nasil-liste">' + OLCU_NASIL.map((x) => '<li><b>' + x[0] + '</b><span>' + x[1] + '</span></li>').join('') + '</ul><span class="ik">Mezurayı sıkmadan, cilde düz değecek şekilde sar. Şemadaki bir yere dokununca o ölçünün kutusuna gidersin.</span></div>' +
+      '<div class="t genis olcu-nereden"><span class="k">Nereden ölçülür</span>' + olcuSema3() + '<details class="olcu-nasil"><summary>Hepsi bir arada</summary><ul class="olcu-nasil-liste">' + OLCU_NASIL.map((x) => '<li><b>' + x[0] + '</b><span>' + x[1] + '</span></li>').join('') + '</ul></details><span class="ik">Mezurayı sıkmadan, cilde düz değecek şekilde sar. Hep aynı yerden, aynı saatte ölç.</span></div>' +
       '<form data-form="olcu" class="t genis" novalidate style="gap:12px"><span class="k">Bugünkü ölçülerin · cm</span>' +
       '<fieldset class="olcu-fs"><legend>Genel</legend><div class="olcu-form"><label class="mini"><span>Boy · cm</span><input value="' + esc(S.profil.boy || '') + '" disabled aria-describedby="olcuBoyNot"></label><label class="mini"><span>Kilo · kg</span><input name="olcu_kilo" inputmode="decimal" placeholder="' + ((S.kilo || []).length ? sayi(S.kilo[S.kilo.length - 1].kg, 1) : '—') + '"></label></div><span class="ik" id="olcuBoyNot">Boyu profilinden değiştirirsin; kilo yazarsan bugünkü tartın olarak da kaydedilir.</span></fieldset>' +
       OLCU_GRUP.map((g) => '<fieldset class="olcu-fs"><legend>' + g[0] + '</legend><div class="olcu-form' + (g[1].some((o) => o[2]) ? ' cift' : '') + '">' + g[1].map((o) => o[2] ? girdi(o[0], o[1] + ' · sağ') + girdi(o[2], o[1] + ' · sol') : girdi(o[0], o[1] + (o[0] === 'yag' ? ', %' : ''))).join('') + '</div></fieldset>').join('') +
@@ -7137,6 +7148,13 @@
       const d = +el.dataset.deger; if (!(d > 0)) return; const t = tarihKey(); const once = (S.olcu || []).find((x) => x.tarih === t);
       S.olcu = (S.olcu || []).filter((x) => x.tarih !== t).concat(Object.assign({}, once || { tarih: t }, { yag: d })); kaydet(true); toast('Yağ oranın bugünün ölçülerine kaydedildi.'); const sY = window.scrollY; render(); window.scrollTo(0, sY);
     },
+    'o3-sec'(el) {
+      o3Sec = el.dataset.k; const ad = (O3_LISTE.find((x) => x[0] === o3Sec) || [])[1] || '';
+      document.querySelectorAll('[data-act="o3-sec"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === o3Sec)));
+      const k = document.querySelector('.o3[data-o3]'); if (k) { k.dataset.o3Ad = ad; k.dataset.o3Sec = o3Sec; k.setAttribute('aria-label', 'Döndürülebilir insan mankeni; seçili ölçü: ' + ad); }
+      const a = document.getElementById('o3Ad'), n = document.getElementById('o3Nasil'); if (a) a.textContent = ad; if (n) n.textContent = o3Nasil(o3Sec);
+    },
+    'o3-gir'() { EYLEM['olcu-odak']({ dataset: { k: o3Sec } }); },
     'olcu-odak'(el) { const i = document.getElementById('olcu_' + el.dataset.k); if (!i) return; const az = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; i.scrollIntoView({ behavior: az ? 'auto' : 'smooth', block: 'center' }); setTimeout(() => { try { i.focus({ preventScroll: true }); } catch (e) { i.focus(); } }, az ? 0 : 380); },
     'olcu-sec'(el) { olcuSec = el.dataset.deger; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
     'sira-sec'(el) { sira[el.dataset.tur] = el.dataset.deger; sira.veri = null; render(); },
