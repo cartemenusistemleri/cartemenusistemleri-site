@@ -240,6 +240,62 @@ document.addEventListener('click', (e) => {
   an.onfinish = an.oncancel = () => { if (!acilis) d.open = false; d.style.overflow = ''; ic.forEach((x) => x.getAnimations().forEach((a) => a.cancel())); delete d.dataset.camAk }
 })
 
+// 17) alt çubuk denemesi (Batu 20:36, Button Group): iç içe cam gövdeler. Etkin sekmenin adı açık, ötekiler ikon (reveal);
+// sağda kobalt "+" gövdesi menüye büyür (Antrenmana başla, Öğün ekle, +1 bardak su, Tartıl); antrenman sürerken "+" yerine süre gövdesi.
+// Batu 20:44 "al bakalım canlıya": herkese açık (yalnız telefon genişliğinde; masaüstünde yan çubuk kalır). Eski çubuğa dönmek için adreste ?cubuk=1
+const eylem = (act: string, veri: Record<string, string> = {}) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.act = act; Object.assign(b.dataset, veri); b.hidden = true; document.body.appendChild(b); b.click(); b.remove() }
+function cubukKur() {
+  const nav = document.getElementById('nav'); if (!nav) return
+  let ac = true; try { if (/[?&]cubuk=1/.test(location.search)) localStorage.setItem('cb-cubuk', '1'); if (/[?&]cubuk=2/.test(location.search)) localStorage.removeItem('cb-cubuk'); ac = localStorage.getItem('cb-cubuk') !== '1' } catch (e) { ac = true }
+  if (!ac) return
+  Promise.all([import('./components/liquid-glass/glass-button-group'), import('./components/liquid-glass/glass-menu')]).then(([g, m]) => {
+    const { GlassButtonGroup, GlassButtonGroupItem } = g; const { GlassMenu, GlassMenuTrigger, GlassMenuContent, GlassMenuItem } = m
+    const yer = document.createElement('div'); yer.className = 'cam-cubuk cam-kok'; yer.dataset.camKok = 'cubuk'; document.body.appendChild(yer)
+    document.body.classList.add('cubuk-2')
+    const svg = (yol: string) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={yol} /></svg>
+    const git = (h: string) => { if (location.hash !== h) location.hash = h }
+    const ciz3 = () => {
+      const l = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a[data-tab]'))
+      const grind = nav.classList.contains('grind-nav')
+      const canli = document.getElementById('canli'); const sure = canli ? (canli.querySelector('.canli-sure')?.textContent || '') : ''
+      const dolu = canli?.querySelector<SVGCircleElement>('.dolu'); const ofs = dolu ? (dolu.style.strokeDashoffset || getComputedStyle(dolu).strokeDashoffset || '100') : '100'
+      yer.hidden = nav.hidden
+      ciz(yer, <GlassButtonGroup aria-label="Ana menü" size="lg" className="cam-cubuk-dis">
+        <GlassButtonGroup size="lg" className="cam-cubuk-sekme bg-white dark:bg-[#1C1C22]">
+          {l.map((a) => { const aktif = a.getAttribute('aria-current') === 'page'; return (
+            <GlassButtonGroupItem key={a.dataset.tab} reveal={a.getAttribute('aria-label') || ''} className={aktif ? (canli ? 'cubuk-aktif' : '[--glass-open:1] cubuk-aktif') : ''} aria-current={aktif ? 'page' : undefined} onClick={() => a.click()}>
+              <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: a.querySelector('svg')?.outerHTML || '' }} />
+            </GlassButtonGroupItem>) })}
+        </GlassButtonGroup>
+        {grind ? null : canli ? (
+          <GlassButtonGroup size="lg" className="cam-cubuk-canli bg-white dark:bg-[#1C1C22]">
+            <GlassButtonGroupItem aria-label={'Antrenmana dön, ' + sure} onClick={() => git('#/antrenman')}>
+              <svg className="cubuk-halka" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" className="iz" /><circle cx="18" cy="18" r="14" className="dolu" pathLength={100} strokeDasharray="100" strokeDashoffset={ofs} transform="rotate(-90 18 18)" /></svg>
+              <span className="num cubuk-sure">{sure}</span>
+            </GlassButtonGroupItem>
+          </GlassButtonGroup>
+        ) : (
+          <GlassMenu>
+            <GlassButtonGroup size="lg" className="bg-[#2E4BFF] text-white">
+              <GlassMenuTrigger asChild><GlassButtonGroupItem aria-label="Hızlı ekle" className="px-0">{svg('M12 5v14M5 12h14')}</GlassButtonGroupItem></GlassMenuTrigger>
+            </GlassButtonGroup>
+            <GlassMenuContent side="top" align="end" className="cam-cubuk-menu">
+              <GlassMenuItem onClick={() => git('#/antrenman')}>{svg('M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12')}Antrenmana başla</GlassMenuItem>
+              <GlassMenuItem onClick={() => git('#/ekle/foto')}>{svg('M6 3v6a2 2 0 0 0 4 0V3M8 3v18M17 21V3c-2.2 1.4-3 4-3 7 0 1.7.9 3 3 3')}Öğün ekle</GlassMenuItem>
+              <GlassMenuItem onClick={() => eylem('su', { ml: '250' })}>{svg('M7 3h10l-1.5 18h-7zM7.6 9h8.8')}+1 bardak su</GlassMenuItem>
+              <GlassMenuItem onClick={() => { git('#/'); setTimeout(() => eylem('tarti-ac'), 350) }}>{svg('M4 6h16v14H4zM9 11h6M12 11l1.5-2')}Tartıl</GlassMenuItem>
+            </GlassMenuContent>
+          </GlassMenu>
+        )}
+      </GlassButtonGroup>)
+    }
+    ciz3()
+    new MutationObserver(ciz3).observe(nav, { attributes: true, childList: true, subtree: true, attributeFilter: ['aria-current', 'hidden', 'class'] })
+    let sonCanli = ''
+    new MutationObserver(() => { const c = document.getElementById('canli'); const k = c ? (c.querySelector('.canli-sure')?.textContent || '') + '|' + (c.querySelector<SVGCircleElement>('.dolu')?.style.strokeDashoffset || '') : ''; if (k !== sonCanli) { sonCanli = k; ciz3() } }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style'] })
+  })
+}
+
 function tara(kok: ParentNode) {
   hepsi<HTMLElement>(kok, '[data-cam-pop]').forEach(popGiydir)
   hepsi<HTMLElement>(kok, '.bes-ekle, [data-cam-grup]').forEach(grupGiydir)
@@ -255,6 +311,7 @@ function tara(kok: ParentNode) {
 }
 
 export function basla() {
+  cubukKur()
   // büyük geçiş (Turn): sayfa kobalt bir dalgayla döner, değişiklik dalganın altında olur
   const sweep = (el: Element, change: () => void) => { import('./components/liquid-glass/glass-sweep').then(({ sweepPage, sweepFrom }) => { let oldu = false; try { oldu = sweepPage({ ...sweepFrom(el, 'center'), work: Promise.resolve(), change, colors: ['#0D0F22', '#2E4BFF', '#7A8EFF', '#E8ECFF'] }) } catch (e) { oldu = false } if (!oldu) change() }).catch(() => change()) }
   window.cbCam = Object.assign(window.cbCam || {}, { toast: bildir, sweep })
