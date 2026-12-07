@@ -3358,3 +3358,17 @@ body.gece .nk-cam{color:#fff}body.gece .nk-cam .k{color:rgba(255,255,255,.6)}
 .nk-hafta-say{font-size:46px;font-weight:300;letter-spacing:-.05em;line-height:1}.nk-hafta-say small{font-size:18px;font-weight:500;letter-spacing:0;opacity:.5}
 .nk-hafta-kutu{display:flex;gap:5px;margin-top:auto}.nk-hafta-kutu i{flex:1;height:28px;border-radius:8px;background:rgba(17,17,20,.07)}.nk-hafta-kutu i.dolu{background:var(--kobalt);box-shadow:0 6px 14px -6px rgba(46,75,255,.7)}
 body.gece .nk-hafta-kutu i{background:rgba(255,255,255,.08)}
+
+/* karşılama: dillerde akan "geri dönüş", önünde buzlu cam kartta COMEBACK. (Batu, 7 Aralık; kart: Liquid Glass UI GlassCard) */
+.kr-bant{position:absolute;left:0;right:0;top:14px;height:118px;z-index:3;overflow:hidden}
+.kr-akis{overflow:hidden;white-space:nowrap;height:34px;margin-bottom:5px}
+.kr-akis>div{display:inline-flex;gap:7px;padding-left:7px;animation:krAkis 34s linear infinite}
+.kr-akis.ters>div{animation-direction:reverse;animation-duration:40s}
+.kr-akis span{padding:7px 12px;border-radius:999px;background:#fff;color:#16161A;font-size:13px;font-weight:800;letter-spacing:-.01em;box-shadow:0 8px 20px -14px rgba(22,22,26,.4)}
+.kr-akis span.tr{background:#2E4BFF;color:#fff}
+@keyframes krAkis{to{transform:translateX(-50%)}}
+.kr-cam{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;width:68%;max-width:300px}
+.kr-cam:not([data-cam-kok]){border-radius:20px;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%)}
+.kr-cam-logo{display:block;text-align:center;padding:12px 0;font-size:30px;font-weight:900;letter-spacing:-.045em;color:#16161A}
+.kr-cam-logo i{font-style:normal;color:#2E4BFF}
+@media (prefers-reduced-motion:reduce){.kr-akis>div{animation:none}}

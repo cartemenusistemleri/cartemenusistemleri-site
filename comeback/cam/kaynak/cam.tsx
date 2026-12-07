@@ -8,9 +8,11 @@ import { GlassButton } from './components/liquid-glass/glass-button'
 import { GlassSlideToConfirm } from './components/liquid-glass/glass-slide-to-confirm'
 import { GlassStyles } from './components/liquid-glass/glass-layer'
 import { GlassCard } from './components/liquid-glass/glass-card'
+import { GlassToaster, toast as camToast } from './components/liquid-glass/glass-toast'
+import { Switch } from './components/liquid-glass/controls/Switch'
 import './cam.css'
 
-declare global { interface Window { cbCam?: { bitir?: () => boolean } } }
+declare global { interface Window { cbCam?: { bitir?: () => boolean; toast?: (m: string, geri?: { label: string; onAction: () => void }) => void } } }
 
 const kokler = new Map<Element, Root>()
 const ciz = (yer: Element, el: ReactElement) => { let r = kokler.get(yer); if (!r) { r = createRoot(yer); kokler.set(yer, r) } r.render(el) }
@@ -66,13 +68,36 @@ function kartGiydir(k: HTMLElement) {
   ciz(k, <GlassCard live className="cam-kart-ic rounded-[20px]"><span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: ic }} /></GlassCard>)
 }
 
+// 5) bildirim: kitin cam bildirimi, altta ve alt çubuğun üstünde (kural: üstten bildirim yok)
+let toastKuruldu = false
+function bildir(m: string, geri?: { label: string; onAction: () => void }) {
+  if (!toastKuruldu) { toastKuruldu = true; const y = document.createElement('div'); y.className = 'cam-toast-kok'; document.body.appendChild(y); ciz(y, <GlassToaster side="bottom" align="center" offset={92} gather={false} />) }
+  if (geri) camToast(m, { action: { label: geri.label, onAction: geri.onAction } } as never); else camToast(m)
+}
+
+// 6) anahtarlar: kitin Switch'i (satır düğmesi tıklamayı yapar; anahtar yalnız gösterir). Uygulama ekranı yeniden çizse de aynı anahtar taşınır, yay animasyonu oynar.
+const anahtarlar = new Map<string, HTMLElement>()
+function anahtarGiydir(sp: HTMLElement) {
+  if (sp.dataset.camKok) return
+  const btn = sp.closest('button,a,[role=button]') as HTMLElement | null
+  const on = btn ? btn.getAttribute('aria-pressed') === 'true' || btn.getAttribute('aria-checked') === 'true' : false
+  const key = btn ? Object.entries(btn.dataset).map(([k, v]) => k + '=' + v).join('|') : ''
+  sp.dataset.camKok = 'anahtar'; sp.classList.add('cam-anahtar'); sp.innerHTML = ''
+  let kap = key ? anahtarlar.get(key) : undefined
+  if (!kap) { kap = document.createElement('span'); kap.className = 'cam-anahtar-kap'; if (key) anahtarlar.set(key, kap) }
+  sp.appendChild(kap)
+  ciz(kap, <Switch checked={on} onChange={() => {}} label="" size="sm" color="#2E4BFF" />)
+}
+
 function tara(kok: ParentNode) {
+  kok.querySelectorAll<HTMLElement>('.anahtar').forEach(anahtarGiydir)
   kok.querySelectorAll<HTMLElement>('[data-cam-kart]').forEach(kartGiydir)
   kok.querySelectorAll<HTMLButtonElement>('button[data-act="bitir"]').forEach(bitirGiydir)
   kok.querySelectorAll<HTMLButtonElement>('button.buyuk-btn, button.btn.ana, button.btn.siyah, button.btn.beyaz').forEach(dugmeGiydir)
 }
 
 export function basla() {
+  window.cbCam = Object.assign(window.cbCam || {}, { toast: bildir })
   navGiydir(); tara(document)
   const nav = document.getElementById('nav')
   if (nav) { new MutationObserver(navGiydir).observe(nav, { attributes: true, attributeFilter: ['aria-current'], subtree: true }); new MutationObserver(navGiydir).observe(nav, { childList: true }) }

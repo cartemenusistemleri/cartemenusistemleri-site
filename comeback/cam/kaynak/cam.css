@@ -31,3 +31,8 @@
 
 /* cam kart (Nokta kare kartı) */
 .cam-kart-ic{display:flex;flex-direction:column;gap:1px;padding:9px 12px}
+.cam-anahtar{background:none!important;width:auto!important;height:auto!important;pointer-events:none}
+.cam-anahtar::after{display:none!important}
+.cam-anahtar-kap{display:inline-flex}
+.cam-anahtar-kap label{display:none!important}
+.cam-anahtar-kap>div{gap:0!important}

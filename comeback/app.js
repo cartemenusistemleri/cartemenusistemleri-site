@@ -99,6 +99,7 @@
   })();
   function toast(m) {
     if (Date.now() < sinirSus) return;
+    if (window.cbCam && window.cbCam.toast) { window.cbCam.toast(String(m)); return; } // cam bildirimi, altta (cam/)
     const t = document.getElementById('toast');
     t.textContent = m; t.classList.remove('geri', 'cik'); toastGoster(t);
     clearTimeout(toastZaman); toastZaman = setTimeout(() => toastGizle(t), Math.min(6500, Math.max(2800, String(m).length * 60)));
@@ -121,6 +122,7 @@
   }
   // silmeden önce sorma; sil, 5 saniye "Geri al" göster
   function geriAl(m, geri) {
+    if (window.cbCam && window.cbCam.toast) { window.cbCam.toast(String(m), { label: 'Geri al', onAction: () => { geri(); kaydet(true); const sY = window.scrollY; render(); window.scrollTo(0, sY); } }); return; }
     const t = document.getElementById('toast');
     t.textContent = m; const b = document.createElement('button'); b.type = 'button'; b.className = 'toast-geri'; b.textContent = 'Geri al';
     b.onclick = () => { clearTimeout(toastZaman); toastGizle(t); geri(); kaydet(true); const sY = window.scrollY; render(); window.scrollTo(0, sY); };
@@ -571,11 +573,14 @@
      tek başlık, altta tek ana düğme, giriş ikincil. Figürler img/aile (Dreamina, silüet stili, saydam kesim): önde koşu, boks, basketbol.
      Ülke, kullanıcı ya da spor sayısı yazılmaz. Normal kayıt ekranı: "beta" sözü hiçbir yerde geçmez. */
   const KR_DIL = [['en', 'The comeback.'], ['es', 'El regreso.'], ['fr', 'Le retour.'], ['tr', 'Geri dönüş.'], ['de', 'Das Comeback.'], ['ja', 'カムバック。']];
+  const KR_AKIS = KR_DIL.concat([['it', 'Il ritorno.'], ['pt', 'O regresso.'], ['pl', 'Powrót.'], ['ru', 'Возвращение.'], ['zh', '回归。'], ['ko', '컴백.'], ['el', 'Η επιστροφή.'], ['ar', 'العودة.'], ['hi', 'वापसी।'], ['fi', 'Paluu.']]);
   const KR_ARKA = [['basket-b', 'left:-7%;height:66%;bottom:15%'], ['kosu-b', 'left:19%;height:60%;bottom:19%'], ['boks-a', 'left:46%;height:62%;bottom:16%'], ['boks-b', 'left:74%;height:60%;bottom:17%']];
   const KR_ON = [['kosu-a', 'left:-13%;height:75%;bottom:-9%'], ['basket-a', 'left:50%;height:83%;bottom:-10%'], ['boks-c', 'left:26%;height:67%;bottom:-11%;z-index:2']];
   function ekranKarsilama() {
     const fig = (x) => '<img src="img/aile/' + x[0] + '.webp" alt="" decoding="async" style="' + x[1] + '">';
-    const gorsel = '<div class="kr-ai" aria-hidden="true"><div class="kr-ai-d">' + KR_DIL.map((x, i) => '<span lang="' + x[0] + '"' + (x[0] === 'tr' ? ' class="tr"' : '') + ' style="--i:' + i + '">' + x[1] + '</span>').join('') + '</div>' +
+    // Batu (7 Aralık): "COMEBACK. logosunun altından her dilde geri dönüş anlamına gelen kelimeler geçsin"; kelimeler kitin buzlu cam kartının arkasından akar
+    const satir = (l, ters) => '<div class="kr-akis' + (ters ? ' ters' : '') + '"><div>' + l.concat(l).map((x) => '<span lang="' + x[0] + '"' + (x[0] === 'tr' ? ' class="tr"' : '') + '>' + x[1] + '</span>').join('') + '</div></div>';
+    const gorsel = '<div class="kr-ai" aria-hidden="true"><div class="kr-bant">' + satir(KR_AKIS.slice(0, 8)) + satir(KR_AKIS.slice(8), 1) + satir(KR_AKIS.slice(4, 12)) + '<div class="kr-cam" data-cam-kart><span class="kr-cam-logo">COMEBACK<i>.</i></span></div></div>' +
       '<div class="kr-ai-a">' + KR_ARKA.map(fig).join('') + '</div><div class="kr-ai-o">' + KR_ON.map(fig).join('') + '</div></div>';
     const basvuruVar = S.basvuru && !hesap && !cevrimdisi;
     return '<div class="kr"><header class="ust kr-ust">' + logo + '</header>' + gorsel +
@@ -8621,6 +8626,6 @@
   hesapYukle().then(render, render).then(kisayolIsle).then(() => { if (sgBagli()) sgEsitle(false); });
   // cam katmanı (7 Aralık, Liquid Glass UI, MIT; bkz. cam/OKU.md): alt çubuk merceği, büyük düğmeler, kaydırarak bitir. İlk çizimden sonra yüklenir.
   window.cbCam = { bitir() { if (!S.seans) return false; bitirOnay = true; EYLEM.bitir(); return !S.seans; } };
-  setTimeout(() => { const kok = location.href.split('#')[0].replace(/[^/]*$/, ''); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = kok + 'cam/cam.css?v=1'; document.head.appendChild(l); import(kok + 'cam/cam.js?v=1').then((m) => m.basla()).catch(() => {}); }, 60);
+  setTimeout(() => { const kok = location.href.split('#')[0].replace(/[^/]*$/, ''); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = kok + 'cam/cam.css?v=2'; document.head.appendChild(l); import(kok + 'cam/cam.js?v=2').then((m) => m.basla()).catch(() => {}); }, 60);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && sgBagli()) sgEsitle(false); });
 })();
