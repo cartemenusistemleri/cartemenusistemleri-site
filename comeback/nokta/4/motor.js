@@ -285,8 +285,8 @@ export function sahneKur(tuval, temaAd, olcek, sec = {}) {
     krom: mat(gece ? 0xD2D2DA : 0xB4B4BC, 0.24, 0.85), kablo: mat(gece ? 0xB5B5BD : 0x2A2A2E, 0.5, 0.1), lastik: mat(gece ? 0x2A2A2F : 0x151517, 0.85, 0), kobalt: mat(gece ? 0x4A63FF : KOBALT, 0.4)
   };
   // foto mekân (Batu, 7 Aralık: "etrafını daha gerçekçi"): Dreamina'da üretilen gerçek mekân fotoğrafı arka plan olur; Nokta görünmez zemine gölge düşürür, ışık fotoğraftaki güneşle aynı yönden gelir, kamera sabit
-  const FOTO = { ev: { isik: [-3.2, 3.4, 0.9], renk: 0xFFE6C8, gok: 0xFFF1E0, golge: 0.27, h: 0.9, d: 6.4, x: 0.08 }, salon: { isik: [-2.2, 3.8, 2.4], renk: 0xF4F6FF, gok: 0xEEF1FF, golge: 0.4, h: 0.86, d: 6.4, x: 0.0 }, park: { isik: [-2.6, 3.6, 1.6], renk: 0xFFEBCF, gok: 0xEAF4FF, golge: 0.3, h: 0.86, d: 6.6, x: 0.0 }, studyo: { isik: [-1.8, 4.2, 2.2], renk: 0xF2F3FF, gok: 0xE6EAFF, golge: 0.32, h: 0.84, d: 6.2, x: 0.0 } };
-  const fotoAyar = sec.mekan && sec.foto !== false && FOTO[sec.mekan] ? Object.assign({ url: new URL('g/f_' + sec.mekan + (temaAd === 'gece' ? '_gece' : '') + '.webp', import.meta.url).href }, FOTO[sec.mekan], typeof sec.foto === 'object' ? sec.foto : {}) : null;
+  const FOTO = { ev: { isik: [-3.2, 3.4, 0.9], renk: 0xFFE6C8, gok: 0xFFF1E0, golge: 0.27, h: 0.9, d: 6.4, x: 0.08 }, salon: { isik: [-2.2, 3.8, 2.4], renk: 0xF4F6FF, gok: 0xEEF1FF, golge: 0.4, h: 0.86, d: 7.2, x: 0.0, v: 2, yon: [1, 0.06, 0.6] /* 8 Aralık: büyük salon fotoğrafı, ufuk daha yüksek (göz hizası) */ }, park: { isik: [-2.6, 3.6, 1.6], renk: 0xFFEBCF, gok: 0xEAF4FF, golge: 0.3, h: 0.86, d: 6.6, x: 0.0 }, studyo: { isik: [-1.8, 4.2, 2.2], renk: 0xF2F3FF, gok: 0xE6EAFF, golge: 0.32, h: 0.84, d: 6.2, x: 0.0 } };
+  const fotoAyar = sec.mekan && sec.foto !== false && FOTO[sec.mekan] ? Object.assign({ url: new URL('g/f_' + sec.mekan + (temaAd === 'gece' ? '_gece' : '') + '.webp' + (FOTO[sec.mekan].v ? '?v=' + FOTO[sec.mekan].v : ''), import.meta.url).href }, FOTO[sec.mekan], typeof sec.foto === 'object' ? sec.foto : {}) : null;
   // MEKÂN (Nokta yoldaş denemesi): Nokta'nın sayfasında arka plan. Çerçeveleme yalnız Nokta'ya bakar; mekân çerçeveye girmez.
   const MEKAN = [];
   if (sec.mekan && !fotoAyar) {
@@ -605,7 +605,7 @@ export function sahneKur(tuval, temaAd, olcek, sec = {}) {
   const kirpKamera = () => { const kp = fotoAyar && fotoAyar.kirp; if (!kp) { kam.clearViewOffset(); return; } const [cx, cy, z] = kp, W = kam.aspect, H = 1; kam.setViewOffset(W * z, H * z, cx * W * z - W / 2, cy * H * z - H / 2, W, H); };
   const sabit = new Set([zemin, iz, temas, ...MEKAN]);
   function cercevele(h) {
-    if (fotoAyar) { const f = fotoAyar, yn = new THREE.Vector3(...(sec.kamera || [1, 0.3, 0.6])).normalize(), hd = new THREE.Vector3(f.x || 0, f.h, 0); kam.position.copy(hd).addScaledVector(yn, f.d); kam.lookAt(hd); kirpKamera(); kam.updateProjectionMatrix(); return; }
+    if (fotoAyar) { const f = fotoAyar, yn = new THREE.Vector3(...(f.yon || sec.kamera || [1, 0.3, 0.6])).normalize(), hd = new THREE.Vector3(f.x || 0, f.h, 0); kam.position.copy(hd).addScaledVector(yn, f.d); kam.lookAt(hd); kirpKamera(); kam.updateProjectionMatrix(); return; }
     const nok = []; const top = toplamSure(h); const kutu = new THREE.Box3(); const b = new THREE.Box3();
     for (let i = 0; i < 16; i++) { ciz(h, top * i / 16); s.updateMatrixWorld(true); s.traverse((o) => { if (!o.isMesh || !o.visible || sabit.has(o) || o === logo) return; b.setFromObject(o); kutu.union(b); for (let q = 0; q < 8; q++) nok.push(new THREE.Vector3(q & 1 ? b.max.x : b.min.x, q & 2 ? b.max.y : b.min.y, q & 4 ? b.max.z : b.min.z)); }); }
     const hedef = kutu.getCenter(new THREE.Vector3()); const yn = new THREE.Vector3(...(sec.kamera || h.kamera || [0.32, 0.36, 1])).normalize();
