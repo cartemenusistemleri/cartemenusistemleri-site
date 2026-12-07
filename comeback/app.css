@@ -3549,3 +3549,10 @@ body.gece .ust-cam{background:linear-gradient(180deg,rgba(0,0,0,.8),rgba(0,0,0,.
 body.odak-tam .ust-cam{display:none}
 @media (min-width:1024px){.ust-cam{display:none}}
 @media (prefers-reduced-motion:reduce){.ust-cam{transition:opacity .15s linear;transform:none}}
+/* istatistik: sağdaki değer tek satırda kalsın ("69,7 kg" alt alta kırılıyordu) */
+.ist-deger{white-space:nowrap}
+.ist-sag{font-weight:620}
+/* görünüm seçicisinde seçili tema kobalt cam */
+.tema-pil{background:linear-gradient(180deg,#5D75FF,#2E4BFF 60%,#2A43E6)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 14px -6px rgba(46,75,255,.6)!important}
+.tema-sec button[aria-checked="true"]{color:#fff}
+.ist-fark{font-variant-numeric:proportional-nums;font-weight:650}
