@@ -285,7 +285,7 @@ export function sahneKur(tuval, temaAd, olcek, sec = {}) {
     krom: mat(gece ? 0xD2D2DA : 0xB4B4BC, 0.24, 0.85), kablo: mat(gece ? 0xB5B5BD : 0x2A2A2E, 0.5, 0.1), lastik: mat(gece ? 0x2A2A2F : 0x151517, 0.85, 0), kobalt: mat(gece ? 0x4A63FF : KOBALT, 0.4)
   };
   // foto mekân (Batu, 7 Aralık: "etrafını daha gerçekçi"): Dreamina'da üretilen gerçek mekân fotoğrafı arka plan olur; Nokta görünmez zemine gölge düşürür, ışık fotoğraftaki güneşle aynı yönden gelir, kamera sabit
-  const FOTO = { ev: { isik: [-3.2, 3.4, 0.9], renk: 0xFFE6C8, gok: 0xFFF1E0, golge: 0.27, h: 0.9, d: 6.4, x: 0.08 }, salon: { isik: [-2.2, 3.8, 2.4], renk: 0xF4F6FF, gok: 0xEEF1FF, golge: 0.4, h: 0.86, d: 7.2, x: 0.0, v: 2, yon: [1, 0.06, 0.6] /* 8 Aralık: büyük salon fotoğrafı, ufuk daha yüksek (göz hizası) */ }, park: { isik: [-2.6, 3.6, 1.6], renk: 0xFFEBCF, gok: 0xEAF4FF, golge: 0.3, h: 0.86, d: 6.6, x: 0.0 }, studyo: { isik: [-1.8, 4.2, 2.2], renk: 0xF2F3FF, gok: 0xE6EAFF, golge: 0.32, h: 0.84, d: 6.2, x: 0.0 } };
+  const FOTO = { ev: { isik: [-3.2, 3.4, 0.9], renk: 0xFFE6C8, gok: 0xFFF1E0, golge: 0.27, h: 0.9, d: 6.4, x: 0.08 }, salon: { isik: [-2.2, 3.8, 2.4], renk: 0xF4F6FF, gok: 0xEEF1FF, golge: 0.4, h: 0.86, d: 7.2, x: 0.0, v: 3, pan: true, oran: 1.778, yon: [1, 0.06, 0.6] /* 8 Aralık: büyük salon fotoğrafı, ufuk daha yüksek (göz hizası) */ }, park: { isik: [-2.6, 3.6, 1.6], renk: 0xFFEBCF, gok: 0xEAF4FF, golge: 0.3, h: 0.86, d: 6.6, x: 0.0 }, studyo: { isik: [-1.8, 4.2, 2.2], renk: 0xF2F3FF, gok: 0xE6EAFF, golge: 0.32, h: 0.84, d: 6.2, x: 0.0 } };
   const fotoAyar = sec.mekan && sec.foto !== false && FOTO[sec.mekan] ? Object.assign({ url: new URL('g/f_' + sec.mekan + (temaAd === 'gece' ? '_gece' : '') + '.webp' + (FOTO[sec.mekan].v ? '?v=' + FOTO[sec.mekan].v : ''), import.meta.url).href }, FOTO[sec.mekan], typeof sec.foto === 'object' ? sec.foto : {}) : null;
   // MEKÂN (Nokta yoldaş denemesi): Nokta'nın sayfasında arka plan. Çerçeveleme yalnız Nokta'ya bakar; mekân çerçeveye girmez.
   const MEKAN = [];
@@ -593,16 +593,27 @@ export function sahneKur(tuval, temaAd, olcek, sec = {}) {
     return k;
   }
   let fotoDoku = null;
-  if (fotoAyar) { iz.visible = false; zemin.material.opacity = fotoAyar.golge; s.background = new THREE.Color(temaAd === 'gece' ? 0x16161A : 0xD9D6CF);
+  if (fotoAyar) { iz.visible = false; zemin.material.opacity = fotoAyar.golge; if (fotoAyar.pan) { c.left = -4.5; c.right = 4.5; c.top = 4.5; c.bottom = -4.5; c.far = 14; c.updateProjectionMatrix(); } s.background = new THREE.Color(temaAd === 'gece' ? 0x16161A : 0xD9D6CF);
     isik.position.set(...fotoAyar.isik); if (temaAd !== 'gece') isik.color.set(fotoAyar.renk);
     s.traverse((o) => { if (o.isHemisphereLight && temaAd !== 'gece') o.color.set(fotoAyar.gok); });
     new THREE.TextureLoader().load(fotoAyar.url, (t) => { t.colorSpace = THREE.SRGBColorSpace; fotoDoku = t; kapla(); s.background = t; if (typeof sec.yenile === 'function') sec.yenile(); }); }
   // fotoğraf tuvali tam kaplar (kare değilse kenarlardan kırpılır)
-  const kapla = () => { if (!fotoDoku || !fotoDoku.image) return; const a = kam.aspect, ia = fotoDoku.image.width / fotoDoku.image.height; fotoDoku.matrixAutoUpdate = true; let rx = 1, ry = 1, ox = 0, oy = 0; if (a > ia) { ry = ia / a; oy = (1 - ry) / 2; } else { rx = a / ia; ox = (1 - rx) / 2; }
+  // panorama (8 Aralık, Batu: "kamera da Nokta'yı izlesin", "parmağınla kaydırıp bakabilsin"): fotoğraf tuvalden geniş; kamera tam kareyi (fotoğraf oranında) görür,
+  // tuval bu karenin bir penceresini gösterir. Pencere kaydıkça fotoğraf ve 3B aynı kesitten çizilir (setViewOffset), Nokta fotoğrafla birlikte kayar.
+  const PAN = fotoAyar && fotoAyar.pan ? { cx: (fotoAyar.kirp || [0.5])[0], cy: fotoAyar.kirp ? fotoAyar.kirp[1] : (fotoAyar.cy || 0.5), z: fotoAyar.kirp ? fotoAyar.kirp[2] : (fotoAyar.z || 1), a: 1, ww: 1, wh: 1 } : null;
+  const panOran = () => (fotoDoku && fotoDoku.image ? fotoDoku.image.width / fotoDoku.image.height : fotoAyar.oran || 1.78);
+  function panUygula() {
+    const ia = panOran(), FW = 1000 * ia, FH = 1000; let z = Math.max(PAN.z, PAN.a / ia);
+    PAN.ww = PAN.a / ia / z; PAN.wh = 1 / z;
+    PAN.cx = Math.min(1 - PAN.ww / 2, Math.max(PAN.ww / 2, PAN.cx)); PAN.cy = Math.min(1 - PAN.wh / 2, Math.max(PAN.wh / 2, PAN.cy));
+    kam.aspect = ia; kam.setViewOffset(FW, FH, (PAN.cx - PAN.ww / 2) * FW, (PAN.cy - PAN.wh / 2) * FH, PAN.ww * FW, PAN.wh * FH); kam.updateProjectionMatrix();
+    if (fotoDoku) { fotoDoku.matrixAutoUpdate = true; fotoDoku.repeat.set(PAN.ww, PAN.wh); fotoDoku.offset.set(PAN.cx - PAN.ww / 2, 1 - PAN.cy - PAN.wh / 2); }
+  }
+  const kapla = () => { if (PAN) { panUygula(); return; } if (!fotoDoku || !fotoDoku.image) return; const a = kam.aspect, ia = fotoDoku.image.width / fotoDoku.image.height; fotoDoku.matrixAutoUpdate = true; let rx = 1, ry = 1, ox = 0, oy = 0; if (a > ia) { ry = ia / a; oy = (1 - ry) / 2; } else { rx = a / ia; ox = (1 - rx) / 2; }
     // kırpma (ana sayfadaki kare kart): fotoğraf da kamera da aynı dikdörtgene yakınlaşır, ölçek bozulmaz
     const kp = fotoAyar && fotoAyar.kirp; if (kp) { const [cx, cy, z] = kp; ox += rx * (cx - 0.5 / z); oy += ry * ((1 - cy) - 0.5 / z); rx /= z; ry /= z; }
     fotoDoku.repeat.set(rx, ry); fotoDoku.offset.set(ox, oy); };
-  const kirpKamera = () => { const kp = fotoAyar && fotoAyar.kirp; if (!kp) { kam.clearViewOffset(); return; } const [cx, cy, z] = kp, W = kam.aspect, H = 1; kam.setViewOffset(W * z, H * z, cx * W * z - W / 2, cy * H * z - H / 2, W, H); };
+  const kirpKamera = () => { if (PAN) { panUygula(); return; } const kp = fotoAyar && fotoAyar.kirp; if (!kp) { kam.clearViewOffset(); return; } const [cx, cy, z] = kp, W = kam.aspect, H = 1; kam.setViewOffset(W * z, H * z, cx * W * z - W / 2, cy * H * z - H / 2, W, H); };
   const sabit = new Set([zemin, iz, temas, ...MEKAN]);
   function cercevele(h) {
     if (fotoAyar) { const f = fotoAyar, yn = new THREE.Vector3(...(f.yon || sec.kamera || [1, 0.3, 0.6])).normalize(), hd = new THREE.Vector3(f.x || 0, f.h, 0); kam.position.copy(hd).addScaledVector(yn, f.d); kam.lookAt(hd); kirpKamera(); kam.updateProjectionMatrix(); return; }
@@ -619,5 +630,8 @@ export function sahneKur(tuval, temaAd, olcek, sec = {}) {
     }
     kam.position.copy(hedef).addScaledVector(yn, D); kam.lookAt(hedef); kam.updateProjectionMatrix();
   }
-  return { foto: !!fotoAyar, ciz(h, t) { ciz(h, t); r.render(s, kam); }, yuk(k) { sec.yuk = yukNo(k); }, cercevele, yer(x, z, don) { KG.position.set(x, 0, z); KG.rotation.set(0, don || 0, 0); }, boyut(w, hh) { r.setSize(w, hh, false); kam.aspect = w / hh; if (fotoAyar) kirpKamera(); kam.updateProjectionMatrix(); kapla(); }, kapat() { pm.dispose(); r.dispose(); r.forceContextLoss(); } };
+  return { foto: !!fotoAyar, ciz(h, t) { ciz(h, t); r.render(s, kam); }, yuk(k) { sec.yuk = yukNo(k); }, cercevele, yer(x, z, don) { KG.position.set(x, 0, z); KG.rotation.set(0, don || 0, 0); }, boyut(w, hh) { r.setSize(w, hh, false); kam.aspect = w / hh; if (PAN) PAN.a = w / hh; if (fotoAyar) kirpKamera(); kam.updateProjectionMatrix(); kapla(); },
+    // panorama: pencereyi kaydır (tam karede 0..1), Nokta'nın tam karedeki yeri, pencere bilgisi
+    pan: PAN ? (cx, cy) => { if (cx != null) PAN.cx = cx; if (cy != null) PAN.cy = cy; panUygula(); return PAN; } : null,
+    noktaKare() { if (!PAN) return null; const v = new THREE.Vector3(); temas.getWorldPosition(v); v.y = 0.55; v.project(kam); return [(PAN.cx - PAN.ww / 2) + (v.x + 1) / 2 * PAN.ww, (PAN.cy - PAN.wh / 2) + (1 - v.y) / 2 * PAN.wh]; }, kapat() { pm.dispose(); r.dispose(); r.forceContextLoss(); } };
 }

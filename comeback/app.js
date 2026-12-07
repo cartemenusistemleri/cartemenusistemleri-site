@@ -3702,7 +3702,7 @@
   let nkSoz = null;
   function noktaYukle() {
     if (nkSoz) return nkSoz;
-    nkSoz = import(new URL(NK_YOL + 'sahne.js?v=5', location.href.split('#')[0].replace(/[^/]*$/, '')).href).then((m) => { m.basla(); return m; });
+    nkSoz = import(new URL(NK_YOL + 'sahne.js?v=6', location.href.split('#')[0].replace(/[^/]*$/, '')).href).then((m) => { m.basla(); return m; });
     nkSoz.catch(() => { document.body.classList.add('nk-kapali'); });
     return nkSoz;
   }
