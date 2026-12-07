@@ -3567,3 +3567,8 @@ body.odak-tam .ust-cam{display:none}
 /* kobalt bir ton derin (Batu 8 Aralık 00:23: "kobaltı biraz koyulaştırsak mı, canlılığını azaltıp"): #2E4BFF → #2541E8; parıltılardaki kobalt ışık aynen kaldı */
 /* Nokta'nın salonu (8 Aralık): hareket değişirken eski kare üstte yumuşakça silinir */
 .hg.nk canvas.nk-iz{pointer-events:none;opacity:0;transition:opacity .55s cubic-bezier(.25,.7,.25,1);cursor:auto}
+/* 8 Aralık (Batu, B): seçili sekmenin simgesi dolar (ev, dambıl plakaları, kase, grafiğin altı); diğerleri çizgi */
+#nav svg .d,.cam-cubuk svg .d{transition:fill .28s cubic-bezier(.2,.7,.2,1)}
+#nav svg .alan,.cam-cubuk svg .alan{stroke:none;fill:currentColor;fill-opacity:0;transition:fill-opacity .28s cubic-bezier(.2,.7,.2,1)}
+#nav a[aria-current="page"] svg .d,.cam-cubuk .cubuk-aktif svg .d{fill:currentColor}
+#nav a[aria-current="page"] svg .alan,.cam-cubuk .cubuk-aktif svg .alan{fill-opacity:.3}

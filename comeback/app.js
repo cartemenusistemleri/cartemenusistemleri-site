@@ -4399,7 +4399,7 @@
   const B_IK = {
     kalori: '<path d="M12 3c.9 3 5 5.2 5 10a5 5 0 0 1-10 0c0-2.4 1.3-4 2.4-5 .3 1.6 1 2.6 2.1 3.1C11.4 8.6 11 6 12 3z"/>',
     takviye: '<rect x="4" y="9" width="16" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M9.2 8.6l5.6 7.8"/>',
-    catal: '<path d="M6 3v6a2 2 0 0 0 4 0V3M8 3v18"/><path d="M17 21V3c-2.2 1.4-3 4-3 7 0 1.7.9 3 3 3"/>',
+    catal: '<path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9.5 20h5"/><path d="M12 11.5c.2-3.2 2-5.4 5-6-.2 3-2 5.3-5 6"/><path d="M11.4 11.4C10.6 9 8.9 7.6 6.5 7.3c.2 2.1 1.3 3.5 3.2 4.1"/>', // 8 Aralık (Batu): beslenme simgesi kase (salata)
     tarti: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 10a3.5 3.5 0 0 1 7 0"/><path d="M12 10l1.5-1.8"/>',
     tabak: '<path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M8.5 4.5c.9.9.9 2 0 3M12 3.5c.9.9.9 2 0 3M15.5 4.5c.9.9.9 2 0 3"/>'
   };
@@ -5952,7 +5952,7 @@
     agirlik: '<path d="M5.25 8.75a1.5 1.5 0 0 1 3 0v6.5a1.5 1.5 0 0 1-3 0zM15.75 8.75a1.5 1.5 0 0 1 3 0v6.5a1.5 1.5 0 0 1-3 0zM2.75 10.5v3M21.25 10.5v3M8.25 12h7.5"/>',
     gorunum: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>',
     zil: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
-    catal: '<path d="M6 3v6a2 2 0 0 0 4 0V3M8 3v18"/><path d="M17 21V3c-2.2 1.4-3 4-3 7 0 1.7.9 3 3 3"/>',
+    catal: '<path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9.5 20h5"/><path d="M12 11.5c.2-3.2 2-5.4 5-6-.2 3-2 5.3-5 6"/><path d="M11.4 11.4C10.6 9 8.9 7.6 6.5 7.3c.2 2.1 1.3 3.5 3.2 4.1"/>', // 8 Aralık (Batu): beslenme simgesi kase (salata)
     ayar: '<circle cx="12" cy="12" r="2.6"/><path d="M12 3.5v2.2M12 18.3v2.2M4.6 7.75l1.9 1.1M17.5 15.15l1.9 1.1M4.6 16.25l1.9-1.1M17.5 8.85l1.9-1.1"/><circle cx="12" cy="12" r="6.3"/>',
     gelen: '<path d="M4 13l2.4-8h11.2L20 13v6H4z"/><path d="M4 13h4.6l1.3 2.6h4.2l1.3-2.6H20"/>',
     mola: '<circle cx="12" cy="12" r="8.5"/><path d="M10 9v6M14 9v6"/>',
