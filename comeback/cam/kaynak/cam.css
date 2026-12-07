@@ -89,7 +89,7 @@
 .cam-cubuk[hidden]{display:none}
 @media (max-width:1023px){body.cubuk-2 #nav{visibility:hidden!important}body.cubuk-2 .canli{display:none!important}body.cubuk-2.canli-var .app:not(.tam){padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}}
 @media (min-width:1024px){.cam-cubuk{display:none!important}}
-.cam-cubuk svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.cam-cubuk svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .cam-cubuk-sekme{color:#5F5D57}
 .cam-cubuk-sekme .cubuk-aktif{color:#2E4BFF;font-weight:700}
 .gece .cam-cubuk-sekme{color:#9C9A94}

@@ -1390,7 +1390,7 @@
         (y.ok && !y.atla ? asSatir('as-is', '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>', 'Düzelt', 'Kiloyu ya da tekrarı değiştir', ' data-is="od-set"' + ek) : '') +
         (y.ok && !y.atla ? '' : asSatir('as-is', '<path d="M5 5l7 7-7 7M13 5l7 7-7 7"/>', y.atla ? 'Atlamayı geri al' : 'Bu seti atla', y.atla ? 'Set yeniden sıraya girer' : 'Sayılmaz, sıradakine geçilir', ' data-is="set-atla"' + ek)) +
         (!y.ok && !y.atla && y.tur !== 'isinma' && takipSeviye() !== 'sade' ? asSatir('as-is', '<path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/>', 'Isınma seti yap', 'Hacme ve rekora sayılmaz', ' data-is="set-isinma"' + ek) : '') +
-        (y.tur === 'isinma' && !y.ok ? asSatir('as-is', '<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>', 'Çalışma seti yap', 'Hacme ve rekora sayılır', ' data-is="set-isinma"' + ek) : '') +
+        (y.tur === 'isinma' && !y.ok ? asSatir('as-is', '<path d="M5.25 8.75a1.5 1.5 0 0 1 3 0v6.5a1.5 1.5 0 0 1-3 0zM15.75 8.75a1.5 1.5 0 0 1 3 0v6.5a1.5 1.5 0 0 1-3 0zM2.75 10.5v3M21.25 10.5v3M8.25 12h7.5"/>', 'Çalışma seti yap', 'Hacme ve rekora sayılır', ' data-is="set-isinma"' + ek) : '') +
         (takipSeviye() === 'detayli' && y.tur !== 'isinma' ? asSatir('as-is', '<path d="M6 5h12M8 10h8M10 15h4M12 15v5"/>', 'Drop set ekle', 'Hemen ardından, kiloyu düşürerek', ' data-is="set-ekle" data-tur="drop" data-h="' + esc(a.h) + '"') : '') +
         asSatir('as-is', '<path d="M12 5v14M5 12h14"/>', 'Set ekle', 'Bu harekete bir set daha', ' data-is="set-ekle" data-tur="ek" data-h="' + esc(a.h) + '"') +
         (y.tur ? asSatir('as-is', '<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>', 'Seti sil', 'Sonradan eklenen set kaldırılır', ' data-is="set-sil" data-tutuldu="1"' + ek) : '') + '</div>' };
@@ -4200,7 +4200,7 @@
   // Görünüm: gunduz (hep açık) · antrenman (antrenmanda gece, varsayılan) · gece (hep siyah) · sistem (telefona göre)
   const TEMA = {
     gunduz: ['Gündüz', 'Her yerde açık renk, antrenmanda da.', '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>'],
-    antrenman: ['Antrenman', 'Antrenman sırasında siyah, gerisi açık renk.', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg>'],
+    antrenman: ['Antrenman', 'Antrenman sırasında siyah, gerisi açık renk.', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.25 8.75a1.5 1.5 0 0 1 3 0v6.5a1.5 1.5 0 0 1-3 0zM15.75 8.75a1.5 1.5 0 0 1 3 0v6.5a1.5 1.5 0 0 1-3 0zM2.75 10.5v3M21.25 10.5v3M8.25 12h7.5"/></svg>'],
     gece: ['Gece', 'Her yerde siyah. Gece salonda ve karanlıkta göz yormaz.', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'],
     sistem: ['Telefon', 'Telefonun gece modunu izler.', '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>']
   };
@@ -5717,19 +5717,15 @@
       if (g < 1) requestAnimationFrame(kare); else son();
     })(performance.now());
   }
+  // sessiz zafer (marka ilkesi: "konfeti yok, zafer sessiz yaşanır"): başlığın arkasında bir kez kobalt ışık yanar, altında ince bir çizgi çekilir; rekorda limon
   function kutla(rekor) {
-    if (azHareket) return; const c = document.createElement('canvas'); const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const W = window.innerWidth, H = window.innerHeight; c.width = W * dpr; c.height = H * dpr; c.className = 'kutlama'; c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c);
-    const x = c.getContext('2d'); x.scale(dpr, dpr);
-    const renk = rekor ? ['#2E4BFF', '#4A63FF', '#F3F1EC', '#D9F05A', '#D9F05A'] : ['#2E4BFF', '#4A63FF', '#F3F1EC', '#8EA0FF'];
-    const b = document.querySelector('.baslik'); const r0 = b ? b.getBoundingClientRect() : { left: W / 2 - 100, width: 200, top: 120, height: 40 };
-    const P = Array.from({ length: 70 }, () => ({ x: r0.left + Math.random() * r0.width, y: r0.top + r0.height * 0.6, vx: (Math.random() - 0.5) * 7, vy: -4 - Math.random() * 7, w: 5 + Math.random() * 6, h: 8 + Math.random() * 10, a: Math.random() * 6.3, va: (Math.random() - 0.5) * 0.3, r: renk[(Math.random() * renk.length) | 0] }));
-    const t0 = performance.now();
-    (function kare(t) {
-      const g = (t - t0) / 1000; x.clearRect(0, 0, W, H);
-      P.forEach((p) => { p.vy += 0.32; p.vx *= 0.985; p.x += p.vx; p.y += p.vy; p.a += p.va; x.save(); x.globalAlpha = Math.max(0, 1 - Math.max(0, g - 1.1) / 0.6); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.r; x.beginPath(); x.roundRect ? x.roundRect(-p.w / 2, -p.h / 2, p.w, p.h, 2) : x.rect(-p.w / 2, -p.h / 2, p.w, p.h); x.fill(); x.restore(); });
-      if (g < 1.7) requestAnimationFrame(kare); else c.remove();
-    })(t0);
+    if (azHareket) return; const b = document.querySelector('.baslik'); if (!b) return; const r = b.getBoundingClientRect();
+    const renk = rekor ? '#D9F05A' : '#5D75FF';
+    const isik = document.createElement('div'); isik.className = 'zafer-isik'; isik.setAttribute('aria-hidden', 'true');
+    const cap = Math.max(160, r.width * 0.9); isik.style.cssText = 'left:' + (r.left + r.width / 2 - cap / 2) + 'px;top:' + (r.top + r.height / 2 - cap * 0.35) + 'px;width:' + cap + 'px;height:' + (cap * 0.7) + 'px;background:radial-gradient(closest-side,' + renk + ',transparent)';
+    const ciz = document.createElement('div'); ciz.className = 'zafer-cizgi'; ciz.setAttribute('aria-hidden', 'true');
+    ciz.style.cssText = 'left:' + (r.left + 4) + 'px;top:' + (r.bottom + 2) + 'px;width:' + Math.min(r.width - 8, 220) + 'px;background:' + renk;
+    document.body.append(isik, ciz); setTimeout(() => { isik.remove(); ciz.remove(); }, 1800);
   }
   // dokunulan öğe küçük bir yayla yerine oturur
   function sicra(sec) { const e = document.querySelector(sec); if (e && e.animate && !azHareket) e.animate([{ transform: 'scale(.86)' }, { transform: 'scale(1.06)', offset: 0.6 }, { transform: 'scale(1)' }], { duration: 320, easing: 'cubic-bezier(.23,1,.32,1)' }); }
@@ -5949,7 +5945,7 @@
     kosul: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
     kisi: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
     ses: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 0 1 0 6"/>',
-    agirlik: '<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>',
+    agirlik: '<path d="M5.25 8.75a1.5 1.5 0 0 1 3 0v6.5a1.5 1.5 0 0 1-3 0zM15.75 8.75a1.5 1.5 0 0 1 3 0v6.5a1.5 1.5 0 0 1-3 0zM2.75 10.5v3M21.25 10.5v3M8.25 12h7.5"/>',
     gorunum: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>',
     zil: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
     catal: '<path d="M6 3v6a2 2 0 0 0 4 0V3M8 3v18"/><path d="M17 21V3c-2.2 1.4-3 4-3 7 0 1.7.9 3 3 3"/>',
@@ -6444,7 +6440,14 @@
     io.observe(kap);
     nsDur = () => { gor = false; cancelAnimationFrame(rf); io.disconnect(); };
   }
+  // üstte cam başlık (iOS'taki gibi): sayfanın büyük başlığı yukarı kayıp kaybolunca, ekranın tepesinde küçük cam başlık belirir
+  const ustCam = (() => { const u = document.createElement('div'); u.className = 'ust-cam'; u.setAttribute('aria-hidden', 'true'); u.innerHTML = '<span></span>'; document.body.appendChild(u); let ac0 = false, metin = '';
+    const g = () => { const b = document.querySelector('#app .baslik'); const ac = !!b && b.getBoundingClientRect().bottom < 6;
+      if (b && b.innerHTML !== metin) { metin = b.innerHTML; u.firstChild.innerHTML = metin; }
+      if (ac !== ac0) { ac0 = ac; u.classList.toggle('acik', ac); } };
+    addEventListener('scroll', g, { passive: true }); return g; })();
   function render() {
+    requestAnimationFrame(() => ustCam());
     try { fsBagla(); } catch (e) { /* besin önbelleği okunamadı; kayıt bozulmaz */ }
     const yol = (location.hash.slice(1) || '/').split('?')[0];
     const parca = yol.split('/').filter(Boolean);
@@ -8692,6 +8695,6 @@
   hesapYukle().then(render, render).then(kisayolIsle).then(() => { if (sgBagli()) sgEsitle(false); });
   // cam katmanı (7 Aralık, Liquid Glass UI, MIT; bkz. cam/OKU.md): alt çubuk merceği, büyük düğmeler, kaydırarak bitir. İlk çizimden sonra yüklenir.
   window.cbCam = { bitir() { if (!S.seans) return false; bitirOnay = true; EYLEM.bitir(); return !S.seans; }, bitirOlur() { return !!S.seans && Object.keys(S.seans.setler || {}).some((h) => (S.seans.setler[h] || []).some((x) => x.ok && !x.atla && x.tur !== 'isinma')); } };
-  setTimeout(() => { const kok = location.href.split('#')[0].replace(/[^/]*$/, ''); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = kok + 'cam/cam.css?v=11'; document.head.appendChild(l); import(kok + 'cam/cam.js?v=11').then((m) => m.basla()).catch(() => {}); }, 60);
+  setTimeout(() => { const kok = location.href.split('#')[0].replace(/[^/]*$/, ''); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = kok + 'cam/cam.css?v=12'; document.head.appendChild(l); import(kok + 'cam/cam.js?v=12').then((m) => m.basla()).catch(() => {}); }, 60);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && sgBagli()) sgEsitle(false); });
 })();

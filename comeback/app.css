@@ -3465,3 +3465,87 @@ body.gece .btn.cerceve[data-glass-host],body.gece .btn.cerceve[data-glass-ready]
 @media (prefers-reduced-transparency:reduce){html::before{display:none}}
 .ak-kart{box-shadow:inset 0 1px 0 rgba(255,255,255,.36),inset 0 0 0 1px rgba(255,255,255,.14),inset 0 -26px 50px -38px rgba(170,185,255,.6),0 22px 46px -22px rgba(46,75,255,.55)}
 .ak-kart::before{background:linear-gradient(140deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.05) 28%,rgba(255,255,255,0) 46%)}
+
+/* ===== Premium tipografi ve sakin hiyerarşi (Batu 7 Aralık 23:47: "yazı fontu, simgeler, antrenman kartları… premium olmamız için gerekenleri ekle")
+   Marka dersi (Nike): tek aile iki kipte. Marka sesi 900 yalnız logo, karşılama, rekor ve paylaşım kartlarında kalır.
+   Uygulama sesi sakin: sayfa başlığı 800, kart başlığı ~700, satır 600, gövde 400–450, büyük sayılar 600 ve sıkı. */
+b,strong{font-weight:650}
+.baslik{font-weight:800;letter-spacing:-.044em}
+.buyuk,.dev,.orta{font-weight:740}
+.buyuk.num,.dev.num,.orta.num{font-weight:600;letter-spacing:-.05em}
+.alan input,.alan select{font-weight:600;letter-spacing:-.03em}
+.btn{font-weight:650;letter-spacing:-.005em}
+.hap{font-weight:600}
+.k{font-weight:650}
+.ayar-satir b,.satir b,.mn-satir b{font-weight:620}
+.senin-sayilar b,.soz-sayi b,.olcu-izgara b,.pf-sayi b,.gc-sayilar b,.seans-saat b{font-weight:620;letter-spacing:-.04em}
+.pr-fiyat,.hs-ozet b,.ap-deger b,.krono-sure,.od-sayac-no,.dinlenme .sure{font-weight:620;letter-spacing:-.045em}
+.od-adim-in,.od-adim-d b{font-weight:640;letter-spacing:-.045em}
+.od-ad{font-weight:780;letter-spacing:-.04em}
+.koc-kart b,.od-gun b,.od-gun-ust b,.gc-tarih b,.gc-son-ad,.gc-ad,.pf-ad,.be-baslik,.pd-gunad,.rz-sayfa-ust h2{font-weight:760}
+/* başlık noktası koyu kartlarda açık kobalt (gecede siyah nokta kobalt üstünde kayboluyordu) */
+.t.kobalt .dev>span[style*="--koyu"],.t.koyu .dev>span[style*="--mavi-gece"],.t.kobalt .buyuk>span[style*="--koyu"],.t.kobalt .orta>span[style*="--koyu"]{color:#8E9DFF!important}
+
+/* seçili hap ve sekmeler tek dil: kobalt cam (siyah seçili haplar kalktı) */
+.yatay .hap[aria-pressed="true"],.hap.siyah[aria-pressed="true"],body.gece .yatay .hap[aria-pressed="true"],body.gece .hap.siyah[aria-pressed="true"]{background:linear-gradient(180deg,#5D75FF,#2E4BFF 60%,#2A43E6);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 7px rgba(10,20,120,.28),0 6px 16px -6px rgba(46,75,255,.6)}
+
+/* çerçeveli düğmeler: zemin rengini kartından alsın; sayfa zemininde gri cam yerine beyaz cam */
+.btn.cerceve{background:var(--kutu)}
+body.gece .btn.cerceve{background:#1C1C22}
+
+/* ana sayfa antrenman kartı: başlık biraz küçük ve ince, hareketler numaralı ve sakin */
+.ana-kutu .dev{font-size:clamp(36px,10.5vw,46px);font-weight:760;letter-spacing:-.048em;line-height:.95}
+.ana-kutu .bg-liste{counter-reset:bg;margin-top:6px}
+.ana-kutu .bg-liste li{counter-increment:bg;font-weight:520;min-height:38px;gap:14px}
+.ana-kutu .bg-liste li+li::before{left:36px;opacity:.12}
+.ana-kutu .bg-liste i{width:22px;height:auto;border-radius:0;box-shadow:none;opacity:.5;font-style:normal;font-size:11.5px;font-weight:650;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.ana-kutu .bg-liste i::before{content:counter(bg,decimal-leading-zero)}
+.ana-kutu .bg-liste .bg-daha i{border:0}
+.ana-kutu .bg-liste .bg-daha i::before{content:"+"}
+.ana-kutu .bg-liste .num{font-size:13px;font-weight:550;opacity:.62;letter-spacing:.01em}
+.ana-kutu .bg-liste .bg-daha{font-size:13.5px;opacity:.62}
+.ana-kutu .k.satir{opacity:.8}
+
+/* öğün ekleme arama kutusu: yazı kocaman ve kalın değil */
+#araQ{font-size:18px!important;font-weight:500!important;letter-spacing:-.01em!important}
+#araQ::placeholder{font-weight:450;opacity:.55}
+
+/* sessiz zafer (konfeti yerine): başlığın altında bir kez yanan ışık */
+.zafer-isik{position:fixed;pointer-events:none;z-index:40;border-radius:50%;filter:blur(28px);opacity:0;animation:zaferIsik 1.6s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes zaferIsik{0%{opacity:0;transform:scale(.4)}25%{opacity:.9}100%{opacity:0;transform:scale(1.5)}}
+.zafer-cizgi{position:fixed;pointer-events:none;z-index:40;height:3px;border-radius:3px;transform-origin:left center;animation:zaferCizgi 1.4s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes zaferCizgi{0%{transform:scaleX(0);opacity:1}55%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+/* simgeler: tek çizgi kalınlığı, daha ince ve zarif (2,2–2,6 karışıklığı yerine) */
+.btn svg,.ikon-btn svg,.degis-btn svg,.din-cip svg,.sil svg{stroke-width:2}
+.tik svg{stroke-width:2.2}
+.nav a svg{stroke-width:1.75}
+
+/* antrenman ekranı: artı/eksi ve set kutuları cam; sayı kutusu ince kenarlı */
+.od-adim-btn{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.7));box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(17,17,20,.06),0 4px 12px -6px rgba(17,17,20,.22);font-weight:500}
+body.gece .od-adim-btn,.odak-tam .od-adim-btn{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.05));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.07),0 6px 16px -8px rgba(0,0,0,.7)}
+.od-adim-btn:active,body.gece .od-adim-btn:active{background:linear-gradient(180deg,#5D75FF,#2E4BFF);color:#fff}
+.od-set{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.62));box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(17,17,20,.05)}
+body.gece .od-set,.odak-tam .od-set{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.06)}
+.od-set.ok,body.gece .od-set.ok,.odak-tam .od-set.ok{background:linear-gradient(180deg,#5D75FF,#2E4BFF 60%,#2A43E6);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 14px -6px rgba(46,75,255,.6)}
+.od-set.su,body.gece .od-set.su,.odak-tam .od-set.su{box-shadow:inset 0 0 0 1.5px #5D75FF,inset 0 1px 0 rgba(255,255,255,.14)}
+body.gece .od-adim{background:rgba(255,255,255,.045);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(255,255,255,.05)}
+/* kalori kartındaki "Öğün ekle": düz kobalt blok yerine kobalt cam (parıltı + iç ışık) */
+.bes-foto{background:linear-gradient(140deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 42%),radial-gradient(90% 70% at 100% 0%,#6E85FF,rgba(46,75,255,0) 70%),linear-gradient(180deg,#3A57FF,#2A43E6)!important;box-shadow:inset 1px 0 0 rgba(255,255,255,.25),inset 0 1px 0 rgba(255,255,255,.3)}
+/* kayıt: şifre gücü çubuğu, adım grafiğindeki aynı adlı sınıfla çakışıp kutuyu 200 px şişiriyordu */
+.sifre-guc .sg-cubuk{height:auto;grid-template-columns:repeat(4,1fr);gap:4px;align-items:stretch}
+.sifre-guc .sg-cubuk i{height:4px;min-height:0;border-radius:2px;background:var(--zemin);width:auto}
+/* menü simge kutuları ve profil harfi: cam */
+.mn-ik{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(236,236,232,.8));box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(17,17,20,.06),0 3px 8px -5px rgba(17,17,20,.25)}
+body.gece .mn-ik{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.06)}
+.mn-ik svg{stroke-width:1.75}
+.ust-profil .av:not(:has(img)){background:linear-gradient(140deg,rgba(255,255,255,.28),rgba(255,255,255,0) 45%),linear-gradient(180deg,#4E68FF,#2A43E6)}
+
+/* üstte cam başlık: büyük başlık kaydırınca kaybolur, yerine küçük cam başlık gelir */
+.ust-cam{position:fixed;left:0;right:0;top:0;z-index:29;height:calc(46px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transform:translateY(-8px);transition:opacity .22s ease,transform .32s cubic-bezier(.22,1,.36,1);background:linear-gradient(180deg,rgba(236,236,232,.86),rgba(236,236,232,.66));-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:0 1px 0 rgba(17,17,20,.06)}
+.ust-cam.acik{opacity:1;transform:none}
+.ust-cam span{font-size:16px;font-weight:720;letter-spacing:-.02em;color:var(--murekkep);max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ust-cam span *{font-size:inherit!important;font-weight:inherit!important;letter-spacing:inherit!important}
+body.gece .ust-cam{background:linear-gradient(180deg,rgba(0,0,0,.8),rgba(0,0,0,.56));box-shadow:0 1px 0 rgba(255,255,255,.07)}
+body.odak-tam .ust-cam{display:none}
+@media (min-width:1024px){.ust-cam{display:none}}
+@media (prefers-reduced-motion:reduce){.ust-cam{transition:opacity .15s linear;transform:none}}
