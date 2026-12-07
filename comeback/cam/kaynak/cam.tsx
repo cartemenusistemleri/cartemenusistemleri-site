@@ -12,7 +12,7 @@ import { GlassToaster, toast as camToast } from './components/liquid-glass/glass
 import { Switch } from './components/liquid-glass/controls/Switch'
 import './cam.css'
 
-declare global { interface Window { cbCam?: { bitir?: () => boolean; bitirOlur?: () => boolean; toast?: (m: string, geri?: { label: string; onAction: () => void }) => void } } }
+declare global { interface Window { cbCam?: { sweep?: (el: Element, change: () => void) => void; bitir?: () => boolean; bitirOlur?: () => boolean; toast?: (m: string, geri?: { label: string; onAction: () => void }) => void } } }
 
 const kokler = new Map<Element, Root>()
 const ciz = (yer: Element, el: ReactElement) => { let r = kokler.get(yer); if (!r) { r = createRoot(yer); kokler.set(yer, r) } r.render(el) }
@@ -75,7 +75,7 @@ function bitirGiydir(b: HTMLButtonElement) {
 function kartGiydir(k: HTMLElement) {
   if (k.dataset.camKok) return
   const ic = k.innerHTML; k.dataset.camKok = 'kart'; k.innerHTML = ''
-  ciz(k, <GlassCard live className="cam-kart-ic rounded-[20px]"><span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: ic }} /></GlassCard>)
+  ciz(k, <GlassCard live={k.dataset.camKart === 'canli'} className="cam-kart-ic rounded-[20px]"><span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: ic }} /></GlassCard>)
 }
 
 // 5) bildirim: kitin cam bildirimi, altta ve alt çubuğun üstünde (kural: üstten bildirim yok)
@@ -168,7 +168,9 @@ function tara(kok: ParentNode) {
 }
 
 export function basla() {
-  window.cbCam = Object.assign(window.cbCam || {}, { toast: bildir })
+  // büyük geçiş (Turn): sayfa kobalt bir dalgayla döner, değişiklik dalganın altında olur
+  const sweep = (el: Element, change: () => void) => { import('./components/liquid-glass/glass-sweep').then(({ sweepPage, sweepFrom }) => { let oldu = false; try { oldu = sweepPage({ ...sweepFrom(el, 'center'), work: Promise.resolve(), change, colors: ['#0D0F22', '#2E4BFF', '#7A8EFF', '#E8ECFF'] }) } catch (e) { oldu = false } if (!oldu) change() }).catch(() => change()) }
+  window.cbCam = Object.assign(window.cbCam || {}, { toast: bildir, sweep })
   navGiydir(); tara(document)
   const nav = document.getElementById('nav')
   if (nav) { new MutationObserver(navGiydir).observe(nav, { attributes: true, attributeFilter: ['aria-current'], subtree: true }); new MutationObserver(navGiydir).observe(nav, { childList: true }) }

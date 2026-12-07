@@ -580,7 +580,7 @@
     const fig = (x) => '<img src="img/aile/' + x[0] + '.webp" alt="" decoding="async" style="' + x[1] + '">';
     // Batu (7 Aralık): "COMEBACK. logosunun altından her dilde geri dönüş anlamına gelen kelimeler geçsin"; kelimeler kitin buzlu cam kartının arkasından akar
     const satir = (l, ters) => '<div class="kr-akis' + (ters ? ' ters' : '') + '"><div>' + l.concat(l).map((x) => '<span lang="' + x[0] + '"' + (x[0] === 'tr' ? ' class="tr"' : '') + '>' + x[1] + '</span>').join('') + '</div></div>';
-    const gorsel = '<div class="kr-ai" aria-hidden="true"><div class="kr-bant">' + satir(KR_AKIS.slice(0, 8)) + satir(KR_AKIS.slice(8), 1) + satir(KR_AKIS.slice(4, 12)) + '<div class="kr-cam" data-cam-kart><span class="kr-cam-logo">COMEBACK<i>.</i></span></div></div>' +
+    const gorsel = '<div class="kr-ai" aria-hidden="true"><div class="kr-bant">' + satir(KR_AKIS.slice(0, 8)) + satir(KR_AKIS.slice(8), 1) + satir(KR_AKIS.slice(4, 12)) + '<div class="kr-cam" data-cam-kart="canli"><span class="kr-cam-logo">COMEBACK<i>.</i></span></div></div>' +
       '<div class="kr-ai-a">' + KR_ARKA.map(fig).join('') + '</div><div class="kr-ai-o">' + KR_ON.map(fig).join('') + '</div></div>';
     const basvuruVar = S.basvuru && !hesap && !cevrimdisi;
     return '<div class="kr"><header class="ust kr-ust">' + logo + '</header>' + gorsel +
@@ -2172,7 +2172,7 @@
     // Batu (7 Aralık): yatay çubuk yerine küçük kare; Nokta odasında, adı ve seviyesi cam kartta. Yanında haftanın kartı.
     const st = esc(JSON.stringify(Object.assign({}, nkStil() || {}, { foto: { kirp: [0.5, 0.57, 1.8] } })));
     return '<a class="t nk-bugun nk-kare" href="#/nokta" aria-label="' + esc(S.nokta.ad || 'Nokta') + ', seviye ' + nkSeviye() + '"><figure class="hg nk nk-oda nk-kare-oda" data-nk="otur" data-nk-mekan="' + esc(S.nokta.mekan || 'salon') + '" data-nk-ifade="mutlu" data-nk-stil="' + st + '" aria-hidden="true"></figure>' +
-      '<div class="nk-cam" data-cam-kart><span class="k">' + esc(S.nokta.ad || 'Nokta') + '</span><b class="num">Seviye ' + nkSeviye() + '</b></div></a>' +
+      '<div class="nk-cam" data-cam-kart="canli"><span class="k">' + esc(S.nokta.ad || 'Nokta') + '</span><b class="num">Seviye ' + nkSeviye() + '</b></div></a>' +
       haftaKutu(false);
   }
   function nkKazanildi(kosul, rz) {
@@ -4690,7 +4690,7 @@
     const gel = Object.keys(S.ilk || {}).filter((h) => S.rekor[h] && D.HAREKET[h] && e1rm(S.rekor[h].kg, S.rekor[h].tekrar) > e1rm(S.ilk[h].kg, S.ilk[h].tekrar) + 0.01)
       .sort((a, b) => (e1rm(S.rekor[b].kg, S.rekor[b].tekrar) - e1rm(S.ilk[b].kg, S.ilk[b].tekrar)) - (e1rm(S.rekor[a].kg, S.rekor[a].tekrar) - e1rm(S.ilk[a].kg, S.ilk[a].tekrar))).slice(0, 3);
     return '<div class="t koyu genis senin"><span class="k">Senin COMEBACK’in</span><span class="orta">' + esc(ilkYazi) + ' beri<span style="color:var(--mavi-gece)">.</span></span>' +
-      '<div class="senin-sayilar num"><span><b>' + tg.length + '</b>antrenman</span><span><b>' + sayi(set) + '</b>set</span><span><b>' + (dk >= 120 ? sayi(dk / 60, 1) : dk) + '</b>' + (dk >= 120 ? 'saat' : 'dk') + '</span></div>' +
+      '<div class="senin-sayilar num"><span class="senin-say"><b>' + tg.length + '</b>antrenman</span><span class="senin-say"><b>' + sayi(set) + '</b>set</span><span class="senin-say"><b>' + (dk >= 120 ? sayi(dk / 60, 1) : dk) + '</b>' + (dk >= 120 ? 'saat' : 'dk') + '</span></div>' +
       (gel.length ? '<div class="senin-liste">' + gel.map((h) => '<div><span>' + esc(D.HAREKET[h].ad) + '</span><b class="num">' + sayi(S.ilk[h].kg, 1) + ' → ' + sayi(S.rekor[h].kg, 1) + ' kg</b></div>').join('') + '</div>' : '') +
       '<span class="senin-son">Kimse görmedi. Sen yaptın.</span></div>';
   }
@@ -8465,7 +8465,7 @@
       if (!eskiOzel) S.program = bosOzelProgram(p.gun);
       kaydet(true); ptaslak = null;
       if (yazan === 'anlat' && String(v.anlat || '').trim().length >= 8) { pAnlat = String(v.anlat).trim(); git('#/program'); setTimeout(programKur, 50); return; }
-      git('#/program'); return;
+      { const tus = f.querySelector('[type="submit"]') || f; if (window.cbCam && window.cbCam.sweep) window.cbCam.sweep(tus, () => git('#/program')); else git('#/program'); } return; // Batu (7 Aralık): programın hazır; sayfa kobalt dalgayla döner (sweep)
     }
     S.program = programOlustur(p);
     kaydet(true); git('#/plan');
@@ -8663,6 +8663,6 @@
   hesapYukle().then(render, render).then(kisayolIsle).then(() => { if (sgBagli()) sgEsitle(false); });
   // cam katmanı (7 Aralık, Liquid Glass UI, MIT; bkz. cam/OKU.md): alt çubuk merceği, büyük düğmeler, kaydırarak bitir. İlk çizimden sonra yüklenir.
   window.cbCam = { bitir() { if (!S.seans) return false; bitirOnay = true; EYLEM.bitir(); return !S.seans; }, bitirOlur() { return !!S.seans && Object.keys(S.seans.setler || {}).some((h) => (S.seans.setler[h] || []).some((x) => x.ok && !x.atla && x.tur !== 'isinma')); } };
-  setTimeout(() => { const kok = location.href.split('#')[0].replace(/[^/]*$/, ''); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = kok + 'cam/cam.css?v=5'; document.head.appendChild(l); import(kok + 'cam/cam.js?v=5').then((m) => m.basla()).catch(() => {}); }, 60);
+  setTimeout(() => { const kok = location.href.split('#')[0].replace(/[^/]*$/, ''); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = kok + 'cam/cam.css?v=6'; document.head.appendChild(l); import(kok + 'cam/cam.js?v=6').then((m) => m.basla()).catch(() => {}); }, 60);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && sgBagli()) sgEsitle(false); });
 })();

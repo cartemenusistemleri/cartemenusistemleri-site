@@ -11556,7 +11556,7 @@ function Ni(e) {
 	if (e.dataset.camKok) return;
 	let t = e.innerHTML;
 	e.dataset.camKok = "kart", e.innerHTML = "", Di(e, /* @__PURE__ */ (0, B.jsx)(Wn, {
-		live: !0,
+		live: e.dataset.camKart === "canli",
 		className: "cam-kart-ic rounded-[20px]",
 		children: /* @__PURE__ */ (0, B.jsx)("span", {
 			style: { display: "contents" },
@@ -11678,7 +11678,30 @@ function Gi(e) {
 	Wi(e, ".ara-kap").forEach(Hi), Wi(e, ".od-seg[role=\"tablist\"], .pr-seg[role=\"radiogroup\"], [data-cam-seg]").forEach(Ui), Wi(e, "select").forEach(Ri), Wi(e, "input[type=\"checkbox\"]").forEach(zi), Wi(e, "button[data-act*=\"kaydet\"]").filter(Bi).forEach(Vi), Wi(e, ".anahtar").forEach(Li), Wi(e, "[data-cam-kart]").forEach(Ni), Wi(e, "button[data-act=\"bitir\"]").forEach(Mi), Wi(e, "button.buyuk-btn, button.btn.ana, button.btn.siyah, button.btn.beyaz").forEach(Ai);
 }
 function Ki() {
-	window.cbCam = Object.assign(window.cbCam || {}, { toast: Fi }), ki(), Gi(document);
+	window.cbCam = Object.assign(window.cbCam || {}, {
+		toast: Fi,
+		sweep: (e, t) => {
+			import("./glass-sweep-DK0crzR9.js").then(({ sweepPage: n, sweepFrom: r }) => {
+				let i = !1;
+				try {
+					i = n({
+						...r(e, "center"),
+						work: Promise.resolve(),
+						change: t,
+						colors: [
+							"#0D0F22",
+							"#2E4BFF",
+							"#7A8EFF",
+							"#E8ECFF"
+						]
+					});
+				} catch {
+					i = !1;
+				}
+				i || t();
+			}).catch(() => t());
+		}
+	}), ki(), Gi(document);
 	let e = document.getElementById("nav");
 	e && (new MutationObserver(ki).observe(e, {
 		attributes: !0,
