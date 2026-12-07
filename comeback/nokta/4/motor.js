@@ -483,7 +483,7 @@ export function sahneKur(tuval, temaAd, olcek, sec = {}) {
     // yazi: makine gövdesinde küçük "COMEBACK." yazısı. { c: [x, y, z], w: genişlik, yon: 'z' | '-z' | 'x' | '-x' (baktığı yön), egim: derece }
     yazi: havuz(() => { const m = yaziYap(!gece, 1); KG.add(m); return { kur(q) { m.position.set(q.c[0], q.c[1], q.c[2] || 0); m.scale.setScalar(q.w || 0.16); m.rotation.set(0, q.yon === '-z' ? Math.PI : q.yon === 'x' ? Math.PI / 2 : q.yon === '-x' ? -Math.PI / 2 : 0, rad(q.egim || 0)); m.visible = true; }, gor(v) { m.visible = v; } }; })
   };
-  ebeveyn = s; // bundan sonra oluşanlar (ped, direk, ip) sahnede durur
+  ebeveyn = KG; // bundan sonra oluşanlar (ped, direk, ip) kökte durur (8 Aralık: salonda kökle birlikte taşınsın diye; kök normalde yerinde)
   E.top.scale.setScalar(0.09);
 
   // Yığının yüksekliği. Tarif 'surucu' verirse: nokta ise dinlenme yerinden (döngünün başı) uzaklığı, sayı ise döngüdeki en küçük değerinden farkı.
