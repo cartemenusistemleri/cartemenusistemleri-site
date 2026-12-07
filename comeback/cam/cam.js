@@ -10774,7 +10774,7 @@ function br(e) {
 		onChange: () => {},
 		label: "",
 		size: "sm",
-		color: "#2E4BFF"
+		color: "#2541E8"
 	}));
 	a(), t && new MutationObserver(() => {
 		e.isConnected && e.contains(i) && a();
@@ -10816,7 +10816,7 @@ function Sr(e) {
 		onChange: () => {},
 		label: "",
 		size: "sm",
-		color: "#2E4BFF",
+		color: "#2541E8",
 		disabled: e.disabled
 	})));
 	e.addEventListener("change", r), r();
@@ -10945,19 +10945,24 @@ function jr() {
 }
 function Mr(e) {
 	jr();
-	let t = e.dataset.in === "kg", n = parseFloat((e.value || e.placeholder || "0").replace(",", ".")) || (t ? 20 : 8), r = t ? n >= 40 ? 2.5 : 1.25 : 1, i = [];
-	for (let e = -6; e <= 6; e++) {
-		let t = Math.round((n + e * r) * 100) / 100;
-		t > 0 && i.push(t);
+	let t = e.dataset.in === "kg", n = parseFloat((e.value || e.placeholder || "0").replace(",", ".")) || (t ? 20 : 8), r = [];
+	if (t) {
+		let e = Math.max(.5, Math.floor((n - 40) * 2) / 2), t = Math.max(e + 60, Math.ceil((n + 40) * 2) / 2);
+		for (let n = e; n <= t + 1e-9; n += .5) r.push(Math.round(n * 10) / 10);
+		r.some((e) => Math.abs(e - n) < 1e-9) || (r.push(n), r.sort((e, t) => e - t));
+	} else {
+		let e = Math.max(30, n + 15);
+		for (let t = 1; t <= e; t++) r.push(t);
+		r.includes(n) || (r.push(n), r.sort((e, t) => e - t));
 	}
-	let a = (e) => t ? String(e).replace(".", ",") : String(e), o = document.createElement("div");
-	o.className = "cam-secici", o.setAttribute("role", "radiogroup"), o.setAttribute("aria-label", t ? "Kilo seç" : "Tekrar seç"), o.dataset.camSeg = "", o.innerHTML = i.map((e) => "<button type=\"button\" role=\"radio\" aria-checked=\"" + (e === n) + "\" data-v=\"" + e + "\">" + a(e) + (t ? "<small>kg</small>" : "") + "</button>").join(""), document.body.appendChild(o), Ar = o;
-	let s = e.getBoundingClientRect();
-	o.style.top = Math.max(12, s.top - 76) + "px", Er(o);
-	let c = o.querySelector("[aria-checked=\"true\"]");
-	c && (o.scrollLeft = c.offsetLeft - o.clientWidth / 2 + c.offsetWidth / 2), o.addEventListener("click", (t) => {
+	let i = (e) => t ? String(e).replace(".", ",") : String(e), a = document.createElement("div");
+	a.className = "cam-secici", a.setAttribute("role", "radiogroup"), a.setAttribute("aria-label", t ? "Kilo seç" : "Tekrar seç"), a.dataset.camSeg = "", a.innerHTML = r.map((e) => "<button type=\"button\" role=\"radio\" aria-checked=\"" + (e === n) + "\" data-v=\"" + e + "\">" + i(e) + (t ? "<small>kg</small>" : "") + "</button>").join(""), document.body.appendChild(a), Ar = a;
+	let o = e.getBoundingClientRect();
+	a.style.top = Math.max(12, o.top - 76) + "px", Er(a);
+	let s = a.querySelector("[aria-checked=\"true\"]");
+	s && (a.scrollLeft = s.offsetLeft - a.clientWidth / 2 + s.offsetWidth / 2), a.addEventListener("click", (t) => {
 		let n = t.target.closest("[data-v]");
-		n && (o.querySelectorAll("[role=\"radio\"]").forEach((e) => e.setAttribute("aria-checked", String(e === n))), e.value = a(+n.dataset.v), e.dispatchEvent(new Event("input", { bubbles: !0 })), setTimeout(() => {
+		n && (a.querySelectorAll("[role=\"radio\"]").forEach((e) => e.setAttribute("aria-checked", String(e === n))), e.value = i(+n.dataset.v), e.dispatchEvent(new Event("input", { bubbles: !0 })), setTimeout(() => {
 			jr(), e.dispatchEvent(new Event("change", { bubbles: !0 }));
 		}, 420));
 	});
@@ -11137,7 +11142,7 @@ function Ir() {
 					})
 				}) : /* @__PURE__ */ (0, M.jsxs)(a, { children: [/* @__PURE__ */ (0, M.jsx)(r, {
 					size: "lg",
-					className: "bg-[#2E4BFF] text-white",
+					className: "bg-[#2541E8] text-white",
 					children: /* @__PURE__ */ (0, M.jsx)(o, {
 						asChild: !0,
 						children: /* @__PURE__ */ (0, M.jsx)(i, {

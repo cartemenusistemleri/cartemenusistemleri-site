@@ -54,7 +54,7 @@
 .cam-seg>[aria-selected=true],.cam-seg>[aria-checked=true]{background:transparent!important;box-shadow:none!important}
 .cam-vurgu-seg{position:absolute;inset:0;border-radius:inherit;background:var(--kutu,#fff);box-shadow:0 1px 2px rgba(0,0,0,.08);z-index:-1}
 .pr-seg.cam-seg::before{display:none}
-.pr-seg.cam-seg .cam-vurgu-seg{background:var(--kobalt,#2E4BFF)}
+.pr-seg.cam-seg .cam-vurgu-seg{background:var(--kobalt,#2541E8)}
 [data-glass-moving] .cam-vurgu-seg{opacity:0}
 .cam-uc{display:contents}
 .cam-uc-oge{display:inline-flex;align-items:center;gap:10px}
@@ -91,13 +91,13 @@
 @media (min-width:1024px){.cam-cubuk{display:none!important}}
 .cam-cubuk svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .cam-cubuk-sekme{color:#5F5D57}
-.cam-cubuk-sekme .cubuk-aktif{color:#2E4BFF;font-weight:700}
+.cam-cubuk-sekme .cubuk-aktif{color:#2541E8;font-weight:700}
 .gece .cam-cubuk-sekme{color:#9C9A94}
 .gece .cam-cubuk-sekme .cubuk-aktif{color:#8094FF}
 .cam-cubuk-canli .cubuk-halka{width:24px;height:24px}
 .cubuk-halka circle{fill:none;stroke-width:4}
 .cubuk-halka .iz{stroke:rgba(46,75,255,.18)}
-.cubuk-halka .dolu{stroke:#2E4BFF;stroke-linecap:round}
+.cubuk-halka .dolu{stroke:#2541E8;stroke-linecap:round}
 .cubuk-sure{font-weight:800;font-size:16px;color:#16161A;font-variant-numeric:tabular-nums;margin-left:6px}
 .gece .cubuk-sure{color:#fff}
 .cam-cubuk-menu svg{width:20px;height:20px}

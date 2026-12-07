@@ -83,7 +83,7 @@ function anahtarGiydir(sp: HTMLElement) {
   if (!kap) { kap = document.createElement('span'); kap.className = 'cam-anahtar-kap cam-kok'; if (key) anahtarlar.set(key, kap) }
   sp.appendChild(kap)
   const k2 = kap
-  const ciz2 = () => ciz(k2, <Switch checked={!!btn && (btn.getAttribute('aria-pressed') === 'true' || btn.getAttribute('aria-checked') === 'true')} onChange={() => {}} label="" size="sm" color="#2E4BFF" />)
+  const ciz2 = () => ciz(k2, <Switch checked={!!btn && (btn.getAttribute('aria-pressed') === 'true' || btn.getAttribute('aria-checked') === 'true')} onChange={() => {}} label="" size="sm" color="#2541E8" />)
   ciz2(); void on
   if (btn) new MutationObserver(() => { if (sp.isConnected && sp.contains(k2)) ciz2() }).observe(btn, { attributes: true, attributeFilter: ['aria-pressed', 'aria-checked'] })
 }
@@ -106,7 +106,7 @@ function kutuGiydir(inp: HTMLInputElement) {
   const kap = document.createElement('span'); kap.className = 'cam-kutu'; inp.before(kap); kap.appendChild(inp)
   const yer = document.createElement('span'); yer.className = 'cam-kutu-ic cam-kok'; yer.setAttribute('aria-hidden', 'true'); kap.prepend(yer)
   inp.classList.add('cam-kutu-in')
-  const yaz = () => import('./components/liquid-glass/controls/Checkbox').then(({ Checkbox }) => ciz(yer, <Checkbox checked={inp.checked} onChange={() => {}} label="" size="sm" color="#2E4BFF" disabled={inp.disabled} />))
+  const yaz = () => import('./components/liquid-glass/controls/Checkbox').then(({ Checkbox }) => ciz(yer, <Checkbox checked={inp.checked} onChange={() => {}} label="" size="sm" color="#2541E8" disabled={inp.disabled} />))
   inp.addEventListener('change', yaz); yaz()
 }
 
@@ -183,8 +183,10 @@ function seciciKapat() { const s = secici; if (!s) return; secici = null; s.clas
 function seciciAc(inp: HTMLInputElement) {
   seciciKapat()
   const kg = inp.dataset.in === 'kg'; const v0 = parseFloat((inp.value || inp.placeholder || '0').replace(',', '.')) || (kg ? 20 : 8)
-  const adim = kg ? (v0 >= 40 ? 2.5 : 1.25) : 1; const l: number[] = []
-  for (let i = -6; i <= 6; i++) { const v = Math.round((v0 + i * adim) * 100) / 100; if (v > 0) l.push(v) }
+  // Batu (8 Aralık): "her kiloyu koyalım, buçuklu olarak da": kg 0,5'er adımla geniş aralık; tekrar 1'den
+  const l: number[] = []
+  if (kg) { const alt = Math.max(0.5, Math.floor((v0 - 40) * 2) / 2), ust = Math.max(alt + 60, Math.ceil((v0 + 40) * 2) / 2); for (let v = alt; v <= ust + 1e-9; v += 0.5) l.push(Math.round(v * 10) / 10); if (!l.some((x) => Math.abs(x - v0) < 1e-9)) { l.push(v0); l.sort((a, b) => a - b) } }
+  else { const ust = Math.max(30, v0 + 15); for (let v = 1; v <= ust; v++) l.push(v); if (!l.includes(v0)) { l.push(v0); l.sort((a, b) => a - b) } }
   const yaz = (v: number) => (kg ? String(v).replace('.', ',') : String(v))
   const k = document.createElement('div'); k.className = 'cam-secici'; k.setAttribute('role', 'radiogroup'); k.setAttribute('aria-label', kg ? 'Kilo seç' : 'Tekrar seç'); k.dataset.camSeg = ''
   k.innerHTML = l.map((v) => '<button type="button" role="radio" aria-checked="' + (v === v0) + '" data-v="' + v + '">' + yaz(v) + (kg ? '<small>kg</small>' : '') + '</button>').join('')
@@ -276,7 +278,7 @@ function cubukKur() {
           </GlassButtonGroup>
         ) : (
           <GlassMenu>
-            <GlassButtonGroup size="lg" className="bg-[#2E4BFF] text-white">
+            <GlassButtonGroup size="lg" className="bg-[#2541E8] text-white">
               <GlassMenuTrigger asChild><GlassButtonGroupItem aria-label="Hızlı ekle" className="px-0">{svg('M12 5v14M5 12h14')}</GlassButtonGroupItem></GlassMenuTrigger>
             </GlassButtonGroup>
             <GlassMenuContent side="top" align="end" className="cam-cubuk-menu">
