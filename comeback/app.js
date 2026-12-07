@@ -4397,11 +4397,12 @@
   // beslenme özeti: tek kart, halka + kalan + üç makro
   // beslenme kutularının başındaki küçük simgeler
   const B_IK = {
-    kalori: '<path d="M12 3c.9 3 5 5.2 5 10a5 5 0 0 1-10 0c0-2.4 1.3-4 2.4-5 .3 1.6 1 2.6 2.1 3.1C11.4 8.6 11 6 12 3z"/>',
-    takviye: '<rect x="4" y="9" width="16" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M9.2 8.6l5.6 7.8"/>',
-    catal: '<path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9.5 20h5"/><path d="M12 11.5c.2-3.2 2-5.4 5-6-.2 3-2 5.3-5 6"/><path d="M11.4 11.4C10.6 9 8.9 7.6 6.5 7.3c.2 2.1 1.3 3.5 3.2 4.1"/>', // 8 Aralık (Batu): beslenme simgesi kase (salata)
-    tarti: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 10a3.5 3.5 0 0 1 7 0"/><path d="M12 10l1.5-1.8"/>',
-    tabak: '<path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M8.5 4.5c.9.9.9 2 0 3M12 3.5c.9.9.9 2 0 3M15.5 4.5c.9.9.9 2 0 3"/>'
+    // 8 Aralık (Batu: "tek aile olarak yeniden çiz"): 24 ızgara, 1,8–1,9 çizgi, yuvarlak uç ve köşe (2,5), aynı optik boy
+    kalori: '<path d="M12 3.3c.6 2.6 5.2 4.9 5.2 10.1a5.2 5.2 0 0 1-10.4 0c0-2.5 1.3-4.2 2.5-5.2.2 1.6 1 2.7 2.1 3.2-.3-2.8-.4-5.6.6-8.1z"/>',
+    takviye: '<rect x="2.9" y="8.6" width="18.2" height="6.8" rx="3.4" transform="rotate(-45 12 12)"/><path d="M9.6 9.6l4.8 4.8"/>',
+    catal: '<path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9.5 20h5"/><path d="M12 11.5c.2-3.2 2-5.4 5-6-.2 3-2 5.3-5 6"/><path d="M11.4 11.4C10.6 9 8.9 7.6 6.5 7.3c.2 2.1 1.3 3.5 3.2 4.1"/>',
+    tarti: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M8 10.2a5 5 0 0 1 8 0"/><path d="M12 10.6l1.6-2.4"/>',
+    tabak: '<path d="M4 12.5h16a8 8 0 0 1-16 0z" transform="translate(0 -1)"/><path d="M9.5 20h5"/><path d="M9 3.6c-.9 1 .9 2 0 3.1M12 3.3c-.9 1 .9 2 0 3.1M15 3.6c-.9 1 .9 2 0 3.1"/>'
   };
   const bIk = (k) => '<span class="b-ik" aria-hidden="true"><svg viewBox="0 0 24 24">' + B_IK[k] + '</svg></span>';
   // su bardağı: günün suyu kadar dolu; her bardak eklenince ağzına kadar dolar, sonra yerine iner
@@ -5929,35 +5930,36 @@
 
   // Menü (sağ üstteki profil resminden) — uygulamanın her köşesine buradan gidilir
   const MIK = {
-    kamera: '<path d="M4 8.5h3l1.6-2.2h6.8L17 8.5h3v10H4z"/><circle cx="12" cy="13.2" r="3.2"/>',
-    nokta: '<circle cx="12" cy="12" r="8.5"/><path d="M9.3 10.2v1.6M14.7 10.2v1.6"/><path d="M9.6 14.6c1.4 1.1 3.4 1.1 4.8 0"/>',
-    yildiz: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
-    program: '<path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 15l2 2 3-4"/>',
-    plan: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>',
-    jam: '<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c.8-3 2.8-4.5 5-4.5S12.2 16 13 19M11 19c.8-3 2.8-4.5 5-4.5S20.2 16 21 19"/>',
-    gonder: '<path d="M4 12l16-8-6 16-3-6z"/><path d="M11 14l9-10"/>',
-    hedef: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".5"/>',
-    bplan: '<path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 2-2 6 0 8v10"/>',
-    takviye: '<rect x="4" y="9" width="16" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M9.2 8.6l5.6 7.8"/>',
-    topluluk: '<path d="M4 5h16v10H9l-5 4z"/>',
-    siralama: '<path d="M8 21V11M12 21V5M16 21v-7"/>',
-    ogrenci: '<path d="M3 9l9-4 9 4-9 4z"/><path d="M7 11v4c0 1.5 2.5 3 5 3s5-1.5 5-3v-4"/>',
-    gorus: '<path d="M4 5h16v11H8l-4 4z"/><path d="M8 10h8"/>',
-    yonetim: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/>',
-    mesaj: '<path d="M4 6h16v10H9l-5 4z"/><path d="M8 10h8M8 13h5"/>',
-    gizlilik: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
-    kosul: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
-    kisi: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
-    ses: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 0 1 0 6"/>',
+    // 8 Aralık (Batu: "tek aile olarak yeniden çiz"): 24 ızgara, 1,8–1,9 çizgi, yuvarlak uç ve köşe (2,5), aynı optik boy
+    kamera: '<rect x="3.5" y="7" width="17" height="12.5" rx="2.5"/><path d="M8.5 7l1.3-2.3h4.4L15.5 7"/><circle cx="12" cy="13.2" r="3.2"/>',
+    nokta: '<circle cx="12" cy="9.8" r="6.3"/><path d="M9.8 9v1M14.2 9v1M10 12.1c1.1.9 2.9.9 4 0"/><path d="M7.6 20.5c.9-1.7 2.5-2.6 4.4-2.6s3.5.9 4.4 2.6"/>',
+    yildiz: '<path d="M12 3.9l2.45 5 5.5.8-4 3.9.95 5.5L12 16.5l-4.9 2.6.95-5.5-4-3.9 5.5-.8z"/>',
+    program: '<path d="M4 6.5h11M4 11.5h11M4 16.5h6.5"/><path d="M14 16.8l2.2 2.2 3.8-4.5"/>',
+    plan: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.8h17M8 3.3v3.4M16 3.3v3.4"/><path d="M7.8 13.8h.01M12 13.8h.01M16.2 13.8h.01M7.8 17h.01M12 17h.01" stroke-width="2.4"/>',
+    jam: '<circle cx="9" cy="8.5" r="3.2"/><circle cx="16.6" cy="9.6" r="2.5"/><path d="M3.5 19.5c.6-3 2.8-4.9 5.5-4.9s4.9 1.9 5.5 4.9"/><path d="M15.4 14.5c.4-.1.8-.1 1.2-.1 2.1 0 3.6 1.5 4 4.1"/>',
+    gonder: '<path d="M20.5 3.5L10.2 13.8"/><path d="M20.5 3.5l-6.3 16.6a.5.5 0 0 1-.93.04L10.2 13.8 3.85 10.73a.5.5 0 0 1 .04-.93z"/>',
+    hedef: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>',
+    bplan: '<path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9.5 20h5"/><path d="M12 11.5c.2-3.2 2-5.4 5-6-.2 3-2 5.3-5 6"/><path d="M7.5 3.5v3M6 5h3" />',
+    takviye: '<rect x="2.9" y="8.6" width="18.2" height="6.8" rx="3.4" transform="rotate(-45 12 12)"/><path d="M9.6 9.6l4.8 4.8"/>',
+    topluluk: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.2 3.2A.5.5 0 0 1 6 19.8V17h.5A2.5 2.5 0 0 1 4 14.5z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" stroke-width="2.4"/>',
+    siralama: '<path d="M3.5 20.5h17"/><path d="M9 20.5V9.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v11"/><path d="M3.5 20.5v-5.5a1 1 0 0 1 1-1H9M15 12.5h4.5a1 1 0 0 1 1 1v7"/><path d="M12 3.5l.7 1.4 1.5.2-1.1 1.1.3 1.5-1.4-.7-1.4.7.3-1.5-1.1-1.1 1.5-.2z" stroke-width="1.3"/>',
+    ogrenci: '<path d="M2.8 9.2L12 4.8l9.2 4.4L12 13.6z"/><path d="M6.5 11.3v4.2c1.4 1.4 3.4 2.2 5.5 2.2s4.1-.8 5.5-2.2v-4.2"/><path d="M21.2 9.2v5"/>',
+    gorus: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.2 3.2A.5.5 0 0 1 6 19.8V17h.5A2.5 2.5 0 0 1 4 14.5z"/><path d="M12 7.5v3.5M12 13.6h.01"/>',
+    yonetim: '<path d="M12 3.3l7.2 2.7v5.6c0 4.3-3 7.6-7.2 9-4.2-1.4-7.2-4.7-7.2-9V6z"/><path d="M8.9 12.2l2.2 2.2 4-4.3"/>',
+    mesaj: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.2 3.2A.5.5 0 0 1 6 19.8V17h.5A2.5 2.5 0 0 1 4 14.5z"/><path d="M8 9h8M8 12.5h5"/>',
+    gizlilik: '<rect x="4.8" y="10.5" width="14.4" height="10" rx="2.5"/><path d="M8.3 10.5V8a3.7 3.7 0 0 1 7.4 0v2.5"/><path d="M12 14.3v2.4"/>',
+    kosul: '<path d="M6.5 3.5h7l4.5 4.5v10A2.5 2.5 0 0 1 15.5 20.5h-9A2.5 2.5 0 0 1 4 18V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M13.5 3.5V8H18"/><path d="M7.8 12.5h6.4M7.8 16h4.2"/>',
+    kisi: '<circle cx="12" cy="8.3" r="3.8"/><path d="M4.8 20.3c.9-3.6 3.6-5.6 7.2-5.6s6.3 2 7.2 5.6"/>',
+    ses: '<path d="M4 9.8v4.4a1 1 0 0 0 1 1h3l4.5 3.8V5L8 8.8H5a1 1 0 0 0-1 1z"/><path d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.6a7.6 7.6 0 0 1 0 10.8"/>',
     agirlik: '<path d="M5.25 8.75a1.5 1.5 0 0 1 3 0v6.5a1.5 1.5 0 0 1-3 0zM15.75 8.75a1.5 1.5 0 0 1 3 0v6.5a1.5 1.5 0 0 1-3 0zM2.75 10.5v3M21.25 10.5v3M8.25 12h7.5"/>',
-    gorunum: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>',
-    zil: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
-    catal: '<path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9.5 20h5"/><path d="M12 11.5c.2-3.2 2-5.4 5-6-.2 3-2 5.3-5 6"/><path d="M11.4 11.4C10.6 9 8.9 7.6 6.5 7.3c.2 2.1 1.3 3.5 3.2 4.1"/>', // 8 Aralık (Batu): beslenme simgesi kase (salata)
-    ayar: '<circle cx="12" cy="12" r="2.6"/><path d="M12 3.5v2.2M12 18.3v2.2M4.6 7.75l1.9 1.1M17.5 15.15l1.9 1.1M4.6 16.25l1.9-1.1M17.5 8.85l1.9-1.1"/><circle cx="12" cy="12" r="6.3"/>',
-    gelen: '<path d="M4 13l2.4-8h11.2L20 13v6H4z"/><path d="M4 13h4.6l1.3 2.6h4.2l1.3-2.6H20"/>',
-    mola: '<circle cx="12" cy="12" r="8.5"/><path d="M10 9v6M14 9v6"/>',
-    gecmis: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4M12 8v4l3 2"/>',
-    veri: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>'
+    gorunum: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/>',
+    zil: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.8a2.2 2.2 0 0 0 4 0"/>',
+    catal: '<path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9.5 20h5"/><path d="M12 11.5c.2-3.2 2-5.4 5-6-.2 3-2 5.3-5 6"/><path d="M11.4 11.4C10.6 9 8.9 7.6 6.5 7.3c.2 2.1 1.3 3.5 3.2 4.1"/>',
+    ayar: '<path d="M18.53 10.49 L20.48 10.59 L20.48 13.41 L18.53 13.51 L17.69 15.55 L19.00 17.00 L17.00 19.00 L15.55 17.69 L13.51 18.53 L13.41 20.48 L10.59 20.48 L10.49 18.53 L8.45 17.69 L7.00 19.00 L5.00 17.00 L6.31 15.55 L5.47 13.51 L3.52 13.41 L3.52 10.59 L5.47 10.49 L6.31 8.45 L5.00 7.00 L7.00 5.00 L8.45 6.31 L10.49 5.47 L10.59 3.52 L13.41 3.52 L13.51 5.47 L15.55 6.31 L17.00 5.00 L19.00 7.00 L17.69 8.45Z"/><circle cx="12" cy="12" r="2.9"/>',
+    gelen: '<path d="M3.5 13.5l2.3-6.9A2.5 2.5 0 0 1 8.2 4.8h7.6a2.5 2.5 0 0 1 2.4 1.8l2.3 6.9V18a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18z"/><path d="M3.5 13.5h4.6l1.4 2.5h5l1.4-2.5h4.6"/>',
+    mola: '<circle cx="12" cy="13.2" r="7.3"/><path d="M10 2.9h4M12 2.9v3"/><path d="M12 13.2V9.6M18.2 6.8l1.1-1.1"/>',
+    gecmis: '<path d="M4.2 12a7.8 7.8 0 1 0 2.3-5.5L4.2 8.8"/><path d="M4.2 4.5v4.3h4.3"/><path d="M12 8v4.3l3 1.8"/>',
+    veri: '<ellipse cx="12" cy="6.3" rx="7" ry="2.8"/><path d="M5 6.3v11.4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6.3"/><path d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>'
   };
   const OK_SAG = '<svg class="mn-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   function mSatir(href, ik, baslik, alt, renk, sayac) {
