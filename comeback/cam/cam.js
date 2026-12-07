@@ -13349,18 +13349,96 @@ function ba({ children: e, onConfirm: t, onConfirmError: n, pendingLabel: r, suc
 		]
 	});
 }
+// src/components/liquid-glass/glass-card.tsx
+var xa = {
+	bendMode: "radial",
+	borderColor: "#000000",
+	borderAlpha: 0,
+	borderWidth: .95,
+	outlineColor: "#000000",
+	outlineAlpha: 0,
+	outlineWidth: .1,
+	frostMix: 1,
+	frostEdge: 1,
+	saturation: 1.5,
+	refraction: 1,
+	bendDepth: .7,
+	bendCurve: 12,
+	dispersion: 0,
+	magnify: 0,
+	light: 0,
+	cursorLight: !1,
+	shadow: 0
+}, Sa = "0 16.5px 36px rgba(0, 0, 0, 0.08), 0 26.4px 55.9px rgba(0, 0, 0, 0.08)", Ca = .85, wa = {
+	tintColor: "#282828",
+	tint: .62,
+	borderColor: "#ffffff",
+	borderAlpha: .45,
+	outlineColor: "#000000",
+	outlineAlpha: .17
+}, Ta = 3, Ea = {
+	clear: "border border-transparent bg-white/(--glass-card-tint) text-neutral-900 backdrop-blur-(--glass-card-blur) backdrop-saturate-150 dark:border-white/45 dark:bg-[#282828]/(--glass-card-tint-dark) dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900",
+	tinted: ""
+};
+function Da({ children: e, material: t = "clear", tint: n, blur: r = Ta, live: i = !1, optics: a, className: o = "", style: s, ...c }) {
+	let l = /(^|\s)!?rounded-/.test(o) ? "" : "rounded-[28px]", u = {
+		"--glass-card-tint": `${Math.min(1, Math.max(0, n ?? Ca)) * 100}%`,
+		"--glass-card-tint-dark": `${Math.min(1, Math.max(0, n ?? wa.tint)) * 100}%`,
+		"--glass-card-blur": `${Math.max(0, r)}px`
+	}, d = (0, _.useMemo)(() => ({
+		...xa,
+		...a,
+		dark: {
+			tintColor: wa.tintColor,
+			tint: n ?? wa.tint,
+			borderColor: a?.borderColor ?? wa.borderColor,
+			borderAlpha: a?.borderAlpha ?? wa.borderAlpha,
+			outlineColor: a?.outlineColor ?? wa.outlineColor,
+			outlineAlpha: a?.outlineAlpha ?? wa.outlineAlpha,
+			...a?.dark
+		}
+	}), [a, n]);
+	return /* @__PURE__ */ (0, Z.jsxs)("div", {
+		"data-glass-host": "",
+		className: `${l} ${Ea[t]} ${o}`,
+		style: {
+			...u,
+			...s
+		},
+		...c,
+		children: [
+			/* @__PURE__ */ (0, Z.jsx)(Ye, {
+				material: t,
+				tint: n ?? Ca,
+				blur: r,
+				live: i,
+				swell: !1,
+				optics: d
+			}),
+			/* @__PURE__ */ (0, Z.jsx)("span", {
+				"aria-hidden": !0,
+				className: "pointer-events-none absolute inset-0 rounded-[inherit]",
+				style: {
+					zIndex: -2,
+					boxShadow: Sa
+				}
+			}),
+			e
+		]
+	});
+}
 // src/cam.tsx
-var xa = /* @__PURE__ */ new Map(), Sa = (e, t) => {
-	let n = xa.get(e);
-	n || (n = (0, v.createRoot)(e), xa.set(e, n)), n.render(t);
-}, Ca = () => {
-	for (let [e, t] of xa) e.isConnected || (t.unmount(), xa.delete(e));
+var Oa = /* @__PURE__ */ new Map(), ka = (e, t) => {
+	let n = Oa.get(e);
+	n || (n = (0, v.createRoot)(e), Oa.set(e, n)), n.render(t);
+}, Aa = () => {
+	for (let [e, t] of Oa) e.isConnected || (t.unmount(), Oa.delete(e));
 };
 {
 	let e = document.createElement("span");
-	e.hidden = !0, document.body.appendChild(e), Sa(e, /* @__PURE__ */ (0, Z.jsx)(Je, {}));
+	e.hidden = !0, document.body.appendChild(e), ka(e, /* @__PURE__ */ (0, Z.jsx)(Je, {}));
 }
-function wa() {
+function ja() {
 	let e = document.getElementById("nav");
 	if (!e) return;
 	e.setAttribute("data-glass-host", ""), e.classList.add("cam-nav");
@@ -13373,15 +13451,15 @@ function wa() {
 		e.setAttribute("aria-selected", String(t));
 		let r = e.querySelector(":scope > [data-glass-highlight]");
 		t ? (n = e.dataset.tab || null, r || (r = document.createElement("span"), r.setAttribute("data-glass-highlight", ""), r.className = "cam-vurgu", e.prepend(r))) : r && r.remove();
-	}), Sa(t, /* @__PURE__ */ (0, Z.jsx)(ot, { value: n }));
+	}), ka(t, /* @__PURE__ */ (0, Z.jsx)(ot, { value: n }));
 }
-function Ta(e) {
+function Ma(e) {
 	if (e.closest("[data-cam-kok]") || e.dataset.act === "bitir") return;
 	let t = document.createElement("span");
 	t.dataset.camKok = "dugme", t.style.display = "contents", e.replaceWith(t);
 	let n = {};
 	for (let t of Array.from(e.attributes)) t.name === "class" ? n.className = t.value : t.name === "style" ? n.style = Object.fromEntries(t.value.split(";").map((e) => e.split(":")).filter((e) => e.length > 1).map(([e, ...t]) => [e.trim().replace(/-([a-z])/g, (e, t) => t.toUpperCase()), t.join(":").trim()])) : t.name === "tabindex" ? n.tabIndex = t.value : t.name === "disabled" ? n.disabled = !0 : n[t.name] = t.value;
-	Sa(t, /* @__PURE__ */ (0, Z.jsx)(Ti, {
+	ka(t, /* @__PURE__ */ (0, Z.jsx)(Ti, {
 		asChild: !0,
 		material: "tinted",
 		children: /* @__PURE__ */ (0, Z.jsx)("button", {
@@ -13393,10 +13471,10 @@ function Ta(e) {
 		})
 	}));
 }
-function Ea(e) {
+function Na(e) {
 	if (e.closest("[data-cam-kok]")) return;
 	let t = document.createElement("div");
-	t.dataset.camKok = "bitir", t.className = "cam-kayd", e.replaceWith(t), Sa(t, /* @__PURE__ */ (0, Z.jsx)(ba, {
+	t.dataset.camKok = "bitir", t.className = "cam-kayd", e.replaceWith(t), ka(t, /* @__PURE__ */ (0, Z.jsx)(ba, {
 		pendingLabel: "Bitiriliyor",
 		successLabel: "Bitti",
 		errorLabel: "Önce bir set",
@@ -13406,25 +13484,37 @@ function Ea(e) {
 		children: "Kaydır, antrenmanı bitir"
 	}));
 }
-function Da(e) {
-	e.querySelectorAll("button[data-act=\"bitir\"]").forEach(Ea), e.querySelectorAll("button.buyuk-btn, button.btn.ana, button.btn.siyah, button.btn.beyaz").forEach(Ta);
+function Pa(e) {
+	if (e.dataset.camKok) return;
+	let t = e.innerHTML;
+	e.dataset.camKok = "kart", e.innerHTML = "", ka(e, /* @__PURE__ */ (0, Z.jsx)(Da, {
+		live: !0,
+		className: "cam-kart-ic rounded-[20px]",
+		children: /* @__PURE__ */ (0, Z.jsx)("span", {
+			style: { display: "contents" },
+			dangerouslySetInnerHTML: { __html: t }
+		})
+	}));
 }
-function Oa() {
-	wa(), Da(document);
+function Fa(e) {
+	e.querySelectorAll("[data-cam-kart]").forEach(Pa), e.querySelectorAll("button[data-act=\"bitir\"]").forEach(Na), e.querySelectorAll("button.buyuk-btn, button.btn.ana, button.btn.siyah, button.btn.beyaz").forEach(Ma);
+}
+function Ia() {
+	ja(), Fa(document);
 	let e = document.getElementById("nav");
-	e && (new MutationObserver(wa).observe(e, {
+	e && (new MutationObserver(ja).observe(e, {
 		attributes: !0,
 		attributeFilter: ["aria-current"],
 		subtree: !0
-	}), new MutationObserver(wa).observe(e, { childList: !0 }));
+	}), new MutationObserver(ja).observe(e, { childList: !0 }));
 	let t = document.body;
 	new MutationObserver((e) => {
 		let t = !1;
-		for (let n of e) for (let e of Array.from(n.addedNodes)) e.nodeType === 1 && !e.closest("[data-cam-kok]") && (Da(e), t = !0);
-		t && Ca();
+		for (let n of e) for (let e of Array.from(n.addedNodes)) e.nodeType === 1 && !e.closest("[data-cam-kok]") && (Fa(e), t = !0);
+		t && Aa();
 	}).observe(t, {
 		childList: !0,
 		subtree: !0
 	});
 }
-export { Oa as basla };
+export { Ia as basla };

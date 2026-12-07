@@ -2164,8 +2164,11 @@
   }
   function nkBugunKart() {
     if (!nkAcikMi()) return ''; const hb = haftaBasi(), y = haftaYapilan(hb), h = haftaHedefi(hb); noktaYukle();
-    return '<a class="t genis nk-bugun" href="#/nokta"><figure class="hg nk nk-mini" data-nk="otur" data-nk-ifade="mutlu" data-nk-stil="' + esc(JSON.stringify(Object.assign({}, nkStil() || {}, { seffaf: true }))) + '" aria-hidden="true"></figure>' +
-      '<span class="yigin" style="gap:2px"><span class="k">' + esc(S.nokta.ad || 'Nokta') + '</span><b class="num">Seviye ' + nkSeviye() + ' · Bu hafta ' + y + ' / ' + h + '</b></span>' + IK.ok + '</a>';
+    // Batu (7 Aralık): yatay çubuk yerine küçük kare; Nokta odasında, adı ve seviyesi cam kartta. Yanında haftanın kartı.
+    const st = esc(JSON.stringify(Object.assign({}, nkStil() || {}, { foto: { kirp: [0.5, 0.57, 1.8] } })));
+    return '<a class="t nk-bugun nk-kare" href="#/nokta" aria-label="' + esc(S.nokta.ad || 'Nokta') + ', seviye ' + nkSeviye() + '"><figure class="hg nk nk-oda nk-kare-oda" data-nk="otur" data-nk-mekan="' + esc(S.nokta.mekan || 'salon') + '" data-nk-ifade="mutlu" data-nk-stil="' + st + '" aria-hidden="true"></figure>' +
+      '<div class="nk-cam" data-cam-kart><span class="k">' + esc(S.nokta.ad || 'Nokta') + '</span><b class="num">Seviye ' + nkSeviye() + '</b></div></a>' +
+      '<a class="t nk-hafta" href="#/ilerleme"><span class="k">Bu hafta</span><b class="num nk-hafta-say">' + y + '<small> / ' + h + '</small></b><span class="nk-hafta-kutu">' + Array.from({ length: Math.max(1, Math.min(7, h)) }, (_, i) => '<i' + (i < y ? ' class="dolu"' : '') + '></i>').join('') + '</span><span class="ik">antrenman</span></a>';
   }
   function nkKazanildi(kosul, rz) {
     if (!kosul) return true; if (kosul === 'premium') return premiumMu();
@@ -3672,7 +3675,7 @@
   let nkSoz = null;
   function noktaYukle() {
     if (nkSoz) return nkSoz;
-    nkSoz = import(new URL(NK_YOL + 'sahne.js?v=2', location.href.split('#')[0].replace(/[^/]*$/, '')).href).then((m) => { m.basla(); return m; });
+    nkSoz = import(new URL(NK_YOL + 'sahne.js?v=3', location.href.split('#')[0].replace(/[^/]*$/, '')).href).then((m) => { m.basla(); return m; });
     nkSoz.catch(() => { document.body.classList.add('nk-kapali'); });
     return nkSoz;
   }

@@ -596,10 +596,14 @@ export function sahneKur(tuval, temaAd, olcek, sec = {}) {
     s.traverse((o) => { if (o.isHemisphereLight && temaAd !== 'gece') o.color.set(fotoAyar.gok); });
     new THREE.TextureLoader().load(fotoAyar.url, (t) => { t.colorSpace = THREE.SRGBColorSpace; fotoDoku = t; kapla(); s.background = t; if (typeof sec.yenile === 'function') sec.yenile(); }); }
   // fotoğraf tuvali tam kaplar (kare değilse kenarlardan kırpılır)
-  const kapla = () => { if (!fotoDoku || !fotoDoku.image) return; const a = kam.aspect, ia = fotoDoku.image.width / fotoDoku.image.height; fotoDoku.matrixAutoUpdate = true; if (a > ia) { fotoDoku.repeat.set(1, ia / a); fotoDoku.offset.set(0, (1 - ia / a) / 2); } else { fotoDoku.repeat.set(a / ia, 1); fotoDoku.offset.set((1 - a / ia) / 2, 0); } };
+  const kapla = () => { if (!fotoDoku || !fotoDoku.image) return; const a = kam.aspect, ia = fotoDoku.image.width / fotoDoku.image.height; fotoDoku.matrixAutoUpdate = true; let rx = 1, ry = 1, ox = 0, oy = 0; if (a > ia) { ry = ia / a; oy = (1 - ry) / 2; } else { rx = a / ia; ox = (1 - rx) / 2; }
+    // kırpma (ana sayfadaki kare kart): fotoğraf da kamera da aynı dikdörtgene yakınlaşır, ölçek bozulmaz
+    const kp = fotoAyar && fotoAyar.kirp; if (kp) { const [cx, cy, z] = kp; ox += rx * (cx - 0.5 / z); oy += ry * ((1 - cy) - 0.5 / z); rx /= z; ry /= z; }
+    fotoDoku.repeat.set(rx, ry); fotoDoku.offset.set(ox, oy); };
+  const kirpKamera = () => { const kp = fotoAyar && fotoAyar.kirp; if (!kp) { kam.clearViewOffset(); return; } const [cx, cy, z] = kp, W = kam.aspect, H = 1; kam.setViewOffset(W * z, H * z, cx * W * z - W / 2, cy * H * z - H / 2, W, H); };
   const sabit = new Set([zemin, iz, temas, ...MEKAN]);
   function cercevele(h) {
-    if (fotoAyar) { const f = fotoAyar, yn = new THREE.Vector3(...(sec.kamera || [1, 0.3, 0.6])).normalize(), hd = new THREE.Vector3(f.x || 0, f.h, 0); kam.position.copy(hd).addScaledVector(yn, f.d); kam.lookAt(hd); kam.updateProjectionMatrix(); return; }
+    if (fotoAyar) { const f = fotoAyar, yn = new THREE.Vector3(...(sec.kamera || [1, 0.3, 0.6])).normalize(), hd = new THREE.Vector3(f.x || 0, f.h, 0); kam.position.copy(hd).addScaledVector(yn, f.d); kam.lookAt(hd); kirpKamera(); kam.updateProjectionMatrix(); return; }
     const nok = []; const top = toplamSure(h); const kutu = new THREE.Box3(); const b = new THREE.Box3();
     for (let i = 0; i < 16; i++) { ciz(h, top * i / 16); s.updateMatrixWorld(true); s.traverse((o) => { if (!o.isMesh || !o.visible || sabit.has(o) || o === logo) return; b.setFromObject(o); kutu.union(b); for (let q = 0; q < 8; q++) nok.push(new THREE.Vector3(q & 1 ? b.max.x : b.min.x, q & 2 ? b.max.y : b.min.y, q & 4 ? b.max.z : b.min.z)); }); }
     const hedef = kutu.getCenter(new THREE.Vector3()); const yn = new THREE.Vector3(...(sec.kamera || h.kamera || [0.32, 0.36, 1])).normalize();
@@ -613,5 +617,5 @@ export function sahneKur(tuval, temaAd, olcek, sec = {}) {
     }
     kam.position.copy(hedef).addScaledVector(yn, D); kam.lookAt(hedef); kam.updateProjectionMatrix();
   }
-  return { foto: !!fotoAyar, ciz(h, t) { ciz(h, t); r.render(s, kam); }, yuk(k) { sec.yuk = yukNo(k); }, cercevele, boyut(w, hh) { r.setSize(w, hh, false); kam.aspect = w / hh; kam.updateProjectionMatrix(); kapla(); }, kapat() { pm.dispose(); r.dispose(); r.forceContextLoss(); } };
+  return { foto: !!fotoAyar, ciz(h, t) { ciz(h, t); r.render(s, kam); }, yuk(k) { sec.yuk = yukNo(k); }, cercevele, boyut(w, hh) { r.setSize(w, hh, false); kam.aspect = w / hh; if (fotoAyar) kirpKamera(); kam.updateProjectionMatrix(); kapla(); }, kapat() { pm.dispose(); r.dispose(); r.forceContextLoss(); } };
 }

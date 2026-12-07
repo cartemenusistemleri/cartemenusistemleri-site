@@ -3,8 +3,8 @@
 // Motor: hareket motoru sohbetinin kontrol sayfası sürümü + Nokta yoldaş eki (kıyafet, renk, mekân, mutlu ifade, elde nesne). Bkz. ../OKU.md.
 // 4 (7 Aralık): canlı katman (göz kırpma, nefes, ana göre ifade), animasyonlu yoldaş anları, mekânda Dreamina fotoğrafı (kamera sabit; sürükleme kapalı).
 // Figür seçenekleri: data-nk-stil (JSON: kiyafet, ten, kafaRenk, elde, seffaf, yuk), data-nk-mekan, data-nk-ifade, data-nk-oda (mekân çerçevesi).
-import { sahneKur, toplamSure, olcu, bedenSec, yukKademe } from './motor.js';
-import { tarifler } from './hareketler.js';
+import { sahneKur, toplamSure, olcu, bedenSec, yukKademe } from './motor.js?v=5';
+import { tarifler } from './hareketler.js?v=5';
 
 bedenSec('nokta');
 const T = tarifler(olcu());

@@ -7,6 +7,7 @@ import { GlassLens } from './components/liquid-glass/glass-lens'
 import { GlassButton } from './components/liquid-glass/glass-button'
 import { GlassSlideToConfirm } from './components/liquid-glass/glass-slide-to-confirm'
 import { GlassStyles } from './components/liquid-glass/glass-layer'
+import { GlassCard } from './components/liquid-glass/glass-card'
 import './cam.css'
 
 declare global { interface Window { cbCam?: { bitir?: () => boolean } } }
@@ -58,7 +59,15 @@ function bitirGiydir(b: HTMLButtonElement) {
   ciz(kap, <GlassSlideToConfirm pendingLabel="Bitiriliyor" successLabel="Bitti" errorLabel="Önce bir set" onConfirm={onayla}>Kaydır, antrenmanı bitir</GlassSlideToConfirm>)
 }
 
+// 4) cam kart: arkasında hareket eden bir şey olan küçük kart (ana sayfada Nokta'nın odası; Batu 7 Aralık: "noktayı ufak bir karede, kartın içinde gibi")
+function kartGiydir(k: HTMLElement) {
+  if (k.dataset.camKok) return
+  const ic = k.innerHTML; k.dataset.camKok = 'kart'; k.innerHTML = ''
+  ciz(k, <GlassCard live className="cam-kart-ic rounded-[20px]"><span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: ic }} /></GlassCard>)
+}
+
 function tara(kok: ParentNode) {
+  kok.querySelectorAll<HTMLElement>('[data-cam-kart]').forEach(kartGiydir)
   kok.querySelectorAll<HTMLButtonElement>('button[data-act="bitir"]').forEach(bitirGiydir)
   kok.querySelectorAll<HTMLButtonElement>('button.buyuk-btn, button.btn.ana, button.btn.siyah, button.btn.beyaz').forEach(dugmeGiydir)
 }

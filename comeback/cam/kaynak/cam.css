@@ -28,3 +28,6 @@
 .gece .cam-vurgu{background:rgba(255,255,255,.14)}
 [data-glass-moving] .cam-vurgu{opacity:0}
 .cam-kayd{display:block;width:100%}
+
+/* cam kart (Nokta kare kartı) */
+.cam-kart-ic{display:flex;flex-direction:column;gap:1px;padding:9px 12px}
