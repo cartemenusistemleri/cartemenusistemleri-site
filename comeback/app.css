@@ -3572,3 +3572,7 @@ body.odak-tam .ust-cam{display:none}
 #nav svg .alan,.cam-cubuk svg .alan{stroke:none;fill:currentColor;fill-opacity:0;transition:fill-opacity .28s cubic-bezier(.2,.7,.2,1)}
 #nav a[aria-current="page"] svg .d,.cam-cubuk .cubuk-aktif svg .d{fill:currentColor}
 #nav a[aria-current="page"] svg .alan,.cam-cubuk .cubuk-aktif svg .alan{fill-opacity:.3}
+/* menüdeki COMEBACK. satırı uygulama simgesiyle aynı: gece zemin, köşeden kobalt ışık, kobalt nokta (eski kobalt simgeyi seçende kobalt) */
+.mn-ik.simge-gece{background:radial-gradient(105% 105% at 100% 0%,rgba(46,75,255,.82),rgba(46,75,255,.26) 55%,rgba(46,75,255,0) 100%),radial-gradient(60% 60% at 0% 100%,rgba(46,75,255,.18),rgba(46,75,255,0)),linear-gradient(180deg,#15151B,#09090C);color:#fff}
+.mn-ik.simge-gece .mn-logo{color:#fff}.mn-ik.simge-gece .mn-logo i{color:#3D5BFF}
+html[data-simge="kobalt"] .mn-ik.simge-gece{background:var(--kobalt)}html[data-simge="kobalt"] .mn-ik.simge-gece .mn-logo i{color:var(--limon)}

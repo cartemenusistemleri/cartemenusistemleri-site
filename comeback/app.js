@@ -5962,7 +5962,7 @@
   const OK_SAG = '<svg class="mn-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   function mSatir(href, ik, baslik, alt, renk, sayac) {
     const ikon = ik === 'logo' ? '<span class="mn-logo" aria-hidden="true"><span>COME</span><span>BACK<i>.</i></span></span>' : '<svg viewBox="0 0 24 24" aria-hidden="true">' + MIK[ik] + '</svg>';
-    return '<a class="mn-satir" href="' + href + '"' + (href.indexOf('http') === 0 || href.indexOf('.html') > 0 ? ' target="_blank" rel="noopener"' : '') + '><span class="mn-ik' + (ik === 'logo' ? ' kobalt' : renk ? ' ' + renk : '') + '">' + ikon + '</span><span class="mn-yazi"><b>' + baslik + '</b>' + (alt ? '<span>' + alt + '</span>' : '') + '</span>' + (sayac ? '<i class="mn-sayac num" aria-label="' + sayac + ' yeni">' + sayac + '</i>' : '') + OK_SAG + '</a>';
+    return '<a class="mn-satir" href="' + href + '"' + (href.indexOf('http') === 0 || href.indexOf('.html') > 0 ? ' target="_blank" rel="noopener"' : '') + '><span class="mn-ik' + (ik === 'logo' ? ' simge-gece' : renk ? ' ' + renk : '') + '">' + ikon + '</span><span class="mn-yazi"><b>' + baslik + '</b>' + (alt ? '<span>' + alt + '</span>' : '') + '</span>' + (sayac ? '<i class="mn-sayac num" aria-label="' + sayac + ' yeni">' + sayac + '</i>' : '') + OK_SAG + '</a>';
   }
   function mGrup(ad, satirlar) {
     const ic = satirlar.filter(Boolean).join(''); if (!ic) return '';
