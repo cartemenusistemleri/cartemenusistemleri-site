@@ -155,7 +155,26 @@ function segGiydir(seg: HTMLElement) {
 }
 
 const hepsi = <T extends Element>(kok: ParentNode, sec: string): T[] => [...(kok instanceof Element && kok.matches(sec) ? [kok as T] : []), ...Array.from(kok.querySelectorAll<T>(sec))]
+// 12) "…" menüleri (.uc-kap): kitin GlassDropdownMenu'sü; düğmenin camı menüye dönüşür. Asıl menü satırları DOM'da gizli kalır, seçim onlara tıklar (uygulamanın data-act / href işleri aynen)
+function ucGiydir(k: HTMLElement) {
+  if (k.dataset.camKok) return
+  const btn = k.querySelector<HTMLElement>(':scope > .uc-btn'); const menu = k.querySelector<HTMLElement>(':scope > .uc-menu'); if (!btn || !menu) return
+  const ogeler = Array.from(menu.querySelectorAll<HTMLElement>('.uc-satir')); if (!ogeler.length) return
+  k.dataset.camKok = 'menu'; menu.classList.add('cam-gizli'); menu.setAttribute('aria-hidden', 'true')
+  const at = ozellik(btn); delete at['aria-expanded']; delete at['aria-haspopup']
+  const ic = btn.innerHTML
+  const yer = document.createElement('span'); yer.className = 'cam-kok cam-uc'; btn.replaceWith(yer)
+  import('./components/liquid-glass/glass-dropdown-menu').then(({ GlassDropdownMenu, GlassDropdownMenuTrigger, GlassDropdownMenuContent, GlassDropdownMenuItem }) => ciz(yer,
+    <GlassDropdownMenu onOpenChange={(o: boolean) => { if (!o) { k.classList.remove('acik'); const t = k.querySelector('[data-act="uc-ac"]'); if (t) t.setAttribute('aria-expanded', 'false') } }}>
+      <GlassDropdownMenuTrigger asChild><button type="button" {...at}><span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: ic }} /></button></GlassDropdownMenuTrigger>
+      <GlassDropdownMenuContent align="end">
+        {ogeler.map((o, i) => <GlassDropdownMenuItem key={i} destructive={/tehlike|sil/.test(o.className + ' ' + (o.dataset.act || ''))} onSelect={() => setTimeout(() => o.click(), 0)}><span className="cam-uc-oge" dangerouslySetInnerHTML={{ __html: o.innerHTML }} /></GlassDropdownMenuItem>)}
+      </GlassDropdownMenuContent>
+    </GlassDropdownMenu>))
+}
+
 function tara(kok: ParentNode) {
+  hepsi<HTMLElement>(kok, '.uc-kap').forEach(ucGiydir)
   hepsi<HTMLElement>(kok, '.ara-kap').forEach(araGiydir)
   hepsi<HTMLElement>(kok, '.od-seg[role="tablist"], .pr-seg[role="radiogroup"], [data-cam-seg]').forEach(segGiydir)
   hepsi<HTMLSelectElement>(kok, 'select').forEach(secGiydir)

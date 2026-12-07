@@ -55,3 +55,6 @@
 .pr-seg.cam-seg::before{display:none}
 .pr-seg.cam-seg .cam-vurgu-seg{background:var(--kobalt,#2E4BFF)}
 [data-glass-moving] .cam-vurgu-seg{opacity:0}
+.cam-uc{display:contents}
+.cam-uc-oge{display:inline-flex;align-items:center;gap:10px}
+.cam-uc-oge svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
