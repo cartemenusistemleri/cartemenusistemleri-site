@@ -4385,11 +4385,24 @@
   function suBardak(oran) {
     return '<span class="su-bardak" aria-hidden="true" style="--d:' + Math.max(0.06, Math.min(1, oran)).toFixed(3) + '"><svg viewBox="0 0 24 24"><defs><clipPath id="suKes"><path d="M6.6 4.6h10.8l-1.3 14.5a1.6 1.6 0 0 1-1.6 1.5H9.5a1.6 1.6 0 0 1-1.6-1.5z"/></clipPath></defs><g clip-path="url(#suKes)"><rect class="su-dolu" x="0" y="4" width="24" height="17"/></g><path class="su-cizgi" d="M6 4h12l-1.4 15.2a2 2 0 0 1-2 1.8H9.4a2 2 0 0 1-2-1.8z"/></svg></span>';
   }
+  // Beslenme özeti (Batu, 7 Aralık: "tabs'ı kalori, protein vs. için kullanabiliriz"): üstte cam sekme (Kalori · Protein · Karb. · Yağ); seçilen büyük yazılır, halka onu gösterir. Sekme yerinde değişir, mercek kayar.
+  let boGor = 'k';
+  const BO_M = { p: ['Protein', 'protein', 'p'], kh: ['Karb.', 'karb', 'kh'], y: ['Yağ', 'yag', 'y'] };
+  function boUst(tp, h) {
+    if (boGor === 'k' || !BO_M[boGor]) {
+      const kalan = h.kcal - tp.k; const tamam = hedefTamam(tp.k, h.kcal); const v = Math.round(tamam ? tp.k : Math.abs(kalan));
+      return '<div class="bo-ust" id="boUst">' + halka(yuzde(tp.k, h.kcal)) + '<span class="k b-baslik">' + bIk('kalori') + (tamam ? 'Hedef tamam' : kalan >= 0 ? 'Kalan kalori' : 'Hedefin üstünde') + '</span><span class="buyuk num">' + sayi(v) + '</span><span class="ik num">' + sayi(tp.k) + ' / ' + sayi(h.kcal) + ' kcal</span></div>';
+    }
+    const m = BO_M[boGor]; const al = tp[m[2]] || 0; const hd = h[m[1]] || 0; const kal = hd - al;
+    return '<div class="bo-ust" id="boUst">' + halka(yuzde(al, hd)) + '<span class="k b-baslik">' + (kal >= 0 ? 'Kalan ' + m[0].toLocaleLowerCase('tr-TR').replace('.', '') : m[0] + ' hedefin üstünde') + '</span><span class="buyuk num">' + sayi(Math.abs(Math.round(kal))) + '<small class="bo-birim"> g</small></span><span class="ik num">' + sayi(al) + ' / ' + sayi(hd) + ' g</span></div>';
+  }
   function besOzet(tp, h, kalan) {
-    const tamam = hedefTamam(tp.k, h.kcal); const v = Math.round(tamam ? tp.k : Math.abs(kalan));
-    return '<div class="t genis bo-kutu' + (tamam ? ' limon' : '') + '"><div class="bo-ust">' + halka(yuzde(tp.k, h.kcal)) + '<span class="k b-baslik">' + bIk('kalori') + (tamam ? 'Hedef tamam' : kalan >= 0 ? 'Kalan kalori' : 'Hedefin üstünde') + '</span><span class="buyuk num" data-say="' + v + '">' + sayi(v) + '</span><span class="ik num">' + sayi(tp.k) + ' / ' + sayi(h.kcal) + ' kcal</span></div>' +
+    const tamam = hedefTamam(tp.k, h.kcal);
+    const sekme = '<div class="bo-sekme" role="tablist" aria-label="Beslenme özeti" data-cam-seg>' + [['k', 'Kalori'], ['p', 'Protein'], ['kh', 'Karb.'], ['y', 'Yağ']].map((x) => '<button type="button" role="tab" data-act="bo-gor" data-v="' + x[0] + '" aria-selected="' + (boGor === x[0]) + '">' + x[1] + '</button>').join('') + '</div>';
+    return '<div class="t genis bo-kutu' + (tamam ? ' limon' : '') + '">' + sekme + boUst(tp, h) +
       '<div class="bo-makro num">' + [['Protein', tp.p, h.protein, 'p'], ['Karb.', tp.kh, h.karb, 'kh'], ['Yağ', tp.y, h.yag, 'y']].map((m) => '<div class="bo-m ' + m[3] + (m[1] > m[2] * 1.1 ? ' asim' : '') + '"><span>' + m[0] + '</span><b>' + sayi(m[1]) + '<i> / ' + m[2] + ' g</i></b><span class="bo-iz" role="img" aria-label="' + m[0] + ' hedefinin yüzde ' + yuzde(m[1], m[2]) + '’i"><span style="width:' + yuzde(m[1], m[2]) + '%"></span></span></div>').join('') + '</div></div>';
   }
+
   function ekranBeslenme() {
     if (!S.profil) return ekranKarsilama();
     const g = gun(); const tp = toplam(g.ogun); const h = S.hedef;
@@ -7255,6 +7268,7 @@
       const sY = window.scrollY; render(); window.scrollTo(0, sY);
     },
     'hp-gun'(el) { if (!hpTaslak) return; const i = +el.dataset.i; const j = hpTaslak.gunler.indexOf(i); if (j >= 0) hpTaslak.gunler.splice(j, 1); else hpTaslak.gunler.push(i); const sY = window.scrollY; render(); window.scrollTo(0, sY); sicra('.hp-gun[data-i="' + i + '"]'); },
+    'bo-gor'(el) { boGor = el.dataset.v || 'k'; const k = el.closest('.bo-kutu'); if (!k) { render(); return; } k.querySelectorAll('[data-act="bo-gor"]').forEach((b) => b.setAttribute('aria-selected', String(b === el))); const u = document.getElementById('boUst'); if (u) { const g = gun(); u.outerHTML = boUst(toplam(g.ogun), S.hedef); } },
     'hp-ac'() { hpAcik = true; hpGiris = true; hpTaslak = null; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
     'hp-kapat'() { const pd = document.querySelector('.hp-perde'); const kapa = () => { hpAcik = false; const sY = window.scrollY; render(); window.scrollTo(0, sY); }; if (pd && !azHareket) { pd.classList.add('cikis'); setTimeout(kapa, 250); } else kapa(); },
     'hp-kaydet'() { if (!hpTaslak || !hpTaslak.gunler.length) return; hpAcik = false; haftaPlanUygula(planHaftasi(), hpTaslak.gunler); kaydet(true); olay('haftaplan'); toast('Söz verildi: bu hafta ' + hpTaslak.gunler.length + ' gün. Gerisi sende.'); const sY = window.scrollY; render(); window.scrollTo(0, sY); },
