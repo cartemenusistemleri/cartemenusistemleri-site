@@ -1,0 +1,30 @@
+/* COMEBACK. cam katmanı: Liquid Glass UI (MIT, github.com/bilalgursen/liquid-glass) için Tailwind çıktısı.
+   Preflight yok: uygulamanın kendi stillerine dokunmaz. Yalnız kitin kullandığı sınıflar üretilir. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@source "./components/liquid-glass";
+@source "./cam.tsx";
+@custom-variant dark (&:where(.gece, .gece *));
+@theme {
+  --font-sans: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --text-micro: 0.6875rem; --text-micro--line-height: 1.5;
+  --text-caption: 0.75rem; --text-caption--line-height: 1.5;
+  --text-ui: 0.8125rem; --text-ui--line-height: 1.5;
+  --text-body-sm: 0.875rem; --text-body-sm--line-height: 1.5;
+  --text-body: 0.9375rem; --text-body--line-height: 1.7;
+  --text-lead: 1.0625rem; --text-lead--line-height: 1.6;
+  --text-title: 1.375rem; --text-title--line-height: 1.25;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-css: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+/* alt çubuk: kitin sürgülü cam merceği (GlassLens) bizim sekmelerimizin altında */
+.cam-nav .nav-pil{display:none!important}
+.cam-nav .cam-lens{position:absolute;inset:0;pointer-events:none;z-index:0}
+.cam-nav a[data-tab]{isolation:isolate}
+.cam-vurgu{position:absolute;inset:0;border-radius:26px;background:#fff;z-index:-1;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.gece .cam-vurgu{background:rgba(255,255,255,.14)}
+[data-glass-moving] .cam-vurgu{opacity:0}
+.cam-kayd{display:block;width:100%}
