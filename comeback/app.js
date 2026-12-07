@@ -4235,15 +4235,16 @@
   }
   // uygulama simgesi: ana ekrana eklerken kullanılan simge (logo her zaman tam COMEBACK.)
   const SIMGE = {
-    kobalt: ['Kobalt', 'ikon-kobalt-192.png?v=20', 'apple-touch-icon-kobalt.png?v=20', 'manifest.webmanifest?v=11'],
-    gece: ['Gece', 'ikon-192.png?v=20', 'apple-touch-icon.png?v=20', 'manifest-gece.webmanifest?v=11'],
-    krom: ['Krom', 'ikon-krom-192.png?v=20', 'apple-touch-icon-krom.png?v=20', 'manifest-krom.webmanifest?v=11'],
-    gunduz: ['Gündüz', 'ikon-gunduz-192.png?v=20', 'apple-touch-icon-gunduz.png?v=20', 'manifest-gunduz.webmanifest?v=11'],
-    beyaz: ['Beyaz', 'ikon-beyaz-192.png?v=20', 'apple-touch-icon-beyaz.png?v=20', 'manifest-beyaz.webmanifest?v=11'],
-    limon: ['Limon', 'ikon-limon-192.png?v=20', 'apple-touch-icon-limon.png?v=20', 'manifest-limon.webmanifest?v=11'],
-    tekrar: ['Tekrar', 'ikon-tekrar-192.png?v=20', 'apple-touch-icon-tekrar.png?v=20', 'manifest-tekrar.webmanifest?v=11']
+    // 8 Aralık (Batu): varsayılan simge gece zemin + köşeden kobalt ışık (K3), beyaz COME / BACK., kobalt nokta. Eski kobalt simge seçenek olarak kaldı.
+    gece: ['Gece', 'ikon-192.png?v=21', 'apple-touch-icon.png?v=21', 'manifest.webmanifest?v=12'],
+    kobalt: ['Kobalt', 'ikon-kobalt-192.png?v=20', 'apple-touch-icon-kobalt.png?v=20', 'manifest-kobalt.webmanifest?v=12'],
+    krom: ['Krom', 'ikon-krom-192.png?v=20', 'apple-touch-icon-krom.png?v=20', 'manifest-krom.webmanifest?v=12'],
+    gunduz: ['Gündüz', 'ikon-gunduz-192.png?v=20', 'apple-touch-icon-gunduz.png?v=20', 'manifest-gunduz.webmanifest?v=12'],
+    beyaz: ['Beyaz', 'ikon-beyaz-192.png?v=20', 'apple-touch-icon-beyaz.png?v=20', 'manifest-beyaz.webmanifest?v=12'],
+    limon: ['Limon', 'ikon-limon-192.png?v=20', 'apple-touch-icon-limon.png?v=20', 'manifest-limon.webmanifest?v=12'],
+    tekrar: ['Tekrar', 'ikon-tekrar-192.png?v=20', 'apple-touch-icon-tekrar.png?v=20', 'manifest-tekrar.webmanifest?v=12']
   };
-  const simgeAyar = () => { const s = (S.ayar || {}).simge; return SIMGE[s] ? s : 'kobalt'; };
+  const simgeAyar = () => { const s = (S.ayar || {}).simge; return SIMGE[s] ? s : 'gece'; };
   function simgeUygula() {
     const s = SIMGE[simgeAyar()];
     const m = document.querySelector('link[rel="manifest"]'); if (m && m.getAttribute('href') !== s[3]) m.setAttribute('href', s[3]);
@@ -6305,12 +6306,12 @@
   }
 
   /* ---------- açılış: kobalt perde, yazı maskeden yükselir, nokta düşer, perde yukarı çekilir (oturumda bir kez, dokununca geçer) ---------- */
-  const AC_RENK = { kobalt: ['#2B48FF', '#FFFFFF', '#D8F53F'], gece: ['#000000', '#F3F1EC', '#3D5CFF'], krom: ['#000000', '#E6E6EA', '#3D5CFF'], gunduz: ['#ECECE8', '#16161A', '#2B48FF'], beyaz: ['#FFFFFF', '#2B48FF', '#16161A'], limon: ['#D8F53F', '#16161A', '#2B48FF'], tekrar: ['#000000', '#F3F1EC', '#3D5CFF'] };
+  const AC_RENK = { kobalt: ['#2B48FF', '#FFFFFF', '#D8F53F'], gece: ['#0C0C10', '#FFFFFF', '#3D5BFF'], krom: ['#000000', '#E6E6EA', '#3D5CFF'], gunduz: ['#ECECE8', '#16161A', '#2B48FF'], beyaz: ['#FFFFFF', '#2B48FF', '#16161A'], limon: ['#D8F53F', '#16161A', '#2B48FF'], tekrar: ['#000000', '#F3F1EC', '#3D5CFF'] };
   function acilisCiz() {
     try { if (sessionStorage.getItem('cb-acilis')) return; sessionStorage.setItem('cb-acilis', '1'); } catch (e) { return; }
     if (azHareket || !document.body.animate) return;
-    let sg = 'kobalt'; try { sg = localStorage.getItem('comeback:simge') || 'kobalt'; } catch (e) { /* yok */ }
-    const r = AC_RENK[sg] || AC_RENK.kobalt;
+    let sg = 'gece'; try { sg = localStorage.getItem('comeback:simge') || 'gece'; } catch (e) { /* yok */ } // 8 Aralık: varsayılan simge gece
+    const r = AC_RENK[sg] || AC_RENK.gece;
     const el = document.createElement('div'); el.id = 'acilis'; el.className = 'acilis2'; el.setAttribute('aria-hidden', 'true');
     el.style.cssText = '--ac-bg:' + r[0] + ';--ac-fg:' + r[1] + ';--ac-nk:' + r[2];
     el.innerHTML = '<div class="ac-kat"><div class="ac-logo"><span class="ac-m"><span>COME</span></span><span class="ac-m"><span>BACK<i>.</i></span></span></div></div>';

@@ -1,6 +1,6 @@
 /* COMEBACK. — çevrimdışı çalışma: uygulama kabuğu önbellekte, veriler cihazda (localStorage) ve bağlantı gelince hesapla eşitlenir */
-const SURUM = 'cb-v146';
-const KABUK = ['./', 'app.css?v=115', 'data.js?v=10', 'kutuphane.js?v=14', 'motor.js?v=16', 'rehber.js?v=1', 'makale.js?v=1', 'app.js?v=140', 'gizlilik.html', 'kosullar.html', 'ikon-192.png?v=20'];
+const SURUM = 'cb-v147';
+const KABUK = ['./', 'app.css?v=115', 'data.js?v=10', 'kutuphane.js?v=14', 'motor.js?v=16', 'rehber.js?v=1', 'makale.js?v=1', 'app.js?v=141', 'gizlilik.html', 'kosullar.html', 'ikon-192.png?v=21'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(SURUM).then((c) => c.addAll(KABUK)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((l) => Promise.all(l.filter((k) => k !== SURUM).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
@@ -54,8 +54,8 @@ self.addEventListener('message', (e) => {
 // hatırlatıcılar (su, takviye, antrenman): sunucudan gelen Web Push
 // Türe göre simge: kobalt zeminde beyaz çizgi; rozet tek renk (Android durum çubuğu). Bilinmeyen türde uygulama simgesi.
 const TUR_SIMGE = ['su', 'takviye', 'antrenman', 'dinlenme'];
-const simge = (t) => (TUR_SIMGE.indexOf(t) >= 0 ? 'bildirim/' + t + '-192.png?v=1' : 'ikon-kobalt-192.png?v=20');
-const rozet = (t) => (TUR_SIMGE.indexOf(t) >= 0 ? 'bildirim/' + t + '-rozet-96.png?v=1' : 'favicon-96.png?v=20');
+const simge = (t) => (TUR_SIMGE.indexOf(t) >= 0 ? 'bildirim/' + t + '-192.png?v=1' : 'ikon-192.png?v=21');
+const rozet = (t) => (TUR_SIMGE.indexOf(t) >= 0 ? 'bildirim/' + t + '-rozet-96.png?v=1' : 'favicon-96.png?v=21');
 self.addEventListener('push', (e) => {
   let v = {}; try { v = e.data ? e.data.json() : {}; } catch (x) { v = { metin: e.data ? e.data.text() : '' }; }
   e.waitUntil(self.registration.showNotification(v.baslik || 'COMEBACK.', { body: v.metin || '', icon: simge(v.simge || v.tur), badge: rozet(v.simge || v.tur), tag: 'cb-' + (v.tur || 'hatirlat'), renotify: true, data: { url: v.url || '/comeback/' } }));
