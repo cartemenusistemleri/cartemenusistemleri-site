@@ -1382,20 +1382,25 @@
         '<div class="nk-iki"><button class="btn cerceve" data-act="nk-tanis-ac">Yetiştir</button><button class="btn cerceve" data-act="nk-tanis-hayir">Şimdilik değil</button></div>' };
     },
     'set-menu'(a) {
-      const s = S.seans; if (!s) return null; const l = s.setler[a.h] || []; const i = +a.i; const y = l[i]; if (!y) return null;
-      const hl = seansHareket(s); const x = hl[seansAnahtar({ hareketler: hl }).indexOf(a.h)] || {}; const ad = (D.HAREKET[x.id] || { ad: x.id || 'Hareket' }).ad;
-      const et = setEtiket(l, i); const ek = ' data-h="' + esc(a.h) + '" data-i="' + i + '"';
-      const deger = (oku(y.kg) ? sayi(oku(y.kg), 2) + ' kg × ' : '') + (y.tekrar ? esc(String(y.tekrar)) : '—');
-      return { etiket: 'Set işlemleri', ic: '<h2 class="sik-bas">' + (y.tur === 'isinma' ? 'Isınma ' + esc(et) : 'Set ' + esc(et)) + '<span class="nokta">.</span></h2><p class="ik num" style="margin-top:-6px">' + esc(ad) + ' · ' + deger + '</p><div class="mn-kutu as-kutu">' +
+      const m = setMenuIc(a.h, a.i); if (!m) return null;
+      return { etiket: 'Set işlemleri', ic: '<h2 class="sik-bas">' + m.baslik + '<span class="nokta">.</span></h2><p class="ik num" style="margin-top:-6px">' + m.alt + '</p><div class="mn-kutu as-kutu">' + m.satirlar + '</div>' };
+    }
+  };
+  // set işlemleri: alt sayfada da (cam yoksa), çipin üstündeki küçük cam menüde de (cam/, 8 Aralık) aynı satırlar
+  function setMenuIc(h, i0) {
+    const s = S.seans; if (!s) return null; const l = s.setler[h] || []; const i = +i0; const y = l[i]; if (!y) return null;
+    const hl = seansHareket(s); const x = hl[seansAnahtar({ hareketler: hl }).indexOf(h)] || {}; const ad = (D.HAREKET[x.id] || { ad: x.id || 'Hareket' }).ad;
+    const et = setEtiket(l, i); const ek = ' data-h="' + esc(h) + '" data-i="' + i + '"';
+    const deger = (oku(y.kg) ? sayi(oku(y.kg), 2) + ' kg × ' : '') + (y.tekrar ? esc(String(y.tekrar)) : '—');
+    return { baslik: (y.tur === 'isinma' ? 'Isınma ' + esc(et) : 'Set ' + esc(et)), alt: esc(ad) + ' · ' + deger, satirlar:
         (y.ok && !y.atla ? asSatir('as-is', '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>', 'Düzelt', 'Kiloyu ya da tekrarı değiştir', ' data-is="od-set"' + ek) : '') +
         (y.ok && !y.atla ? '' : asSatir('as-is', '<path d="M5 5l7 7-7 7M13 5l7 7-7 7"/>', y.atla ? 'Atlamayı geri al' : 'Bu seti atla', y.atla ? 'Set yeniden sıraya girer' : 'Sayılmaz, sıradakine geçilir', ' data-is="set-atla"' + ek)) +
         (!y.ok && !y.atla && y.tur !== 'isinma' && takipSeviye() !== 'sade' ? asSatir('as-is', '<path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/>', 'Isınma seti yap', 'Hacme ve rekora sayılmaz', ' data-is="set-isinma"' + ek) : '') +
         (y.tur === 'isinma' && !y.ok ? asSatir('as-is', '<path d="M5.25 8.75a1.5 1.5 0 0 1 3 0v6.5a1.5 1.5 0 0 1-3 0zM15.75 8.75a1.5 1.5 0 0 1 3 0v6.5a1.5 1.5 0 0 1-3 0zM2.75 10.5v3M21.25 10.5v3M8.25 12h7.5"/>', 'Çalışma seti yap', 'Hacme ve rekora sayılır', ' data-is="set-isinma"' + ek) : '') +
-        (takipSeviye() === 'detayli' && y.tur !== 'isinma' ? asSatir('as-is', '<path d="M6 5h12M8 10h8M10 15h4M12 15v5"/>', 'Drop set ekle', 'Hemen ardından, kiloyu düşürerek', ' data-is="set-ekle" data-tur="drop" data-h="' + esc(a.h) + '"') : '') +
-        asSatir('as-is', '<path d="M12 5v14M5 12h14"/>', 'Set ekle', 'Bu harekete bir set daha', ' data-is="set-ekle" data-tur="ek" data-h="' + esc(a.h) + '"') +
-        (y.tur ? asSatir('as-is', '<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>', 'Seti sil', 'Sonradan eklenen set kaldırılır', ' data-is="set-sil" data-tutuldu="1"' + ek) : '') + '</div>' };
-    }
-  };
+        (takipSeviye() === 'detayli' && y.tur !== 'isinma' ? asSatir('as-is', '<path d="M6 5h12M8 10h8M10 15h4M12 15v5"/>', 'Drop set ekle', 'Hemen ardından, kiloyu düşürerek', ' data-is="set-ekle" data-tur="drop" data-h="' + esc(h) + '"') : '') +
+        asSatir('as-is', '<path d="M12 5v14M5 12h14"/>', 'Set ekle', 'Bu harekete bir set daha', ' data-is="set-ekle" data-tur="ek" data-h="' + esc(h) + '"') +
+        (y.tur ? asSatir('as-is', '<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>', 'Seti sil', 'Sonradan eklenen set kaldırılır', ' data-is="set-sil" data-tutuldu="1"' + ek) : '') };
+  }
   let sikSayfa = null; // { tur: 'mesaj'|'profil', id, mid, ad }
   const SIK_NEDEN = { mesaj: [['taciz', 'Taciz ya da zorbalık'], ['uygunsuz', 'Uygunsuz içerik'], ['dolandirici', 'Spam ya da dolandırıcılık'], ['diger', 'Başka bir şey']],
     profil: [['kadi', 'Kullanıcı adı uygunsuz'], ['ad', 'İsim uygunsuz ya da sahte'], ['foto', 'Profil resmi uygunsuz'], ['bio', 'Biyografi uygunsuz'], ['davranis', 'Rahatsız edici davranış']] };
@@ -3025,7 +3030,7 @@
   // ana sayfada tek beslenme kartı: halka, kalan kalori, protein ve fotoğrafla ekleme
   function besKutu(tp, h, kalan) {
     const tamam = hedefTamam(tp.k, h.kcal); const v = Math.round(tamam ? tp.k : Math.abs(kalan));
-    return '<div class="t genis bes-kutu' + (tamam ? ' limon' : '') + '"><a class="bes-ana" href="#/beslenme">' + halka(yuzde(tp.k, h.kcal)) +
+    return '<div class="t genis bes-kutu' + (tamam ? ' limon' : '') + '"><a class="bes-ana" href="#/beslenme">' + makroHalka(tp, h, 'k', 'mh-kucuk') +
       '<span class="k">' + (tamam ? 'Hedef tamam' : kalan >= 0 ? 'Kalan kalori' : 'Hedefin üstünde') + '</span>' +
       '<span class="buyuk num" data-say="' + v + '">' + sayi(v) + '</span>' +
       '<span class="bes-alt num"><span>' + sayi(tp.k) + ' / ' + sayi(h.kcal) + ' kcal</span><span class="bes-prot"><b>Protein ' + sayi(tp.p) + '</b> / ' + h.protein + ' g<i class="cubuk" role="img" aria-label="Protein hedefinin yüzde ' + yuzde(tp.p, h.protein) + '’i"><span style="width:' + yuzde(tp.p, h.protein) + '%"></span></i></span></span></a>' +
@@ -3853,11 +3858,13 @@
     const i = ks.findIndex((k) => !hareketBittiMi(s, k)); return i < 0 ? hl.length : i;
   }
   function odakNoktalar(s, hl, ks, oi) {
-    const n = (i, sinif, etiket) => '<button class="od-n ' + sinif + (i === oi ? ' su' : '') + '" data-act="odak-git" data-i="' + i + '" aria-label="' + esc(etiket) + '"' + (i === oi ? ' aria-current="step"' : '') + '><i></i></button>';
+    // 8 Aralık (Batu: "en üstte noktalar var ya ona başka bişey bulalım" → şerit): her hareket bir çizgi parçası, setleri bittikçe soldan dolar
+    const n = (i, sinif, etiket, d, t) => '<button class="od-n ' + sinif + (i === oi ? ' su' : '') + '" data-act="odak-git" data-i="' + i + '"' + (t ? ' data-t="' + t + '"' : '') + ' style="--d:' + (Math.round((d || 0) * 1000) / 1000) + '" aria-label="' + esc(etiket) + '"' + (i === oi ? ' aria-current="step"' : '') + '><i></i></button>';
+    const ilerle = (k) => { const l = (s.setler[k] || []).filter((y) => y.tur !== 'isinma'); return [l.length ? l.filter((y) => y.ok || y.atla).length / l.length : 0, l.length]; };
     return '<nav class="od-noktalar" aria-label="Antrenman adımları">' +
-      n(-1, 'ek' + (odIsindi(s) ? ' bitti' : ''), 'Isınma') +
-      hl.map((x, i) => n(i, (hareketBittiMi(s, ks[i]) ? 'bitti' : '') + (s.atlanan && s.atlanan[ks[i]] ? ' atla' : '') + (x.ss && i < hl.length - 1 ? ' ss' : ''), (i + 1) + '. hareket: ' + (D.HAREKET[x.id] || { ad: x.id }).ad)).join('') +
-      n(hl.length, 'ek', 'Soğuma') + '</nav>';
+      n(-1, 'ek' + (odIsindi(s) ? ' bitti' : ''), 'Isınma', odIsindi(s) ? 1 : 0) +
+      hl.map((x, i) => { const p = ilerle(ks[i]); return n(i, (hareketBittiMi(s, ks[i]) ? 'bitti' : '') + (s.atlanan && s.atlanan[ks[i]] ? ' atla' : '') + (x.ss && i < hl.length - 1 ? ' ss' : ''), (i + 1) + '. hareket: ' + (D.HAREKET[x.id] || { ad: x.id }).ad + ', ' + Math.round(p[0] * p[1]) + ' / ' + p[1] + ' set', p[0], p[1]); }).join('') +
+      n(hl.length, 'ek', 'Soğuma', oi >= hl.length ? 1 : 0) + '</nav>';
   }
   // ilk kez yapılan hareket için kısa not: süreli ya da vücut ağırlığıysa kilo demiyoruz
   function ilkYazi(x) { const h = K.HAREKET[x.id] || {}; const b = birimOf(x); if (b !== 'tekrar') return 'İlk kez yapıyorsun. Rahat nefes al, zorlamadan tut.'; if ((h.ekipman || []).join() === 'vucut') return 'İlk kez yapıyorsun. Önce formuna odaklan.'; return 'İlk kez yapıyorsun. Rahat bir kiloyla başla.'; }
@@ -4412,19 +4419,35 @@
   // Beslenme özeti (Batu, 7 Aralık: "tabs'ı kalori, protein vs. için kullanabiliriz"): üstte cam sekme (Kalori · Protein · Karb. · Yağ); seçilen büyük yazılır, halka onu gösterir. Sekme yerinde değişir, mercek kayar.
   let boGor = 'k';
   const BO_M = { p: ['Protein', 'protein', 'p'], kh: ['Karb.', 'karb', 'kh'], y: ['Yağ', 'yag', 'y'] };
-  function boUst(tp, h) {
+  // Batu (8 Aralık): "apple watchlarda yuvarlaklar oluyor ya iç içe renkli renkli bizde öyle yapalım, protein kırmızı yağ mavi karbonhidrat sarı; hedefime ulaştıysam tam dolu olsun"
+  const MH = [['p', 'protein', 'Protein'], ['kh', 'karb', 'Karbonhidrat'], ['y', 'yag', 'Yağ']];
+  function makroHalka(tp, h, sec, sinif) {
+    const r = [52, 38, 24];
+    const et = MH.map((m) => m[2] + ' hedefinin yüzde ' + yuzde(tp[m[0]], h[m[1]]) + '’i').join(', ');
+    return '<svg class="mh ' + (sinif || '') + '" viewBox="0 0 120 120" role="img" aria-label="' + et + '" data-sec="' + (sec || 'k') + '">' + MH.map((m, i) => { const p = yuzde(tp[m[0]], h[m[1]]); return '<g class="mh-' + m[0] + (p >= 100 ? ' tam' : '') + '" style="--p:' + p + ';--s:' + i + '"><circle class="iz" cx="60" cy="60" r="' + r[i] + '"/><circle class="dolu' + (p ? '' : ' bos') + '" cx="60" cy="60" r="' + r[i] + '" pathLength="100"/></g>'; }).join('') + '</svg>';
+  }
+  const mhNokta = (k) => '<i class="mh-n ' + k + '" aria-hidden="true"></i>';
+  // sayılar yerinde kayar (Batu, 8 Aralık: "tabs gibi; tıklayınca çıksın hepsi sıra sıra"): [data-cam-sayi] cam katmanında NumberFlow olur,
+  // sekme değişince yalnız data-v / data-sonek değişir, rakamlar yeni değere döner. Cam yoksa düz yazı.
+  const boSayi = (v, sonek) => '<span data-cam-sayi data-v="' + Math.round(v) + '"' + (sonek ? ' data-sonek="' + sonek + '"' : '') + '>' + sayi(Math.round(v)) + (sonek ? '<small class="bo-birim">' + sonek + '</small>' : '') + '</span>';
+  function boYazi(tp, h) {
+    const a = '<div class="bo-yazi" id="boYazi">';
     if (boGor === 'k' || !BO_M[boGor]) {
       const kalan = h.kcal - tp.k; const tamam = hedefTamam(tp.k, h.kcal); const v = Math.round(tamam ? tp.k : Math.abs(kalan));
-      return '<div class="bo-ust" id="boUst">' + halka(yuzde(tp.k, h.kcal)) + '<span class="k b-baslik">' + bIk('kalori') + (tamam ? 'Hedef tamam' : kalan >= 0 ? 'Kalan kalori' : 'Hedefin üstünde') + '</span><span class="buyuk num">' + sayi(v) + '</span><span class="ik num">' + sayi(tp.k) + ' / ' + sayi(h.kcal) + ' kcal</span></div>';
+      return a + '<span class="k b-baslik">' + bIk('kalori') + (tamam ? 'Hedef tamam' : kalan >= 0 ? 'Kalan kalori' : 'Hedefin üstünde') + '</span><span class="buyuk num">' + boSayi(v, '') + '</span><span class="ik num">' + boSayi(tp.k, '') + ' / ' + boSayi(h.kcal, ' kcal') + '</span></div>';
     }
-    const m = BO_M[boGor]; const al = tp[m[2]] || 0; const hd = h[m[1]] || 0; const kal = hd - al;
-    return '<div class="bo-ust" id="boUst">' + halka(yuzde(al, hd)) + '<span class="k b-baslik">' + (kal >= 0 ? 'Kalan ' + m[0].toLocaleLowerCase('tr-TR').replace('.', '') : m[0] + ' hedefin üstünde') + '</span><span class="buyuk num">' + sayi(Math.abs(Math.round(kal))) + '<small class="bo-birim"> g</small></span><span class="ik num">' + sayi(al) + ' / ' + sayi(hd) + ' g</span></div>';
+    const m = BO_M[boGor]; const ad = (MH.find((x) => x[0] === m[2]) || [])[2] || m[0]; const al = tp[m[2]] || 0; const hd = h[m[1]] || 0; const tam = hd > 0 && al >= hd;
+    // hedefe ulaşınca kalan sıfır değil, yenen yazılır (halka da tam dolu)
+    return a + '<span class="k b-baslik">' + mhNokta(m[2]) + (tam ? ad + ' hedefi tamam' : 'Kalan ' + ad.toLocaleLowerCase('tr-TR')) + '</span><span class="buyuk num">' + boSayi(tam ? al : hd - al, ' g') + '</span><span class="ik num">' + boSayi(al, '') + ' / ' + boSayi(hd, ' g') + '</span></div>';
+  }
+  function boUst(tp, h) {
+    return '<div class="bo-ust" id="boUst">' + boYazi(tp, h) + makroHalka(tp, h, boGor, 'bo-hk') + '</div>';
   }
   function besOzet(tp, h, kalan) {
     const tamam = hedefTamam(tp.k, h.kcal);
-    const sekme = '<div class="bo-sekme" role="tablist" aria-label="Beslenme özeti" data-cam-seg>' + [['k', 'Kalori'], ['p', 'Protein'], ['kh', 'Karb.'], ['y', 'Yağ']].map((x) => '<button type="button" role="tab" data-act="bo-gor" data-v="' + x[0] + '" aria-selected="' + (boGor === x[0]) + '">' + x[1] + '</button>').join('') + '</div>';
-    return '<div class="t genis bo-kutu' + (tamam ? ' limon' : '') + '">' + sekme + boUst(tp, h) +
-      '<div class="bo-makro num">' + [['Protein', tp.p, h.protein, 'p'], ['Karb.', tp.kh, h.karb, 'kh'], ['Yağ', tp.y, h.yag, 'y']].map((m) => '<div class="bo-m ' + m[3] + (m[1] > m[2] * 1.1 ? ' asim' : '') + '"><span>' + m[0] + '</span><b>' + sayi(m[1]) + '<i> / ' + m[2] + ' g</i></b><span class="bo-iz" role="img" aria-label="' + m[0] + ' hedefinin yüzde ' + yuzde(m[1], m[2]) + '’i"><span style="width:' + yuzde(m[1], m[2]) + '%"></span></span></div>').join('') + '</div></div>';
+    // Batu (8 Aralık): "kalori protein altta yazma; tabs gibi yapalım, tıklayınca çıksın". Makrolar sekmede, renk noktasıyla; değer üstte, halka onu öne çıkarır.
+    const sekme = '<div class="bo-sekme" role="tablist" aria-label="Beslenme özeti" data-cam-seg>' + [['k', 'Kalori'], ['p', 'Protein'], ['kh', 'Karb.'], ['y', 'Yağ']].map((x) => '<button type="button" role="tab" data-act="bo-gor" data-v="' + x[0] + '" aria-selected="' + (boGor === x[0]) + '">' + (x[0] === 'k' ? '' : mhNokta(x[0])) + x[1] + '</button>').join('') + '</div>';
+    return '<div class="t genis bo-kutu' + (tamam ? ' limon' : '') + '">' + sekme + boUst(tp, h) + '</div>';
   }
 
   function ekranBeslenme() {
@@ -5653,7 +5676,7 @@
   function odakKay(yon) {
     const e = document.querySelector('.od-kart'); if (!e || !e.animate || azHareket) return;
     Array.prototype.forEach.call(e.children, (c, i) => c.animate([{ transform: 'translateX(' + (yon * 24) + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340, delay: i * 35, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' }));
-    const n = document.querySelector('.od-n.su i'); if (n) n.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.9)', offset: 0.5 }, { transform: 'scale(1.35)' }], { duration: 420, easing: 'cubic-bezier(.34,1.5,.64,1)' });
+    const n = document.querySelector('.od-n.su i'); if (n) n.animate([{ transform: 'none' }, { transform: 'scaleY(1.9)', offset: 0.5 }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.34,1.5,.64,1)' });
   }
   // set bitince: set kartı, sayaç noktası ve (hareket bittiyse) üstteki nokta dolar
   // set biterken rekor mu? (ilk kayıt rekor sayılmaz; aynı antrenmanda bir önceki rekoru geçen set yeniden sayılır)
@@ -5686,7 +5709,11 @@
     const an = (el, kf, o) => { if (el && el.animate) el.animate(kf, Object.assign({ duration: 440, easing: 'cubic-bezier(.34,1.5,.64,1)' }, o || {})); };
     an(document.querySelector('.od-set[data-h="' + h + '"][data-i="' + i + '"]'), [{ transform: 'scale(.86)' }, { transform: 'scale(1.06)', offset: 0.6 }, { transform: 'none' }]);
     const d = document.querySelectorAll('.od-sayac-nokta i.ok'); an(d[d.length - 1], [{ transform: 'scale(.2)' }, { transform: 'scale(1.6)', offset: 0.6 }, { transform: 'none' }]);
-    if (gecti) an(document.querySelector('.od-n[data-i="' + bu + '"] i'), [{ transform: 'scale(.3)' }, { transform: 'scale(2)', offset: 0.55 }, { transform: 'none' }], { duration: 560, delay: 140 });
+    // üst şeritte bu hareketin parçası bir set kadar uzar (hareket bittiyse tamamlanıp hafifçe kabarır)
+    const seg = document.querySelector(gecti ? '.od-n[data-i="' + bu + '"]' : '.od-n.su');
+    if (seg) { const d = parseFloat(seg.style.getPropertyValue('--d')) || 0; const t = +seg.dataset.t || 0; const ic = seg.querySelector('i');
+      if (ic && d > 0 && t) { try { ic.animate([{ transform: 'scaleX(' + Math.max(0, (d - 1 / t) / d).toFixed(3) + ')' }, { transform: 'none' }], { duration: 560, delay: 120, easing: 'cubic-bezier(.23,1,.32,1)', pseudoElement: '::after', fill: 'backwards' }); } catch (z) { /* eski tarayıcı */ } }
+      if (gecti) an(ic, [{ transform: 'none' }, { transform: 'scaleY(1.9)', offset: 0.55 }, { transform: 'none' }], { duration: 560, delay: 360 }); }
   }
   function odGirisGec() { const g = document.querySelector('.od-giris'); if (g && g.animate && !azHareket) g.animate([{ opacity: 0.35, transform: 'scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.23,1,.32,1)' }); }
   (function () { let x0 = null, y0 = 0, t0 = 0;
@@ -5696,8 +5723,6 @@
       const hl = seansHareket(S.seans); const oi = odakAdimNo(S.seans, hl, seansAnahtar({ hareketler: hl })); const n = oi + (dx < 0 ? 1 : -1); if (n < -1 || n > hl.length) return;
       EYLEM['odak-git']({ dataset: { i: String(n) } }); }, { passive: true });
   })();
-  // küçük ilerleme halkası (widget): açılışta dolar
-  const halka = (p) => '<svg class="halka" viewBox="0 0 44 44" aria-hidden="true"><circle class="iz" cx="22" cy="22" r="18"/><circle class="dolu" cx="22" cy="22" r="18" style="--p:' + Math.min(100, Math.max(0, p)) + '"/></svg>';
   /* antrenman bitince tek seferlik kutlama: kobalt ve krem parçalar başlıktan dökülür; rekor varsa limon da katılır */
   // Comeback modundan dönüş: kaç gün uzak kaldıysa o sayı büyük gelir, hızla 0'a iner, sonra "Geri döndün." (bir kez; dokununca geçer)
   function donusEkrani() {
@@ -7306,7 +7331,15 @@
       const sY = window.scrollY; render(); window.scrollTo(0, sY);
     },
     'hp-gun'(el) { if (!hpTaslak) return; const i = +el.dataset.i; const j = hpTaslak.gunler.indexOf(i); if (j >= 0) hpTaslak.gunler.splice(j, 1); else hpTaslak.gunler.push(i); const sY = window.scrollY; render(); window.scrollTo(0, sY); sicra('.hp-gun[data-i="' + i + '"]'); },
-    'bo-gor'(el) { boGor = el.dataset.v || 'k'; const k = el.closest('.bo-kutu'); if (!k) { render(); return; } k.querySelectorAll('[data-act="bo-gor"]').forEach((b) => b.setAttribute('aria-selected', String(b === el))); const u = document.getElementById('boUst'); if (u) { const g = gun(); u.outerHTML = boUst(toplam(g.ogun), S.hedef); } },
+    'bo-gor'(el) { const once = boGor; boGor = el.dataset.v || 'k'; const k = el.closest('.bo-kutu'); if (!k) { render(); return; } k.querySelectorAll('[data-act="bo-gor"]').forEach((b) => b.setAttribute('aria-selected', String(b === el))); if (once === boGor) return; const y = document.getElementById('boYazi'); const hk = k.querySelector('.bo-hk');
+      if (y) { const g = gun(); const t = document.createElement('div'); t.innerHTML = boYazi(toplam(g.ogun), S.hedef); const n = t.firstElementChild;
+        const es = y.querySelectorAll('[data-cam-sayi]'), ys = n.querySelectorAll('[data-cam-sayi]');
+        if (es.length === ys.length && es[0] && es[0].dataset.camHazir) {
+          // cam'lı: başlık süzülür, rakamlar yerinde yeni değere döner
+          es.forEach((e, i) => { e.dataset.sonek = ys[i].dataset.sonek || ''; e.dataset.v = ys[i].dataset.v; });
+          const a0 = y.querySelector('.b-baslik'), b0 = n.querySelector('.b-baslik'); if (a0 && b0) { a0.innerHTML = b0.innerHTML; a0.classList.remove('gir'); void a0.offsetWidth; a0.classList.add('gir'); }
+        } else { n.classList.add('gir'); y.replaceWith(n); } }
+      if (hk) hk.setAttribute('data-sec', boGor); },
     'hp-ac'() { hpAcik = true; hpGiris = true; hpTaslak = null; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
     'hp-kapat'() { const pd = document.querySelector('.hp-perde'); const kapa = () => { hpAcik = false; const sY = window.scrollY; render(); window.scrollTo(0, sY); }; if (pd && !azHareket) { pd.classList.add('cikis'); setTimeout(kapa, 250); } else kapa(); },
     'hp-kaydet'() { if (!hpTaslak || !hpTaslak.gunler.length) return; hpAcik = false; haftaPlanUygula(planHaftasi(), hpTaslak.gunler); kaydet(true); olay('haftaplan'); toast('Söz verildi: bu hafta ' + hpTaslak.gunler.length + ' gün. Gerisi sende.'); const sY = window.scrollY; render(); window.scrollTo(0, sY); },
@@ -8001,7 +8034,10 @@
   (function () { let z = 0, x0 = 0, y0 = 0, el0 = null;
     const birak = () => { clearTimeout(z); z = 0; if (el0) el0.classList.remove('tut'); el0 = null; };
     document.addEventListener('pointerdown', (e) => { const c = e.target.closest && e.target.closest('.od-set'); if (!c || !S.seans || (e.button != null && e.button > 0)) return; birak(); el0 = c; x0 = e.clientX; y0 = e.clientY; c.classList.add('tut');
-      z = setTimeout(() => { const d = el0 && el0.dataset; birak(); if (!d || !d.h) return; uzunBekle = true; altSayfa = { tur: 'set-menu', h: d.h, i: d.i }; render(); }, 480); }, { passive: true });
+      z = setTimeout(() => { const cip = el0; const d = cip && cip.dataset; birak(); if (!d || !d.h) return; uzunBekle = true;
+        // Batu (8 Aralık): "aşağıdan kocaman yerine basılı tuttuğum setin üstünden ufak açılsın" → cam varsa çipin üstünde küçük cam menü
+        const m = window.cbCam && window.cbCam.setMenu ? setMenuIc(d.h, d.i) : null; if (m && window.cbCam.setMenu(cip, m)) return;
+        altSayfa = { tur: 'set-menu', h: d.h, i: d.i }; render(); }, 480); }, { passive: true });
     document.addEventListener('pointermove', (e) => { if (z && (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10)) birak(); }, { passive: true });
     ['pointerup', 'pointercancel'].forEach((t) => document.addEventListener(t, () => { birak(); if (uzunBekle) setTimeout(() => { uzunBekle = false; }, 350); }, { passive: true, capture: true }));
     document.addEventListener('scroll', birak, { passive: true, capture: true });
@@ -8701,6 +8737,6 @@
   hesapYukle().then(render, render).then(kisayolIsle).then(() => { if (sgBagli()) sgEsitle(false); });
   // cam katmanı (7 Aralık, Liquid Glass UI, MIT; bkz. cam/OKU.md): alt çubuk merceği, büyük düğmeler, kaydırarak bitir. İlk çizimden sonra yüklenir.
   window.cbCam = { bitir() { if (!S.seans) return false; bitirOnay = true; EYLEM.bitir(); return !S.seans; }, bitirOlur() { return !!S.seans && Object.keys(S.seans.setler || {}).some((h) => (S.seans.setler[h] || []).some((x) => x.ok && !x.atla && x.tur !== 'isinma')); } };
-  setTimeout(() => { const kok = location.href.split('#')[0].replace(/[^/]*$/, ''); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = kok + 'cam/cam.css?v=13'; document.head.appendChild(l); import(kok + 'cam/cam.js?v=13').then((m) => m.basla()).catch(() => {}); }, 60);
+  setTimeout(() => { const kok = location.href.split('#')[0].replace(/[^/]*$/, ''); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = kok + 'cam/cam.css?v=14'; document.head.appendChild(l); import(kok + 'cam/cam.js?v=14').then((m) => m.basla()).catch(() => {}); }, 60);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && sgBagli()) sgEsitle(false); });
 })();

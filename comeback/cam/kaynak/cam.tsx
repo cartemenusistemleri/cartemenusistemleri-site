@@ -11,7 +11,7 @@ import { GlassToaster, toast as camToast } from './components/liquid-glass/glass
 import { Switch } from './components/liquid-glass/controls/Switch'
 import './cam.css'
 
-declare global { interface Window { cbCam?: { sweep?: (el: Element, change: () => void) => void; bitir?: () => boolean; bitirOlur?: () => boolean; toast?: (m: string, geri?: { label: string; onAction: () => void }) => void } } }
+declare global { interface Window { cbCam?: { sweep?: (el: Element, change: () => void) => void; bitir?: () => boolean; bitirOlur?: () => boolean; toast?: (m: string, geri?: { label: string; onAction: () => void }) => void; setMenu?: (cip: HTMLElement, m: { baslik: string; alt: string; satirlar: string }) => boolean } } }
 
 const kokler = new Map<Element, Root>()
 const ciz = (yer: Element, el: ReactElement) => { let r = kokler.get(yer); if (!r) { r = createRoot(yer); kokler.set(yer, r) } r.render(el) }
@@ -213,6 +213,95 @@ function seciciAc(inp: HTMLInputElement) {
   document.addEventListener('contextmenu', (e) => { if (secici && Date.now() - acildi < 1500) e.preventDefault() }, true)
   document.addEventListener('keydown', (e) => { if (secici && e.key === 'Escape') seciciKapat() }) }
 
+// 14a) set menüsü (8 Aralık, Batu: "setin üstüne basılı tutunca menü aşağıdan kocaman yerine basılı tuttuğum setin üstünden ufak açılsın").
+// app.js uzun basışta window.cbCam.setMenu(çip, { baslik, alt, satirlar }) çağırır; satırlar uygulamanın kendi düğmeleri (gizli kopya),
+// menüden seçilen satıra tıklanır. Cam yoksa (eski cihaz) app.js eski alt sayfayı açar.
+let setMenuKok: { yer: HTMLElement; gizli: HTMLElement } | null = null
+function setMenuAc(cip: HTMLElement, m: { baslik: string; alt: string; satirlar: string }) {
+  if (setMenuKok) { setMenuKok.yer.remove(); setMenuKok.gizli.remove(); setMenuKok = null; temizle() }
+  const gizli = document.createElement('div'); gizli.className = 'cam-gizli'; gizli.setAttribute('aria-hidden', 'true'); gizli.innerHTML = m.satirlar
+  const satirlar = Array.from(gizli.querySelectorAll<HTMLElement>('[data-act]')); if (!satirlar.length) return false
+  const r = cip.getBoundingClientRect(); const yer = document.createElement('div'); yer.className = 'cam-sm-kok'
+  document.body.append(gizli, yer); const bu = { yer, gizli }; setMenuKok = bu
+  const coz = (t: string) => { const d = document.createElement('textarea'); d.innerHTML = t; return d.value }  // app.js esc() edilmiş metin
+  const ogeler = satirlar.map((x) => ({ ik: x.querySelector('svg')?.innerHTML || '', ad: (x.querySelector('b')?.textContent || x.textContent || '').trim(), tehlike: x.dataset.is === 'set-sil' }))
+  import('./set-menu').then(({ SetMenu }) => ciz(yer, <SetMenu kutu={{ x: r.left, y: r.top, w: r.width, h: r.height, r: getComputedStyle(cip).borderRadius || '16px' }} baslik={coz(m.baslik)} alt={coz(m.alt)} ogeler={ogeler}
+    sec={(i) => setTimeout(() => satirlar[i]?.click(), 0)}
+    bitti={() => { if (setMenuKok === bu) setMenuKok = null; setTimeout(() => { gizli.remove(); yer.remove(); temizle() }, 0) }} />))
+  return true
+}
+
+// 14b) tarih ve saat: kitin GlassDateReel'i (8 Aralık, Batu: "date reel yeni gelmiş bak bakalım"). Şimdilik etkinlik açarken "Ne zaman?".
+// Asıl <input> formda gizli kalır, makaralar durunca değer ona yazılır (form aynen okur). Gün ve ay Türkçe, saat 24'lük, dakika 5'er.
+function reelGiydir(inp: HTMLInputElement) {
+  if (inp.dataset.camReel) return
+  inp.dataset.camReel = '1'
+  const iso = (d: Date) => { const z = (n: number) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + 'T' + z(d.getHours()) + ':' + z(Math.floor(d.getMinutes() / 5) * 5) }
+  const simdi = new Date(); const son = new Date(simdi); son.setFullYear(son.getFullYear() + 2)
+  // makaralar <label class="alan"> dışında, aynı görünüşte bir kartta: uygulamanın .alan input yazı stilleri makaralara bulaşmasın,
+  // dokunuş da gizli input'u (telefonun kendi tarih penceresini) açmasın. Asıl input formda, gizli etiketin içinde kalır.
+  const L = inp.closest('label'); const yer = document.createElement('div'); yer.className = 'cam-reel'
+  const etiket = (L?.querySelector(':scope > span')?.textContent || 'Ne zaman').trim()
+  if (L) {
+    const kart = document.createElement('div'); kart.className = (L.className.replace(/\balan\b/g, '') + ' cam-reel-kart').replace(/\s+/g, ' ').trim()
+    const bas = document.createElement('span'); bas.className = 'cam-reel-bas'; bas.textContent = etiket; kart.append(bas, yer)
+    L.insertAdjacentElement('beforebegin', kart); L.hidden = true
+  } else { inp.insertAdjacentElement('afterend', yer); inp.classList.add('cam-gizli') }
+  import('./components/liquid-glass/glass-date-reel').then(({ GlassDateReel }) => ciz(yer,
+    <GlassDateReel mode="datetime" defaultValue={inp.value || iso(simdi)} min={iso(simdi)} max={iso(son)} minuteStep={5} hourCycle={24} locale="tr-TR" aria-label={etiket} className="cam-reel-ic"
+      onValueChange={(v: string | null) => { if (!v || v < iso(new Date())) return; inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })) }} />))
+}
+
+// 14c) hatırlatıcı saatleri (8 Aralık, Batu: Date Reel → "Hatırlatıcı saatleri"): saat bir düğme olur; dokununca saatlerin altında
+// makara açılır (saat · dakika, 5'er). Makara durunca düğme hemen değişir; uygulamaya (kaydet + bildirim planı) 1,2 sn sonra tek sefer yazılır.
+// Aynı satırdaki başka saate dokununca makara ona geçer, aynı saate yine dokununca kapanır. Asıl <input type="time"> gizli kalır.
+const saatPanel = new WeakMap<Element, { panel: HTMLElement; ic: HTMLElement; inp: HTMLInputElement | null; bekle: number; yaz: () => void }>()
+function saatGiydir(inp: HTMLInputElement) {
+  if (inp.dataset.camSaat) return
+  const grup = inp.closest('.hat-saatler'); if (!grup) return
+  inp.dataset.camSaat = '1'; inp.classList.add('cam-gizli'); inp.tabIndex = -1
+  const ad = (inp.closest('label')?.querySelector(':scope > span')?.textContent || 'Saat').trim()
+  const tus = document.createElement('button'); tus.type = 'button'; tus.className = 'cam-saat-tus num'; tus.textContent = inp.value || '--:--'
+  tus.setAttribute('aria-expanded', 'false'); tus.setAttribute('aria-label', ad + ' hatırlatıcı saati, ' + (inp.value || 'seçilmedi'))
+  inp.insertAdjacentElement('afterend', tus)
+  tus.addEventListener('click', (e) => {
+    e.preventDefault()
+    let p = saatPanel.get(grup)
+    if (!p || !p.panel.isConnected) {
+      const panel = document.createElement('div'); panel.className = 'cam-saat-panel'
+      const ic = document.createElement('div'); ic.className = 'cam-saat-ic'; panel.appendChild(ic); grup.insertAdjacentElement('afterend', panel)
+      p = { panel, ic, inp: null, bekle: 0, yaz: () => {} }; saatPanel.set(grup, p)
+    }
+    const P = p
+    P.yaz()  // öncekinin bekleyen değeri hemen yazılsın
+    grup.querySelectorAll('.cam-saat-tus').forEach((b) => b.setAttribute('aria-expanded', 'false'))
+    if (P.inp === inp && P.panel.classList.contains('acik')) { P.panel.classList.remove('acik'); P.inp = null; return }
+    P.inp = inp; tus.setAttribute('aria-expanded', 'true'); P.panel.classList.add('acik')
+    let son = inp.value
+    P.yaz = () => { clearTimeout(P.bekle); if (son && son !== inp.value && /^\d{2}:\d{2}$/.test(son)) { inp.value = son; inp.dispatchEvent(new Event('change', { bubbles: true })) } }
+    import('./components/liquid-glass/glass-date-reel').then(({ GlassDateReel }) => ciz(P.ic,
+      <GlassDateReel key={inp.dataset.hat || ad} mode="time" defaultValue={inp.value || '08:00'} minuteStep={5} hourCycle={24} locale="tr-TR" aria-label={ad + ' saati'} className="cam-saat-makara"
+        onValueChange={(v: string | null) => { if (!v) return; son = v; tus.textContent = v; tus.setAttribute('aria-label', ad + ' hatırlatıcı saati, ' + v); clearTimeout(P.bekle); P.bekle = window.setTimeout(() => P.yaz(), 1200) }} />))
+  })
+}
+
+// 14d) kayan sayılar (8 Aralık, Batu: beslenme sekmeleri "tabs gibi, tıklayınca çıksın hepsi sıra sıra"): kitin Tabs örneğindeki gibi
+// NumberFlow (MIT, Maxwell Barvian, github.com/barvian/number-flow). [data-cam-sayi data-v="1102" data-sonek=" g"] yerinde durur;
+// app.js data-v'yi değiştirince rakamlar yeni değere döner. Azaltılmış harekette düz değişir (NumberFlow'un kendisi bakar).
+function sayiGiydir(el: HTMLElement) {
+  if (el.dataset.camHazir) return
+  import('number-flow').then(() => {
+    if (el.dataset.camHazir || !el.isConnected) return
+    el.dataset.camHazir = '1'
+    const nf = document.createElement('number-flow') as HTMLElement & { locales?: string; numberSuffix?: string; format?: Intl.NumberFormatOptions; update: (v: number) => void }
+    nf.locales = 'tr-TR'; nf.format = { maximumFractionDigits: 0 }; nf.numberSuffix = el.dataset.sonek || ''
+    el.textContent = ''; el.appendChild(nf); nf.update(+(el.dataset.v || 0))
+    let bekle = false
+    new MutationObserver(() => { if (bekle) return; bekle = true; queueMicrotask(() => { bekle = false; nf.numberSuffix = el.dataset.sonek || ''; nf.update(+(el.dataset.v || 0)) }) })
+      .observe(el, { attributes: true, attributeFilter: ['data-v', 'data-sonek'] })
+  })
+}
+
 // 15) açılır pencere (Popover): [data-cam-pop="şablon-id"] düğmesi, içerik <template>'ten; içindeki data-act'ler uygulamada aynen (ör. takviye hatırlatmaları)
 function popGiydir(t: HTMLElement) {
   if (t.dataset.camKok) return
@@ -305,6 +394,9 @@ function tara(kok: ParentNode) {
   hepsi<HTMLElement>(kok, '.ara-kap').forEach(araGiydir)
   hepsi<HTMLElement>(kok, '.od-seg[role="tablist"], .pr-seg[role="radiogroup"], [data-cam-seg]').forEach(segGiydir)
   hepsi<HTMLSelectElement>(kok, 'select').forEach(secGiydir)
+  hepsi<HTMLInputElement>(kok, 'input[type="datetime-local"]').forEach(reelGiydir)
+  hepsi<HTMLInputElement>(kok, 'input[type="time"][data-hat]').forEach(saatGiydir)
+  hepsi<HTMLElement>(kok, '[data-cam-sayi]').forEach(sayiGiydir)
   hepsi<HTMLInputElement>(kok, 'input[type="checkbox"]').forEach(kutuGiydir)
   hepsi<HTMLButtonElement>(kok, 'button[data-act*="kaydet"]').filter(kaydetMi).forEach(eylemGiydir)
   hepsi<HTMLElement>(kok, '.anahtar').forEach(anahtarGiydir)
@@ -316,11 +408,12 @@ export function basla() {
   cubukKur()
   // büyük geçiş (Turn): sayfa kobalt bir dalgayla döner, değişiklik dalganın altında olur
   const sweep = (el: Element, change: () => void) => { import('./components/liquid-glass/glass-sweep').then(({ sweepPage, sweepFrom }) => { let oldu = false; try { oldu = sweepPage({ ...sweepFrom(el, 'center'), work: Promise.resolve(), change, colors: ['#0D0F22', '#2E4BFF', '#7A8EFF', '#E8ECFF'] }) } catch (e) { oldu = false } if (!oldu) change() }).catch(() => change()) }
-  window.cbCam = Object.assign(window.cbCam || {}, { toast: bildir, sweep })
+  window.cbCam = Object.assign(window.cbCam || {}, { toast: bildir, sweep, setMenu: setMenuAc })
   navGiydir(); tara(document)
   const nav = document.getElementById('nav')
   if (nav) { new MutationObserver(navGiydir).observe(nav, { attributes: true, attributeFilter: ['aria-current'], subtree: true }); new MutationObserver(navGiydir).observe(nav, { childList: true }) }
   const app = document.body
-  new MutationObserver((l) => { let deg = false; for (const m of l) for (const n of Array.from(m.addedNodes)) if (n.nodeType === 1 && !(n as Element).closest('[data-cam-kok], .cam-kok')) { tara(n as Element); deg = true } if (deg) temizle() })
+  // cam köklerinin içi taranmaz (kendi çizdikleri); yalnız hatırlatıcı saatleri orada da makaraya döner (takviye "Hatırlat" penceresi)
+  new MutationObserver((l) => { let deg = false; for (const m of l) for (const n of Array.from(m.addedNodes)) if (n.nodeType === 1) { if (!(n as Element).closest('[data-cam-kok], .cam-kok')) { tara(n as Element); deg = true } else hepsi<HTMLInputElement>(n as Element, 'input[type="time"][data-hat]').forEach(saatGiydir) } if (deg) temizle() })
     .observe(app, { childList: true, subtree: true })
 }

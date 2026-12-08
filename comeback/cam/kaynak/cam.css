@@ -62,6 +62,25 @@
 .bes-ekle[data-cam-kok]{display:block}
 .cam-grup{width:100%}
 .cam-grup-oge{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 14px;font-weight:700;font-size:15px;color:inherit;text-decoration:none}
+/* kit Tailwind'in preflight'ıyla çalışır; bizde yok: tarayıcının [popover] çerçevesi açılan camların etrafında siyah çizgi çiziyordu */
+[data-glass-popup]{border:0}
+/* set menüsü (8 Aralık): basılı tutulan set çipinin camı, üstünde küçük menü */
+.cam-sm-kok{position:fixed;inset:0;z-index:70;pointer-events:none}
+.cam-sm-kok .cam-sm-pop{pointer-events:auto}
+.cam-sm-tetik{position:fixed;display:block;padding:0;margin:0;border:0;background:transparent;color:inherit;font:inherit;outline:none;pointer-events:none;opacity:0;transition:opacity .16s ease}
+.cam-sm-tetik.gor{opacity:1}
+.cam-sm-pop{border-radius:24px;padding:6px;outline:none;color:#16161A;min-width:212px;max-width:calc(100vw - 24px)}
+.cam-sm-pop[data-glass-tone=dark],.gece .cam-sm-pop:not([data-glass-tone=light]){color:#fff}
+.cam-sm-bas{display:flex;flex-direction:column;gap:1px;padding:8px 14px 6px}
+.cam-sm-bas b{font-size:13px;font-weight:800;letter-spacing:.01em}
+.cam-sm-bas span{font-size:12px;font-weight:600;opacity:.55;font-variant-numeric:tabular-nums}
+.cam-sm-liste{display:flex;flex-direction:column}
+.cam-sm-oge{position:relative;display:flex;align-items:center;gap:11px;height:42px;padding:0 14px;border-radius:16px;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer;outline:none;-webkit-user-select:none;user-select:none}
+.cam-sm-oge svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.cam-sm-oge[data-highlighted]{background:rgba(17,17,20,.07)}
+.cam-sm-pop[data-glass-tone=dark] .cam-sm-oge[data-highlighted],.gece .cam-sm-oge[data-highlighted]{background:rgba(255,255,255,.12)}
+.cam-sm-oge.tehlike{color:#E5363C}
+.gece .cam-sm-oge.tehlike,.cam-sm-pop[data-glass-tone=dark] .cam-sm-oge.tehlike{color:#FF5A5F}
 .cam-secici{position:fixed;left:12px;right:12px;z-index:70;display:flex;gap:4px;padding:6px;overflow-x:auto;scrollbar-width:none;border-radius:999px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);box-shadow:inset 0 1px 0 #fff,0 14px 34px -14px rgba(17,17,20,.35);animation:camSecGel .26s cubic-bezier(.23,1,.32,1) both}
 .cam-secici::-webkit-scrollbar{display:none}
 .cam-secici.cik{animation:camSecGit .18s ease both}
@@ -102,3 +121,20 @@
 .gece .cubuk-sure{color:#fff}
 .cam-cubuk-menu svg{width:20px;height:20px}
 :where(.cam-cubuk, .cam-cubuk-menu) button{border:0;background:transparent;font:inherit;color:inherit;margin:0;-webkit-appearance:none;appearance:none}
+
+/* tarih makaraları (GlassDateReel): kartın içinde, tam genişlik */
+.cam-reel-kart{display:flex;flex-direction:column;gap:4px}
+.cam-reel-bas{font-size:12px;font-weight:700;color:var(--ikincil)}
+.cam-reel{display:flex;justify-content:center;width:100%;margin-top:2px}
+/* kit Tailwind preflight'ıyla çalışır; uygulamanın katmansız input kuralları (font ve renk kalıtımı) makaraların görünmez input'larını görünür yapıyordu */
+.cam-reel input::selection{background:transparent}
+.cam-reel input{border:0;margin:0;padding:0;color:transparent!important;-webkit-text-fill-color:transparent;background:transparent;box-shadow:none}
+/* hatırlatıcı saatleri: düğme + altında açılan makara */
+.cam-saat-tus{display:flex;align-items:center;width:100%;min-height:40px;padding:0 12px;border:0;border-radius:12px;background:var(--zemin,rgba(17,17,20,.05));color:inherit;font:inherit;font-size:17px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:box-shadow .2s ease,background-color .2s ease}
+.cam-saat-tus[aria-expanded=true]{box-shadow:inset 0 0 0 2px var(--kobalt,#2541E8)}
+.cam-saat-panel{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .34s cubic-bezier(.23,1,.32,1),opacity .22s ease,margin .34s cubic-bezier(.23,1,.32,1);margin-top:0}
+.cam-saat-panel.acik{grid-template-rows:1fr;opacity:1;margin-top:8px}
+.cam-saat-ic{min-height:0;overflow:hidden;display:flex;justify-content:center}
+.cam-saat-panel input::selection{background:transparent}
+.cam-saat-panel input{border:0;margin:0;padding:0;color:transparent!important;-webkit-text-fill-color:transparent;background:transparent;box-shadow:none}
+@media (prefers-reduced-motion:reduce){.cam-saat-panel{transition:none}}

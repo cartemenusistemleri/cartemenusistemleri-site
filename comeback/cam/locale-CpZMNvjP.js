@@ -1,0 +1,18 @@
+// node_modules/@ui-sdk/core/dist/foundation/text/locale.js
+function e(e) {
+	try {
+		return Intl.getCanonicalLocales(e ? e.split(/[.@]/)[0].replaceAll("_", "-") : [])[0];
+	} catch {}
+}
+function t() {
+	if (typeof navigator < "u") return e(navigator.languages?.[0] ?? navigator.language);
+}
+function n(n) {
+	if (typeof document < "u") return e((n ?? document.documentElement).closest("[lang]")?.getAttribute("lang")) ?? t();
+}
+function r(e, t) {
+	let r = () => t(n(e) ?? null);
+	e.isConnected ? r() : queueMicrotask(r);
+}
+var i = (e) => e.locale ?? e.pageLocale ?? "en-US";
+export { i as n, t as r, r as t };

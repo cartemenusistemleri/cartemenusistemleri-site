@@ -16,3 +16,9 @@ Batu: "liquid glass'a bayıldım, ordan ekleyebileceğimiz her şeyi ekleyelim."
   - Arama: Takviyeler'de "Takviye ara"; hızlı ekle hapları yerinde süzülür, listede yoksa yazılan adla eklenir. Tüm arama kutuları (yemek, hareket, kullanıcı adı, takviye) cam arka planlı.
   - Input: `.mini` alanlar ve `.giris` kitin buzlu alan görünümünde (CSS; React'a çevrilmedi, uygulamanın dinleyicileri aynen).
   - Accordion: tüm `<details>` kutuları kitin "tiles" hareketiyle açılır (yayla açılış, içerik bulanıklıktan süzülür); azaltılmış harekette düz.
+- 8 Aralık akşam (cam.js?v=14):
+  - Set menüsü: antrenmanda alttaki set çipine basılı tut (480 ms) → çipin camı yukarı doğru küçük bir menüye büyür (kitin GlassMenu açılışı, `grow`); seçince ya da dışarı dokununca aynı yoldan geri döner. Satırlar app.js `setMenuIc()`; cam yoksa eski alt sayfa açılır. Kaynak: `kaynak/set-menu.tsx`.
+  - Date Reel (kitin GlassDateReel'i, kite 8 Aralık'ta eklendi): Etkinlik aç → "Ne zaman?" makaralı; hatırlatıcı saatleri (Ayarlar › Hatırlatıcılar ve takviye "Hatırlat" penceresi) düğme olur, dokununca altında saat · dakika makarası açılır, değer 1,2 sn sonra tek sefer kaydedilir.
+  - `[data-glass-popup]{border:0}`: Tailwind preflight olmadığı için tarayıcının [popover] çerçevesi açılan camların etrafında siyah çizgi çiziyordu.
+  - Makaraların görünmez input'ları için kapsamlı sıfırlama (`.cam-reel input`, `.cam-saat-panel input`): uygulamanın katmansız `input{color:inherit}` kuralı kitin katmanlı sınıflarını eziyordu.
+  - Kayan sayılar: beslenme özetinde sekme değişince rakamlar yerinde yeni değere döner (kitin Tabs örneğindeki gibi). NumberFlow, MIT, Maxwell Barvian — https://github.com/barvian/number-flow (`number-flow` paketi, vanilla öğe). app.js `[data-cam-sayi data-v data-sonek]` yazar; cam onu `<number-flow>` yapar ve data-v değişince günceller.

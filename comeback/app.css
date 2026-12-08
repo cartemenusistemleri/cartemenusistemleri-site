@@ -3522,12 +3522,12 @@ body.gece .btn.cerceve{background:#1C1C22}
 
 /* antrenman ekranı: artı/eksi ve set kutuları cam; sayı kutusu ince kenarlı */
 .od-adim-btn{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.7));box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(17,17,20,.06),0 4px 12px -6px rgba(17,17,20,.22);font-weight:500}
-body.gece .od-adim-btn,.odak-tam .od-adim-btn{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.05));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.07),0 6px 16px -8px rgba(0,0,0,.7)}
+body.gece .od-adim-btn{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.05));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.07),0 6px 16px -8px rgba(0,0,0,.7)}
 .od-adim-btn:active,body.gece .od-adim-btn:active{background:linear-gradient(180deg,#4F66EE,#2541E8);color:#fff}
 .od-set{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.62));box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(17,17,20,.05)}
-body.gece .od-set,.odak-tam .od-set{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.06)}
-.od-set.ok,body.gece .od-set.ok,.odak-tam .od-set.ok{background:linear-gradient(180deg,#4F66EE,#2541E8 60%,#1C35CF);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 14px -6px rgba(46,75,255,.6)}
-.od-set.su,body.gece .od-set.su,.odak-tam .od-set.su{box-shadow:inset 0 0 0 1.5px #4F66EE,inset 0 1px 0 rgba(255,255,255,.14)}
+body.gece .od-set{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.06)}
+.od-set.ok,body.gece .od-set.ok{background:linear-gradient(180deg,#4F66EE,#2541E8 60%,#1C35CF);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 14px -6px rgba(46,75,255,.6)}
+.od-set.su,body.gece .od-set.su{box-shadow:inset 0 0 0 1.5px #4F66EE,inset 0 1px 0 rgba(255,255,255,.14)}
 body.gece .od-adim{background:rgba(255,255,255,.045);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(255,255,255,.05)}
 /* kalori kartındaki "Öğün ekle": düz kobalt blok yerine kobalt cam (parıltı + iç ışık) */
 .bes-foto{background:linear-gradient(140deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 42%),radial-gradient(90% 70% at 100% 0%,#6E85FF,rgba(46,75,255,0) 70%),linear-gradient(180deg,#3149EA,#1C35CF)!important;box-shadow:inset 1px 0 0 rgba(255,255,255,.25),inset 0 1px 0 rgba(255,255,255,.3)}
@@ -3576,3 +3576,50 @@ body.odak-tam .ust-cam{display:none}
 .mn-ik.simge-gece{background:radial-gradient(105% 105% at 100% 0%,rgba(46,75,255,.82),rgba(46,75,255,.26) 55%,rgba(46,75,255,0) 100%),radial-gradient(60% 60% at 0% 100%,rgba(46,75,255,.18),rgba(46,75,255,0)),linear-gradient(180deg,#15151B,#09090C);color:#fff}
 .mn-ik.simge-gece .mn-logo{color:#fff}.mn-ik.simge-gece .mn-logo i{color:#3D5BFF}
 html[data-simge="kobalt"] .mn-ik.simge-gece{background:var(--kobalt)}html[data-simge="kobalt"] .mn-ik.simge-gece .mn-logo i{color:var(--limon)}
+/* 8 Aralık — makro halkaları (Batu: "apple watchlarda iç içe renkli halkalar; protein kırmızı, yağ mavi, karbonhidrat sarı; hedefe ulaşınca tam dolu") */
+.mh{display:block;flex:none;width:112px;height:112px;transform:rotate(-90deg);overflow:visible}
+.mh circle{fill:none;stroke-width:11.5}
+.mh-p{--r:#FF3B4E}.mh-kh{--r:#FFB21A}.mh-y{--r:#1E9BFF}
+.mh .iz{stroke:var(--r);opacity:.15}
+.mh .dolu{stroke:var(--r);stroke-linecap:round;stroke-dasharray:100 100;stroke-dashoffset:calc(100 - var(--p));transition:stroke-dashoffset .7s cubic-bezier(.23,1,.32,1)}
+.mh .dolu.bos{opacity:0}
+.mh g{transition:opacity .35s ease}
+.mh[data-sec=p] g:not(.mh-p),.mh[data-sec=kh] g:not(.mh-kh),.mh[data-sec=y] g:not(.mh-y){opacity:.26}
+.gec .mh .dolu{animation:mhDol 1.1s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(.18s + var(--s) * .14s)}
+@keyframes mhDol{from{stroke-dashoffset:100}}
+body.gece .mh .iz{opacity:.22}
+body.gece .mh-p{--r:#FF4D5E}body.gece .mh-kh{--r:#FFC43D}body.gece .mh-y{--r:#38AEFF}
+.mh-n{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--r);flex:none;margin-right:6px;vertical-align:1px}
+.mh-n.p{--r:#FF3B4E}.mh-n.kh{--r:#FFB21A}.mh-n.y{--r:#1E9BFF}
+body.gece .mh-n.p{--r:#FF4D5E}body.gece .mh-n.kh{--r:#FFC43D}body.gece .mh-n.y{--r:#38AEFF}
+.bo-ust{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+.bo-yazi{display:flex;flex-direction:column;gap:2px;min-width:0}
+.bo-yazi .b-baslik{display:flex;align-items:center}
+.bo-yazi.gir>*,.bo-yazi>.gir{animation:boGir .42s cubic-bezier(.23,1,.32,1) both}
+.bo-yazi.gir>*:nth-child(2){animation-delay:.05s}.bo-yazi.gir>*:nth-child(3){animation-delay:.1s}
+/* NumberFlow (cam/): birim küçük, rakamlar tablo hizalı */
+.bo-yazi number-flow{font-variant-numeric:tabular-nums}
+.bo-yazi .ik .bo-birim{font-size:inherit;font-weight:inherit;letter-spacing:inherit;opacity:1}
+.bo-yazi .buyuk number-flow::part(suffix){font-size:.42em;font-weight:600;letter-spacing:0;opacity:.6}
+@keyframes boGir{from{opacity:0;transform:translateY(6px);filter:blur(4px)}}
+.bo-sekme button{display:inline-flex;align-items:center;justify-content:center}
+.bo-sekme .mh-n{width:6px;height:6px;margin-right:5px}
+.bes-ana .mh-kucuk{position:absolute;top:14px;right:14px;width:62px;height:62px}
+.bes-ana .mh-kucuk circle{stroke-width:12.5}
+.t.limon .mh .iz{opacity:.22;stroke:#0B0B0D}
+@media (prefers-reduced-motion:reduce){.mh .dolu,.mh g{transition:none}.gec .mh .dolu,.bo-yazi.gir>*,.bo-yazi>.gir{animation:none}}
+/* 8 Aralık — antrenmanın üstündeki noktalar yerine şerit (Batu: "en üstte noktalar var ya ona başka bişey bulalım" → A · Şerit).
+   Her hareket bir çizgi parçası; setleri bittikçe soldan kobaltla dolar. Isınma ve soğuma kısa parçalar. Dokununca o harekete gider. */
+body .od-noktalar{gap:4px;margin:0;padding:0 4px}
+body .od-gun .od-noktalar{flex:none;width:min(236px,100%);gap:4px;padding:0 3px}
+body .od-noktalar .od-n,body .od-noktalar .od-n.su{flex:1 1 0;width:auto;min-width:8px;max-width:none;height:22px}
+body .od-noktalar .od-n.ek{flex:.42 1 0}
+body .od-noktalar .od-n.ss{margin-right:-3px}
+body .od-noktalar .od-n.ss::after{display:none}
+body .od-noktalar .od-n i,body .od-noktalar .od-n.ek i,body .od-noktalar .od-n.su i,body .od-noktalar .od-n.bitti i,body .od-noktalar .od-n.ek.bitti i,body .od-noktalar .od-n.atla i,body .od-noktalar .od-n.su:not(.bitti) i{position:relative;width:100%;height:5px;border-radius:3px;transform:none;box-shadow:none;background:color-mix(in srgb,var(--kobalt) 17%,transparent);overflow:hidden;transition:box-shadow .25s ease}
+body .od-noktalar .od-n i::after{content:"";position:absolute;inset:0;width:calc(var(--d,0) * 100%);border-radius:inherit;background:var(--kobalt);transform-origin:left center}
+body .od-noktalar .od-n.bitti i::after{width:100%}
+body .od-noktalar .od-n.atla i::after{width:100%;background:var(--cizgi)}
+body .od-noktalar .od-n.su i,body .od-noktalar .od-n.su:not(.bitti) i{box-shadow:0 0 0 2.5px color-mix(in srgb,var(--kobalt) 28%,transparent)}
+body .od-noktalar .od-n:active i{transform:scaleY(1.6)}
+body.gece .od-noktalar .od-n i{background:color-mix(in srgb,var(--kobalt) 26%,transparent)}
