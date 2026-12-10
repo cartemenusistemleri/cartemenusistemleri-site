@@ -48,7 +48,7 @@
       h.seviye <= (SEVIYE[p.deneyim] || 2) &&
       !h.kontra.some((k) => (p.sakatlik || []).indexOf(k) >= 0) &&
       spor.kacin.indexOf(h.id) < 0 &&
-      !kullanilan.has(h.id);
+      !kullanilan.has(h.id) && !h.kul;
   }
   function adaylar(kalip, p, kullanilan, hepsi) {
     return Object.keys(HAREKET).map((id) => HAREKET[id]).filter((h) => h.kalip === kalip && (hepsi || !h.ek) && uygun(h, p, kullanilan));

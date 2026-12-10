@@ -645,8 +645,8 @@
   async function yonetimYukle() {
     if (yon.yukleniyor) return; yon.yukleniyor = true;
     try {
-      const [o, b, g, h, hc, dm, sk, rp, pm] = await Promise.all(['ozet', 'bekleme', 'gorusler', 'hatalar', 'hocalar', 'demo'].map((x) => istek('yonetim/' + x)).concat([tistek('sikayetler'), tistek('raporlar'), istek('yonetim/premium').catch(() => ({ ok: false, j: {} }))]));
-      yon.veri = o.ok ? { ozet: o.j, bekleme: b.j.liste || [], gorusler: g.j.liste || [], hatalar: h.j.liste || [], hocalar: hc.j.liste || [], demo: (dm.j && dm.j.liste) || [], premium: (pm && pm.j && pm.j.liste) || [], sikayet: sk.j.liste || [], rapor: (rp.j && rp.j.liste) || [] } : { hata: o.j.hata || 'Yüklenemedi.' };
+      const [o, b, g, h, hc, dm, sk, rp, pm, hr] = await Promise.all(['ozet', 'bekleme', 'gorusler', 'hatalar', 'hocalar', 'demo'].map((x) => istek('yonetim/' + x)).concat([tistek('sikayetler'), tistek('raporlar'), istek('yonetim/premium').catch(() => ({ ok: false, j: {} })), istek('yonetim/hareket').catch(() => ({ ok: false, j: {} }))]));
+      yon.veri = o.ok ? { ozet: o.j, bekleme: b.j.liste || [], gorusler: g.j.liste || [], hatalar: h.j.liste || [], hocalar: hc.j.liste || [], demo: (dm.j && dm.j.liste) || [], premium: (pm && pm.j && pm.j.liste) || [], hareket: (hr && hr.j && hr.j.liste) || [], hOrtak: (hr && hr.j && hr.j.ortak) || [], hTakma: (hr && hr.j && hr.j.takma) || [], sikayet: sk.j.liste || [], rapor: (rp.j && rp.j.liste) || [] } : { hata: o.j.hata || 'Yüklenemedi.' };
     } catch (e) { yon.veri = { hata: 'Bağlantı kurulamadı.' }; }
     yon.yukleniyor = false; if (location.hash.indexOf('#/yonetim') === 0) render();
   }
@@ -662,7 +662,7 @@
     const kutu = (k, n, ek) => '<div class="t' + (ek ? ' ' + ek : '') + '"><span class="k">' + k + '</span><span class="dev num" style="font-size:40px">' + n + '</span></div>';
     const DUR = { bekliyor: 'Bekliyor', onayli: 'Onaylı', reddedildi: 'Reddedildi' };
     const HED = { yag: 'Kilo vermek', kas: 'Kas', guc: 'Güç', spor: 'Spor', donus: 'Geri dönüş' };
-    const sekmeler = [['bekleme', 'Bekleme listesi · ' + o.bekleyen], ['gorusler', 'Görüşler · ' + V.gorusler.length], ['hatalar', 'Hatalar · ' + V.hatalar.length], ['hocalar', 'Hocalar · ' + V.hocalar.length], ['premium', 'Premium · ' + V.premium.length], ['sikayet', 'Şikâyetler · ' + V.sikayet.length], ['rapor', 'Profil ve mesaj · ' + V.rapor.length], ['demo', 'Demo hesap · ' + (V.demo || []).length]];
+    const sekmeler = [['bekleme', 'Bekleme listesi · ' + o.bekleyen], ['gorusler', 'Görüşler · ' + V.gorusler.length], ['hatalar', 'Hatalar · ' + V.hatalar.length], ['hocalar', 'Hocalar · ' + V.hocalar.length], ['hareket', 'Hareketler · ' + V.hareket.length], ['premium', 'Premium · ' + V.premium.length], ['sikayet', 'Şikâyetler · ' + V.sikayet.length], ['rapor', 'Profil ve mesaj · ' + V.rapor.length], ['demo', 'Demo hesap · ' + (V.demo || []).length]];
     let govde = '';
     if (yon.sekme === 'bekleme') govde = V.bekleme.length ? V.bekleme.map((x) => '<div class="yon-satir"><div class="yigin"><b>' + esc(x.ad || '—') + '</b><span class="ik">' + esc(x.eposta) + '</span><span class="ik">' + [HED[x.hedef] || x.hedef, x.kaynak, tarih(x.zaman)].filter(Boolean).map(esc).join(' · ') + (x.kayitli === 2 ? ' · <b>profil hazır, onay bekliyor</b>' : x.kayitli ? ' · <b>hesap açtı</b>' : '') + '</span></div><div class="yon-is"><span class="etiket">' + DUR[x.durum] + '</span>' +
       (x.durum !== 'onayli' ? '<button class="btn ana kucuk" data-act="yon-onay" data-eposta="' + esc(x.eposta) + '" data-durum="onayli">Onayla</button>' : '') +
@@ -681,6 +681,29 @@
       '<form data-form="demo" class="izgara" novalidate style="grid-template-columns:1fr;gap:8px;padding:10px 0"><label class="mini"><span>E-posta</span><input name="eposta" type="email" autocomplete="off" placeholder="demo@comeback.com.tr" required></label><label class="mini"><span>Görünen ad</span><input name="ad" maxlength="40" placeholder="Demo Kullanıcı"></label><label class="mini"><span>Şifre · en az 8 karakter</span><input name="sifre" type="text" autocomplete="new-password" minlength="8"></label>' +
       '<div class="haplar"><button class="btn ana kucuk" type="submit" name="tus" value="kaydet">Aç / şifreyi güncelle</button><button class="btn cerceve kucuk" type="submit" name="tus" value="sifirla">Verisini sıfırla</button><button class="btn cerceve kucuk" type="submit" name="tus" value="sil" style="color:var(--hata)">Sil</button></div></form>' +
       ((V.demo || []).length ? V.demo.map((x) => '<div class="yon-satir"><div class="yigin"><b>' + esc(x.ad) + '</b><span class="ik">' + esc(x.eposta) + ' · son kullanım ' + tarih(x.son) + '</span></div></div>').join('') : '<p class="ik">Henüz demo hesap yok.</p>');
+    else if (yon.sekme === 'hareket') {
+      const kasAd = (k) => (HE_KAS.find((x) => x[0] === k) || [k, k])[1];
+      const hAdi = (id) => (K.HAREKET[id] ? (K.HAREKET[id].asilAd || K.HAREKET[id].ad) : id);
+      const kim = (x) => esc([x.ad, x.kullanici_adi ? '@' + x.kullanici_adi : ''].filter(Boolean).join(' ') || 'silinmiş hesap') + ' · ' + tarih(x.zaman);
+      const yeni = V.hareket.filter((x) => x.tur === 'yeni'); const adlar = V.hareket.filter((x) => x.tur === 'ad');
+      govde = '<p class="ik" style="padding:10px 0 0;line-height:1.5">Kullanıcıların eklediği hareketler ve hareketlere verdikleri adlar. Onaylanan hareket herkesin listesine girer (program kurucu seçmez); onaylanan ad aramaya eklenir. Hareket kullanıcıda zaten çalışıyor; reddetmek ondan silmez.</p>' +
+        '<span class="k" style="display:block;padding:12px 0 4px">Yeni hareket · ' + yeni.length + '</span>' +
+        (yeni.length ? yeni.map((x) => { const v = x.veri || {};
+          return '<form data-form="yon-hareket" data-id="' + x.id + '" class="yon-satir yon-dikey" novalidate style="gap:8px"><span class="ik">' + kim(x) + '</span>' +
+            '<label class="mini"><span>Ad</span><input name="ad" maxlength="40" value="' + esc(v.ad || '') + '"></label>' +
+            '<label class="mini"><span>Çalışan kas</span><select name="kas">' + HE_KAS.map((k) => '<option value="' + k[0] + '"' + (k[0] === v.kas ? ' selected' : '') + '>' + esc(k[1]) + '</option>').join('') + '</select></label>' +
+            '<label class="mini"><span>Nasıl sayılır</span><select name="birim">' + HE_BIRIM.map((b) => '<option value="' + b[0] + '"' + (b[0] === v.birim ? ' selected' : '') + '>' + b[1] + '</option>').join('') + '</select></label>' +
+            '<span class="ik">Ekipman: ' + esc((v.ekipman || []).map((e) => K.EKIPMAN[e] || e).join(', ') || 'Ekipman yok') + '</span>' +
+            '<label class="mini"><span>Nasıl yapılır</span><textarea name="ipucu" maxlength="200" rows="2">' + esc(v.ipucu || '') + '</textarea></label>' +
+            '<div class="haplar"><button class="btn ana kucuk" type="submit" name="karar" value="onay">Herkese ekle</button><button class="btn cerceve kucuk" type="submit" name="karar" value="red">Reddet</button></div></form>'; }).join('') : '<p class="ik">Bekleyen hareket yok.</p>') +
+        '<span class="k" style="display:block;padding:16px 0 4px">Verilen adlar · ' + adlar.length + '</span>' +
+        (adlar.length ? adlar.map((x) => { const v = x.veri || {}; const ayni = adlar.filter((y) => y.hareket_id === x.hareket_id && normal(((y.veri || {}).ad) || '') === normal(v.ad || '')).length;
+          return '<div class="yon-satir"><div class="yigin"><span><b>' + esc(v.ad || '') + '</b> <span class="ik">← ' + esc(hAdi(x.hareket_id)) + '</span></span><span class="ik">' + kim(x) + (ayni > 1 ? ' · ' + ayni + ' kişi aynı adı verdi' : '') + '</span></div>' +
+            '<div class="yon-is"><button class="btn ana kucuk" data-act="yon-hareket-karar" data-id="' + x.id + '" data-karar="takma">Aramaya ekle</button><button class="btn cerceve kucuk" data-act="yon-hareket-karar" data-id="' + x.id + '" data-karar="red">Kapat</button></div></div>'; }).join('') : '<p class="ik">Bekleyen ad yok.</p>') +
+        '<span class="k" style="display:block;padding:16px 0 4px">Herkese açılan · ' + V.hOrtak.length + ' hareket · ' + V.hTakma.length + ' arama adı</span>' +
+        V.hOrtak.map((x) => '<div class="yon-satir"><div class="yigin"><b>' + esc(x.ad) + '</b><span class="ik">' + esc(kasAd(x.kas) + ' · ' + (x.ekipman || []).map((e) => K.EKIPMAN[e] || e).join(', ')) + '</span></div><div class="yon-is"><button class="btn cerceve kucuk" data-act="yon-hareket-kaldir" data-id="' + esc(x.id) + '">Kaldır</button></div></div>').join('') +
+        V.hTakma.map((x) => '<div class="yon-satir"><div class="yigin"><b>' + esc(x.ad) + '</b><span class="ik">arama adı · ' + esc(hAdi(x.hareket_id)) + '</span></div><div class="yon-is"><button class="btn cerceve kucuk" data-act="yon-hareket-kaldir" data-id="' + esc(x.hareket_id) + '" data-takma="' + esc(x.ad) + '">Kaldır</button></div></div>').join('');
+    }
     else if (yon.sekme === 'premium') govde = '<p class="ik" style="padding:10px 0 0;line-height:1.5">Arkadaşlarına ya da test edenlere ücretsiz Premium. Ödeme alınmaz; süre bitince kendiliğinden kapanır. Süre, devam eden hediyenin üstüne eklenir.</p>' +
       '<form data-form="yon-premium" class="izgara" novalidate style="grid-template-columns:1fr;gap:8px;padding:10px 0"><label class="mini"><span>E-posta ya da kullanıcı adı</span><input name="eposta" autocomplete="off" autocapitalize="none" placeholder="ornek@mail.com ya da @kullanici" required></label>' +
       '<label class="mini"><span>Not (isteğe bağlı)</span><input name="neden" maxlength="80" autocomplete="off" placeholder="arkadaş, test"></label>' +
@@ -1340,6 +1363,7 @@
   const hNotBu = (id) => ((S.seans && S.seans.hn && S.seans.hn[id]) || '');
   const hNot = (id) => hNotBu(id) || ((S.hNot || {})[id] || '');
   const HN_ACIK = { bu: 'Yalnız bu antrenmanda görünür, geçmişine kaydedilir.', her: 'Bu harekete her geldiğinde görürsün. Tutuş, koltuk ayarı, makine numarası gibi.' };
+  const IK_KALEM = '<svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1 1 0 0 1 0 1.4l-7.3 7.3a1 1 0 0 1-1.4 0z"/><circle cx="8" cy="8" r="1.4"/></svg>';
   const IK_NOT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
   let hnSayfa = null; let hnKapsam = 'bu';
   function hnCekmece() {
@@ -2039,7 +2063,7 @@
   }
   function kurKart() {
     const p = pProfil() || {}; const ekip = K.ORTAM[p.ortam] ? K.ORTAM[p.ortam].ekipman : null; const sak = p.sakatlik || [];
-    const uygun = Object.keys(K.HAREKET).filter((id) => { const h = K.HAREKET[id]; return (!ekip || h.ekipman.every((e) => ekip.indexOf(e) >= 0)) && !sak.some((b) => (h.kontra || []).indexOf(b) >= 0); }).length;
+    const uygun = Object.keys(K.HAREKET).filter((id) => { const h = K.HAREKET[id]; return !h.kul && (!ekip || h.ekipman.every((e) => ekip.indexOf(e) >= 0)) && !sak.some((b) => (h.kontra || []).indexOf(b) >= 0); }).length;
     const sakAd = sak.map((b) => (K.SAKATLIK.find((x) => x[0] === b) || [b, b])[1]); const say = (o) => Object.keys(o || {}).length;
     const son4 = Object.keys(S.gunluk || {}).filter((k) => S.gunluk[k].antrenman && k >= tarihKey(new Date(Date.now() - 28 * 864e5))).length;
     const notSay = pBlok ? Math.min(10, hisler(42).length) : 0;
@@ -2312,8 +2336,94 @@
   };
   const normal = (x) => String(x || '').toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/[^a-z0-9 ]+/g, ' ');
   const aramaMetni = {};
-  const hAra = (h) => aramaMetni[h.id] || (aramaMetni[h.id] = normal([h.ad, h.tr || '', D.HAREKET[h.id].kas, h.ekipman.map((e) => K.EKIPMAN[e]).join(' '), KALIP_ARA[h.kalip] || '', h.id.replace(/_/g, ' ')].join(' ')));
+  const hAra = (h) => aramaMetni[h.id] || (aramaMetni[h.id] = normal([h.ad, h.tr || '', h.asilTr || '', (h.takma || []).join(' '), D.HAREKET[h.id].kas, h.ekipman.map((e) => K.EKIPMAN[e]).join(' '), KALIP_ARA[h.kalip] || '', h.id.replace(/_/g, ' ')].join(' ')));
   const ekipUyar = (h, e) => (e === 'vucut' ? h.ekipman.every((x) => x === 'vucut' || x === 'kutu') : h.ekipman.indexOf(e) >= 0);
+  /* ---------- kullanıcı hareketleri (10 Aralık) ----------
+     Herkes kendi hareketini ekler ve her harekete kendi adını verebilir. İkisi de hesapla eşitlenir (S.kHareket, S.hAd)
+     ve incelemeye talep olarak gider (S.hTalep kuyruğu → hesap/hareket-talep). Yönetici onaylarsa hareket herkesin listesine,
+     verilen ad aramaya eklenir (hesap/hareket-ortak, HORTAK). Kendi hareketin kimliği u_xxxxxxxx; onaylanınca aynı kimlikle kalır,
+     böylece ekleyenin geçmişi bozulmaz. Program motoru (otomatik program, alternatifler) bu hareketleri seçmez (h.kul). */
+  const HE_KALIP = { gogus: 'yatay_itme', sirt_kanat: 'dikey_cekme', sirt_orta: 'yatay_cekme', omuz_on: 'dikey_itme', omuz_yan: 'yan_omuz', omuz_arka: 'arka_omuz', rotator: 'rotator', biceps: 'biceps', triceps: 'triceps', onkol: 'kavrama', on_bacak: 'diz', arka_bacak: 'hamstring_izo', kalca: 'kalca', kalca_yan: 'abduktor', adduktor: 'adduktor', baldir: 'baldir', karin: 'core_anti_ext', yan_karin: 'core_lat', bel: 'kalca', boyun: 'boyun', trapez: 'trapez', kardiyo: 'kardiyo', esneme: 'esneme' };
+  const HE_BUYUK = ['gogus', 'sirt_kanat', 'sirt_orta', 'omuz_on', 'on_bacak', 'kalca', 'bel'];
+  const HE_KAS = Object.keys(K.KAS).filter((k) => HE_KALIP[k]).map((k) => [k, K.KAS[k]]).concat([['kardiyo', 'Kardiyo · kondisyon'], ['esneme', 'Esneme']]);
+  const HE_BIRIM = [['tekrar', 'Tekrar'], ['sn', 'Süre (sn)'], ['dk', 'Dakika']];
+  function heTam(x) {
+    const kas = HE_KALIP[x.kas] ? x.kas : 'karin'; const kalip = HE_KALIP[kas];
+    const ek = (x.ekipman || []).filter((e) => K.EKIPMAN[e]); if (!ek.length) ek.push('vucut');
+    const tip = kas === 'kardiyo' || x.birim === 'dk' ? 'k' : x.birim === 'sn' || kas === 'esneme' ? 's' : HE_BUYUK.indexOf(kas) >= 0 ? 'b' : 'i';
+    const artis = ek.every((e) => e === 'vucut' || e === 'kutu') ? 0 : ek.indexOf('barbell') >= 0 ? 2.5 : ek.indexOf('dambil') >= 0 ? 2 : ek.indexOf('kettlebell') >= 0 ? 4 : 2.5;
+    return { id: x.id, ad: String(x.ad || 'Hareket'), tr: '', kalip, birincil: kas === 'kardiyo' || kas === 'esneme' ? [] : [kas], ikincil: [], ekipman: ek, seviye: 1, tip, artis: tip === 'b' || tip === 'i' ? artis : 0, kontra: [], ipucu: x.ipucu || '', kul: true };
+  }
+  let HORTAK = (() => { try { return JSON.parse(localStorage.getItem('comeback:hortak') || 'null') || { hareketler: [], takma: {} }; } catch (e) { return { hareketler: [], takma: {} }; } })();
+  let heImza = ''; const heEkli = new Set();
+  function hareketKatmani() {
+    const imza = JSON.stringify([S.kHareket || 0, S.hAd || 0, HORTAK.surum || 0, (HORTAK.hareketler || []).length]);
+    if (imza === heImza) return; heImza = imza;
+    Object.keys(K.HAREKET).forEach((id) => { const h = K.HAREKET[id];
+      if (h.asilAd != null) { h.ad = h.asilAd; h.tr = h.asilTr || ''; delete h.asilAd; delete h.asilTr; if (D.HAREKET[id]) { D.HAREKET[id].ad = h.ad; D.HAREKET[id].tr = h.tr; } }
+      if (h.takma) delete h.takma; });
+    const simdi = new Set();
+    const ekle = (x, kendi) => { const t = heTam(x); t.kendi = kendi; t.ortak = !kendi; t.gizli = !!x.silindi; K.HAREKET[x.id] = t;
+      D.HAREKET[x.id] = Object.assign({}, t, { kas: t.kalip === 'esneme' ? 'Esneme' : t.birincil.map((m) => K.KAS[m]).join(', '), bolge: M.bolgeOf(t.kalip) }); heEkli.add(x.id); simdi.add(x.id); };
+    (HORTAK.hareketler || []).forEach((x) => { if (x && /^u_[a-z0-9]{6,16}$/.test(x.id)) ekle(x, false); });
+    Object.keys(S.kHareket || {}).forEach((id) => { const x = S.kHareket[id]; if (x && x.id === id) ekle(x, true); });
+    // kaldırılan hareket gizlenir ama silinmez: eski kayıtlar, programlar ve antrenman adını göstermeye devam eder
+    heEkli.forEach((id) => { if (!simdi.has(id) && K.HAREKET[id]) K.HAREKET[id].gizli = true; });
+    const tk = HORTAK.takma || {}; Object.keys(tk).forEach((id) => { if (K.HAREKET[id] && Array.isArray(tk[id])) K.HAREKET[id].takma = tk[id].slice(0, 20); });
+    const ad = S.hAd || {};
+    Object.keys(ad).forEach((id) => { const h = K.HAREKET[id]; if (!h || !ad[id] || h.kendi) return;
+      h.asilAd = h.ad; h.asilTr = h.tr || ''; h.ad = ad[id]; h.tr = h.asilAd; if (D.HAREKET[id]) { D.HAREKET[id].ad = ad[id]; D.HAREKET[id].tr = h.tr; } });
+    Object.keys(aramaMetni).forEach((k) => { delete aramaMetni[k]; });
+  }
+  // onaylananlar: açılışta, en çok 6 saatte bir
+  async function hortakCek(zorla) {
+    let son = 0; try { son = +localStorage.getItem('comeback:hortak-z') || 0; } catch (e) { /* yok */ }
+    if (!zorla && Date.now() - son < 6 * 3600e3) return;
+    try {
+      const r = await fetch(API + 'hareket-ortak', { credentials: 'same-origin' }); if (!r.ok) return;
+      const j = await r.json(); if (!j || !Array.isArray(j.hareketler)) return;
+      HORTAK = { hareketler: j.hareketler, takma: j.takma || {}, surum: j.surum || 0 };
+      try { localStorage.setItem('comeback:hortak', JSON.stringify(HORTAK)); localStorage.setItem('comeback:hortak-z', String(Date.now())); } catch (e) { /* yok */ }
+      hareketKatmani();
+    } catch (e) { /* çevrimdışı: eldeki liste kalır */ }
+  }
+  // incelemeye giden talepler: girişsizken ya da bağlantı yokken kuyrukta bekler
+  function heTalep(tur, id, veri) { S.hTalep = (S.hTalep || []).filter((t) => !(t.tur === tur && t.id === id)).concat([{ tur, id, veri }]).slice(-30); kaydet(true); heGonder(); }
+  let heGonderiyor = false;
+  async function heGonder() {
+    if (!hesap || heGonderiyor || !(S.hTalep || []).length) return; heGonderiyor = true;
+    try { while ((S.hTalep || []).length) { const t = S.hTalep[0]; const r = await istek('hareket-talep', 'POST', t); if (!r.ok && r.durum !== 400) break; S.hTalep.shift(); kaydet(); } } catch (e) { /* sonra yeniden */ }
+    heGonderiyor = false;
+  }
+  const heYeniId = () => 'u_' + (Date.now().toString(36).slice(-4) + Math.random().toString(36).slice(2, 8)).replace(/[^a-z0-9]/g, '').slice(0, 10);
+  // çekmece: { tur: 'yeni' | 'duzen' | 'ad', id, kas, ekipman[], birim, nereden: 'pd' | 'od' | '' , ad0 }
+  let heSayfa = null;
+  function heCekmece() {
+    const s = heSayfa; if (!s) return '';
+    const ac = '<div class="od-perde" data-act="he-kapat" aria-hidden="true"></div><div class="od-sayfa he-sayfa" role="dialog" aria-modal="true" aria-label="' + (s.tur === 'ad' ? 'Hareketin adı' : 'Hareket ekle') + '"><span class="od-tutamak" aria-hidden="true"></span>';
+    const kapa = '<button class="metin-btn" data-act="he-kapat" style="align-self:center;color:var(--ikincil)">Vazgeç</button></div>';
+    if (s.tur === 'ad') {
+      const h = K.HAREKET[s.id]; if (!h) return '';
+      const asil = h.asilAd || h.ad; const kendi = (S.hAd || {})[s.id] || '';
+      return ac + '<h2 class="sik-bas">Kendi adını ver<span class="nokta">.</span></h2>' +
+        '<p class="ik" style="line-height:1.5">Listelerde ve antrenmanda bu adla görünür. Aramada iki adla da bulunur. Asıl adı: <b>' + esc(asil) + '</b>.</p>' +
+        '<label class="t alan"><span>Senin adın</span><input id="heAd" maxlength="40" autocomplete="off" value="' + esc(kendi) + '" placeholder="' + esc(asil) + '" style="font-size:20px"></label>' +
+        '<p class="ik" style="line-height:1.5">Verdiğin ad bize de gider. Çok kişi aynı adı kullanıyorsa aramaya ekleriz.</p>' +
+        '<button class="btn ana buyuk-btn" data-act="he-ad-kaydet">Kaydet</button>' + (kendi ? '<button class="btn cerceve" data-act="he-ad-sil">Asıl adına dön</button>' : '') + kapa;
+    }
+    const x = s.tur === 'duzen' ? (S.kHareket || {})[s.id] || {} : {};
+    const hap = (act, deger, ad, secili) => '<button type="button" class="hap" data-act="' + act + '" data-deger="' + deger + '" aria-pressed="' + !!secili + '">' + esc(ad) + '</button>';
+    return ac + '<h2 class="sik-bas">' + (s.tur === 'duzen' ? 'Hareketi düzenle' : 'Hareket ekle') + '<span class="nokta">.</span></h2>' +
+      '<label class="t alan"><span>Adı</span><input id="heAd" maxlength="40" autocomplete="off" value="' + esc(s.tur === 'duzen' ? x.ad || '' : s.ad0 || '') + '" placeholder="Ör. Makinede göğüs sıkıştırma" style="font-size:20px"></label>' +
+      '<span class="k he-k">Çalışan kas</span><div class="haplar he-haplar" role="group" aria-label="Çalışan kas">' + HE_KAS.map((k) => hap('he-kas', k[0], k[1], s.kas === k[0])).join('') + '</div>' +
+      '<span class="k he-k">Ekipman</span><div class="haplar he-haplar" role="group" aria-label="Ekipman">' + Object.keys(K.EKIPMAN).map((e) => hap('he-ekip', e, K.EKIPMAN[e], s.ekipman.indexOf(e) >= 0)).join('') + '</div>' +
+      '<span class="k he-k">Nasıl sayılır</span><div class="haplar he-haplar" role="group" aria-label="Nasıl sayılır">' + HE_BIRIM.map((b) => hap('he-birim', b[0], b[1], s.birim === b[0])).join('') + '</div>' +
+      '<label class="t alan"><span>Nasıl yapılır · isteğe bağlı</span><textarea id="heIpucu" class="hn-metin" maxlength="200" rows="2" placeholder="Ör. Koltuk 4, dirsekler omuz hizasında.">' + esc(s.tur === 'duzen' ? x.ipucu || '' : '') + '</textarea></label>' +
+      '<p class="ik" style="line-height:1.5">' + (s.tur === 'duzen' && HORTAK.hareketler.some((y) => y.id === s.id) ? 'Bu hareket herkesin listesinde. Değişiklik sende hemen geçerli; herkes için yeniden inceleriz.' : 'Hareket sende hemen açılır. Bize de gider; uygun bulursak herkesin listesine ekleriz.') + '</p>' +
+      '<button class="btn ana buyuk-btn" data-act="he-kaydet">' + (s.tur === 'yeni' && s.nereden ? 'Kaydet ve ekle' : 'Kaydet') + '</button>' +
+      (s.tur === 'duzen' ? '<button class="btn cerceve" data-act="he-sil">Hareketi kaldır</button>' : '') + kapa;
+  }
+  const heAcBtn = (nereden, metin) => '<button type="button" class="he-ac" data-act="he-yeni"' + (nereden ? ' data-nereden="' + nereden + '"' : '') + '>' + IK.arti.replace('<svg', '<svg width="18" height="18" style="fill:none;stroke:currentColor;stroke-width:2.4;flex:none"') + '<span>' + (metin || 'Aradığın yok mu? <b>Kendi hareketini ekle.</b>') + '</span></button>';
   const VARSAYILAN_GUN = { 1: [2], 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 4, 5], 6: [0, 1, 2, 3, 4, 5] };
   function bosOzelProgram(n) {
     const gunler = (VARSAYILAN_GUN[n] || VARSAYILAN_GUN[3]).map((h, i) => ({ id: 'ozel-' + kimlik() + i, gid: 'ozel', ad: 'Gün ' + String.fromCharCode(65 + i), hafta: h, bolge: 'ozel', hareketler: [] }));
@@ -2529,7 +2639,7 @@
     if (!hesap) { toast('Bunun için giriş yap.'); return; }
     const p = pProfil() || {}; const ekip = K.ORTAM[p.ortam] ? K.ORTAM[p.ortam].ekipman : null; const sak = p.sakatlik || [];
     const bolgeAd = (h) => (PBOLGE.find((b) => b[2].indexOf(h.kalip) >= 0) || ['', 'Diğer'])[1];
-    const katalog = Object.keys(K.HAREKET).map((id) => K.HAREKET[id]).filter((h) => (!ekip || h.ekipman.every((e) => ekip.indexOf(e) >= 0)) && !sak.some((b) => (h.kontra || []).indexOf(b) >= 0))
+    const katalog = Object.keys(K.HAREKET).map((id) => K.HAREKET[id]).filter((h) => !h.kul && (!ekip || h.ekipman.every((e) => ekip.indexOf(e) >= 0)) && !sak.some((b) => (h.kontra || []).indexOf(b) >= 0))
       .map((h) => [h.id, h.ad, bolgeAd(h), h.ekipman.map((e) => K.EKIPMAN[e]).join('+')]);
     const profil = { cinsiyet: p.cinsiyet === 'k' ? 'kadın' : 'erkek', yas: p.yas, hedef: p.hedef, deneyim: p.deneyim, ortam: p.ortam, gun: p.gun, spor: p.spor, sakatlik: sak.map((b) => (K.SAKATLIK.find((x) => x[0] === b) || [b, b])[1]) };
     pAnlatYuk = true; pAnlatNot = ''; isBas.kur = Date.now(); render();
@@ -2963,9 +3073,9 @@
   }
   function pdKategoriler(g) {
     const PP = pProfil() || {}; const yer = pYer && K.ORTAM[pYer] ? K.ORTAM[pYer].ekipman : null;
-    const say = (b) => Object.keys(K.HAREKET).map((id) => K.HAREKET[id]).filter((h) => b[2].indexOf(h.kalip) >= 0 && (!yer || h.ekipman.every((e) => yer.indexOf(e) >= 0)) && (!pEkip || ekipUyar(h, pEkip))).length;
+    const say = (b) => Object.keys(K.HAREKET).map((id) => K.HAREKET[id]).filter((h) => !h.gizli && b[2].indexOf(h.kalip) >= 0 && (!yer || h.ekipman.every((e) => yer.indexOf(e) >= 0)) && (!pEkip || ekipUyar(h, pEkip))).length;
     void PP; void g;
-    return '<div class="pd-kat">' + PBOLGE.map((b) => '<button type="button" class="pd-kat-k" data-act="pd-filtre" data-tur="bolge" data-deger="' + b[0] + '"><b>' + esc(b[1]) + '</b><span class="num">' + say(b) + ' hareket</span>' + IK.ok + '</button>').join('') + '</div>';
+    return '<div class="pd-kat">' + PBOLGE.map((b) => '<button type="button" class="pd-kat-k" data-act="pd-filtre" data-tur="bolge" data-deger="' + b[0] + '"><b>' + esc(b[1]) + '</b><span class="num">' + say(b) + ' hareket</span>' + IK.ok + '</button>').join('') + '</div>' + heAcBtn('pd');
   }
   function pdListe(g) {
     const PP = pProfil() || {};
@@ -2975,7 +3085,7 @@
     const yer = pYer && K.ORTAM[pYer] ? K.ORTAM[pYer].ekipman : null;
     const adet = {}; g.hareketler.forEach((x) => { adet[x.id] = (adet[x.id] || 0) + 1; });
     const liste = Object.keys(K.HAREKET).map((id) => K.HAREKET[id])
-      .filter((h) => !bol || bol[2].indexOf(h.kalip) >= 0)
+      .filter((h) => !h.gizli && (!bol || bol[2].indexOf(h.kalip) >= 0))
       .filter((h) => !yer || h.ekipman.every((e) => yer.indexOf(e) >= 0))
       .filter((h) => !pEkip || ekipUyar(h, pEkip))
       .filter((h) => !sozcuk.length || sozcuk.every((w) => hAra(h).indexOf(w) >= 0))
@@ -2990,7 +3100,7 @@
     };
     const aktif = pAra || pBolge || pYer || pEkip;
     return '<div class="satir pd-sonuc"><span class="ik num">' + liste.length + ' hareket</span>' + (aktif ? '<button class="metin-btn kucuk-metin" data-act="pd-filtre" data-tur="hepsi">Filtreleri temizle</button>' : '') + '</div>' +
-      '<div class="t" style="padding:4px 12px">' + (liste.length ? liste.map(satir).join('') : '<div style="padding:8px 0">' + bosEkran('Bu filtrelerde hareket yok', 'Bir filtreyi kaldır; aradığın hâlâ yoksa Görüş bildir’den yaz, ekleyelim.', '<button class="btn cerceve kucuk" data-act="pd-filtre" data-tur="hepsi">Filtreleri temizle</button>') + '</div>') + '</div>';
+      '<div class="t" style="padding:4px 12px">' + (liste.length ? liste.map(satir).join('') : '<div style="padding:8px 0">' + bosEkran('Bu filtrelerde hareket yok', 'Bir filtreyi kaldır. Aradığın hâlâ yoksa kendin ekle.', '<button class="btn cerceve kucuk" data-act="pd-filtre" data-tur="hepsi">Filtreleri temizle</button>') + '</div>') + '</div>' + heAcBtn('pd');
   }
 
   function ekranPlan() {
@@ -3353,7 +3463,7 @@
   }
   // Hareket rehberi: kütüphanedeki bütün hareketler; ara, bölgeye ve ekipmana göre süz, her birinin sayfasını aç
   let rbAra = ''; let rbBolge = ''; let rbEkip = '';
-  const rbTum = () => Object.keys(K.HAREKET).map((id) => K.HAREKET[id]).filter((h) => D.HAREKET[h.id]);
+  const rbTum = () => Object.keys(K.HAREKET).map((id) => K.HAREKET[id]).filter((h) => D.HAREKET[h.id] && !h.gizli);
   function rbListe() {
     const sozcuk = normal(rbAra).split(' ').filter(Boolean); const bol = PBOLGE.find((b) => b[0] === rbBolge);
     const l = rbTum().filter((h) => !bol || bol[2].indexOf(h.kalip) >= 0).filter((h) => !rbEkip || ekipUyar(h, rbEkip))
@@ -3361,13 +3471,15 @@
       .sort((a, b) => (a.seviye || 1) - (b.seviye || 1) || a.ad.localeCompare(b.ad, 'tr'));
     if (!rbAra && !rbBolge) {
       const say = (b) => rbTum().filter((h) => b[2].indexOf(h.kalip) >= 0 && (!rbEkip || ekipUyar(h, rbEkip))).length;
-      return '<div class="pd-kat">' + PBOLGE.map((b) => '<button type="button" class="pd-kat-k" data-act="rb-bolge" data-deger="' + b[0] + '"><b>' + esc(b[1]) + '</b><span class="num">' + say(b) + ' hareket</span>' + IK.ok + '</button>').join('') + '</div>';
+      const ben = rbTum().filter((h) => h.kendi || h.asilAd).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+      const benS = (h) => '<a class="pd-sec rb-satir" href="#/hareket/' + encodeURIComponent(h.id) + '"><span class="yigin"><b>' + esc(h.ad) + '</b><span class="ik">' + esc(h.kendi ? (HORTAK.hareketler.some((y) => y.id === h.id) ? 'Senin eklediğin · herkesin listesinde' : 'Senin eklediğin') + ' · ' + (D.HAREKET[h.id].kas || 'Kondisyon') : 'Asıl adı: ' + h.asilAd) + '</span></span><span class="rb-sag">' + OK_SAG + '</span></a>';
+      return (ben.length ? '<span class="k rb-ben-k">Senin hareketlerin · ' + ben.length + '</span><div class="t" style="padding:4px 12px;margin-bottom:12px">' + ben.map(benS).join('') + '</div>' : '') + heAcBtn('rb', '<b>Hareket ekle.</b> Listede olmayanı kendi adınla kaydet.') + '<div class="pd-kat">' + PBOLGE.map((b) => '<button type="button" class="pd-kat-k" data-act="rb-bolge" data-deger="' + b[0] + '"><b>' + esc(b[1]) + '</b><span class="num">' + say(b) + ' hareket</span>' + IK.ok + '</button>').join('') + '</div>';
     }
     const kam = (h) => { if (!km.mod || !esIzin()) return false; const b = km.mod.kameraBilgi(h.id, h.tip); return b.durum === 'iyi' || b.durum === 'dene'; };
     const satir = (h) => '<a class="pd-sec rb-satir" href="#/hareket/' + encodeURIComponent(h.id) + '"><span class="yigin"><b>' + esc(h.ad) + (hNot(h.id) ? '<i class="rb-not" aria-label="notun var"></i>' : '') + '</b><span class="ik">' + (h.tr ? esc(h.tr) + ' · ' : '') + esc(D.HAREKET[h.id].kas || 'Kondisyon') + ' · ' + h.ekipman.map((e) => K.EKIPMAN[e]).join(', ') + '</span></span>' +
       '<span class="rb-sag">' + (kam(h) ? '<span class="rb-kam" title="Kamerayla sayılır">' + IK_KAM + '</span>' : '') + (SEVIYE_AD[h.seviye] ? '<span class="rb-sev">' + SEVIYE_AD[h.seviye] + '</span>' : '') + OK_SAG + '</span></a>';
     return '<div class="satir pd-sonuc"><span class="ik num">' + l.length + ' hareket</span>' + (rbAra || rbBolge || rbEkip ? '<button class="metin-btn kucuk-metin" data-act="rb-temizle">Filtreleri temizle</button>' : '') + '</div>' +
-      '<div class="t" style="padding:4px 12px">' + (l.length ? l.map(satir).join('') : '<div style="padding:8px 0">' + bosEkran('Bu filtrelerde hareket yok', 'Bir filtreyi kaldır; aradığın hâlâ yoksa Görüş bildir’den yaz, ekleyelim.', '<button class="btn cerceve kucuk" data-act="rb-temizle">Filtreleri temizle</button>') + '</div>') + '</div>';
+      '<div class="t" style="padding:4px 12px">' + (l.length ? l.map(satir).join('') : '<div style="padding:8px 0">' + bosEkran('Bu filtrelerde hareket yok', 'Bir filtreyi kaldır. Aradığın hâlâ yoksa kendin ekle.', '<button class="btn cerceve kucuk" data-act="rb-temizle">Filtreleri temizle</button>') + '</div>') + '</div>' + heAcBtn('rb');
   }
   const IK_KAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3l1.6-2.2h6.8L17 8.5h3v10H4z"/><circle cx="12" cy="13.2" r="3.2"/></svg>';
   function ekranHareketRehberi() {
@@ -3684,11 +3796,14 @@
     const kas = (l, cls) => l.map((m) => '<span class="hs-kas ' + cls + '">' + esc(K.KAS[m] || m) + '</span>').join('');
     const ek = (h.ekipman || []).map((e) => (K.EKIPMAN || {})[e] || e).join(' · ');
     const son = S.son[id]; const rek = S.rekor[id]; const gec = (S.hgec || {})[id] || [];
-    const benzer = Object.keys(K.HAREKET).filter((k) => k !== id && K.HAREKET[k].kalip === h.kalip).slice(0, 6);
+    const benzer = Object.keys(K.HAREKET).filter((k) => k !== id && K.HAREKET[k].kalip === h.kalip && !K.HAREKET[k].gizli && !K.HAREKET[k].kul).slice(0, 6);
     const kontra = (h.kontra || []).filter(Boolean);
     return ust(geri(geriYol), '<span class="alt">' + esc(TIP_AD[h.tip] || 'Hareket') + '</span>') +
-      '<h1 class="baslik">' + esc(h.ad) + '<span class="nokta">.</span></h1>' + (h.tr ? '<p class="ik hs-tr">' + esc(h.tr) + '</p>' : '') +
-      (hNot(id) ? hnSatir(id) : '<button class="metin-btn kucuk-metin hn-ekle" data-act="hn-ac" data-id="' + esc(id) + '">' + IK_NOT + 'Not ekle</button>') +
+      '<h1 class="baslik">' + esc(h.ad) + '<span class="nokta">.</span></h1>' + (h.asilAd ? '<p class="ik hs-tr">Asıl adı: ' + esc(h.asilAd + (h.asilTr ? ' · ' + h.asilTr : '')) + '</p>' : h.tr ? '<p class="ik hs-tr">' + esc(h.tr) + '</p>' : '') +
+      (h.kendi ? '<p class="ik hs-tr">' + (HORTAK.hareketler.some((y) => y.id === id) ? 'Senin eklediğin hareket. Herkesin listesinde.' : 'Senin eklediğin hareket. Yalnızca sende görünür; inceleyip herkese açabiliriz.') + '</p>' : h.ortak ? '<p class="ik hs-tr">Kullanıcılarımızın eklediği hareket.</p>' : '') +
+      '<div class="hs-araclar">' + (hNot(id) ? '' : '<button class="metin-btn kucuk-metin hn-ekle" data-act="hn-ac" data-id="' + esc(id) + '">' + IK_NOT + 'Not ekle</button>') +
+        '<button class="metin-btn kucuk-metin hn-ekle" data-act="' + (h.kendi ? 'he-duzen' : 'he-ad') + '" data-id="' + esc(id) + '">' + IK_KALEM + (h.kendi ? 'Düzenle' : h.asilAd ? 'Adını değiştir' : 'Kendi adını ver') + '</button></div>' +
+      (hNot(id) ? hnSatir(id) : '') +
       '<div class="izgara hs">' + '<div class="genis hs-gorsel">' + gor + '</div>' +
       '<div class="t genis" style="gap:10px"><span class="k">Çalışan kaslar</span><div class="hs-kaslar">' + kas(h.birincil, 'ana') + kas(h.ikincil, '') + '</div>' +
         '<div class="hs-bilgi num"><div><span class="ik">Ekipman</span><b>' + esc(ek || 'Ekipman yok') + '</b></div><div><span class="ik">Seviye</span><b>' + (SEVIYE_AD[h.seviye] || '—') + '</b></div>' + (h.artis ? '<div><span class="ik">Kilo artışı</span><b>' + sayi(h.artis, 1) + ' kg</b></div>' : '') + '</div></div>' +
@@ -3847,9 +3962,9 @@
     const hl = seansHareket(S.seans); const soz = normal(odAra).split(' ').filter(Boolean);
     let l;
     if (!soz.length) { const x = hl[Math.max(0, Math.min(hl.length - 1, S.seans.odak || 0))]; l = (x ? M.alternatifler(S.profil, x, hl.map((y) => y.id)) : []).map((id) => K.HAREKET[id]).filter(Boolean); }
-    else l = Object.keys(K.HAREKET).map((id) => K.HAREKET[id]).filter((h) => soz.every((w) => hAra(h).indexOf(w) >= 0)).sort((a, b) => a.seviye - b.seviye).slice(0, 30);
+    else l = Object.keys(K.HAREKET).map((id) => K.HAREKET[id]).filter((h) => !h.gizli && soz.every((w) => hAra(h).indexOf(w) >= 0)).sort((a, b) => a.seviye - b.seviye).slice(0, 30);
     return (soz.length ? '' : '<span class="k od-ekle-k">' + (l.length ? 'Bu harekete benzeyenler' : 'Aramaya başla') + '</span>') +
-      (l.length ? l.map((h) => '<button class="od-ekle-sec" data-act="od-ekle-sec" data-id="' + h.id + '"><span><b>' + esc(D.HAREKET[h.id].ad) + '</b><span class="ik">' + esc((D.HAREKET[h.id].kas || 'Kondisyon') + ' · ' + h.ekipman.map((e) => K.EKIPMAN[e]).join(', ')) + '</span></span>' + IK.arti.replace('<svg', '<svg width="18" height="18"') + '</button>').join('') : (soz.length ? '<p class="ik" style="padding:8px 4px">Bu aramada hareket yok.</p>' : ''));
+      (l.length ? l.map((h) => '<button class="od-ekle-sec" data-act="od-ekle-sec" data-id="' + h.id + '"><span><b>' + esc(D.HAREKET[h.id].ad) + '</b><span class="ik">' + esc((D.HAREKET[h.id].kas || 'Kondisyon') + ' · ' + h.ekipman.map((e) => K.EKIPMAN[e]).join(', ')) + '</span></span>' + IK.arti.replace('<svg', '<svg width="18" height="18"') + '</button>').join('') : (soz.length ? '<p class="ik" style="padding:8px 4px">Bu aramada hareket yok.</p>' : '')) + (soz.length ? heAcBtn('od') : '');
   }
   const odIsindi = (s) => !!s.isindi || Object.values(s.setler || {}).some((l) => l.some((y) => y.ok));
   function odakAdimNo(s, hl, ks) {
@@ -6480,6 +6595,8 @@
   function render() {
     requestAnimationFrame(() => ustCam());
     try { fsBagla(); } catch (e) { /* besin önbelleği okunamadı; kayıt bozulmaz */ }
+    try { hareketKatmani(); } catch (e) { /* kullanıcı hareketleri okunamadı; kütüphane olduğu gibi kalır */ }
+    if (hesap && (S.hTalep || []).length && !heGonderiyor) heGonder();
     const yol = (location.hash.slice(1) || '/').split('?')[0];
     const parca = yol.split('/').filter(Boolean);
     if (S.nkTanis && S.profil && !parca.length && !altSayfa && !S.seans) { S.nkTanis = 0; S.nokta = Object.assign({}, S.nokta || {}, { soruldu: true }); altSayfa = { tur: 'nk-tanis' }; kaydet(); }
@@ -6616,6 +6733,7 @@
     if (sikSayfa) app.insertAdjacentHTML('beforeend', sikayetCekmece());
     if (altSayfa) { const odk = app.querySelector('.od'); (odk || app).insertAdjacentHTML('beforeend', altSayfaHtml()); }
     if (hnSayfa) { const odk = app.querySelector('.od'); (odk || app).insertAdjacentHTML('beforeend', hnCekmece()); }
+    if (heSayfa) { const odk = app.querySelector('.od'); (odk || app).insertAdjacentHTML('beforeend', heCekmece()); }
     if (hyS && !app.querySelector('.od-sayfa') && !scKapandi) sayfaHayalet(hyS, hyP, odTop);
     scKapandi = false;
     if (grindAktif !== navGrind) {
@@ -6826,6 +6944,7 @@
   }
   window.addEventListener('hashchange', () => {
     const onceki = sonHash; sonHash = location.hash;
+    heSayfa = null;
     if (onceki != null) gzKonum[onceki || '#/'] = window.scrollY;
     const h = location.hash || '#/';
     const geriDonus = gzYigin.length > 1 && gzYigin[gzYigin.length - 2] === h;
@@ -7229,6 +7348,8 @@
     async 'yon-mod'(el) { const r = await tistek('moderasyon', 'POST', { tur: el.dataset.tur, id: +el.dataset.id, gizli: el.dataset.gizli === '1' }); toast(r.ok ? 'Kaydedildi.' : 'Olmadı. Bir daha dene.'); yon.veri = null; render(); },
     async 'yon-rol'(el) { const r = await istek('yonetim/rol', 'POST', { eposta: el.dataset.eposta, rol: el.dataset.rol }); toast(r.ok ? 'Güncellendi.' : (r.j.hata || 'Olmadı. Bir daha dene.')); yon.veri = null; render(); },
     'yon-sekme'(el) { yon.sekme = el.dataset.deger; render(); },
+    'yon-hareket-karar'(el) { istek('yonetim/hareket', 'POST', { id: +el.dataset.id, karar: el.dataset.karar }).then((r) => { toast(r.ok ? (el.dataset.karar === 'takma' ? 'Aramaya eklendi.' : 'Kapatıldı.') : (r.j.hata || 'Olmadı.')); if (r.ok) { yon.veri = null; yon.sekme = 'hareket'; if (el.dataset.karar === 'takma') hortakCek(true); render(); } }); },
+    'yon-hareket-kaldir'(el) { istek('yonetim/hareket-kaldir', 'POST', { id: el.dataset.id, takma: el.dataset.takma || '' }).then((r) => { toast(r.ok ? 'Kaldırıldı.' : (r.j.hata || 'Olmadı.')); if (r.ok) { yon.veri = null; yon.sekme = 'hareket'; hortakCek(true); render(); } }); },
     async 'yon-premium-kaldir'(el) {
       if (el.dataset.onay !== '1') { el.dataset.onay = '1'; el.textContent = 'Emin misin?'; setTimeout(() => { if (el.isConnected) { el.dataset.onay = ''; el.textContent = 'Kaldır'; } }, 3000); return; }
       const r = await istek('yonetim/premium', 'POST', { eposta: el.dataset.eposta, gun: 0 }).catch(() => ({ ok: false, j: {} })); toast(r.ok ? 'Premium kaldırıldı.' : (r.j.hata || 'Olmadı.')); if (r.ok) { yon.veri = null; render(); }
@@ -7615,6 +7736,52 @@
     },
     'hn-ac'(el) { hnSayfa = el.dataset.id; hnKapsam = !S.seans ? 'her' : hNotBu(el.dataset.id) ? 'bu' : (S.hNot || {})[el.dataset.id] ? 'her' : 'bu'; const sY = window.scrollY; render(); window.scrollTo(0, sY); setTimeout(() => { const t = document.getElementById('hnMetin'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 80); },
     'hn-kapat'() { hnSayfa = null; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
+    // kullanıcı hareketleri
+    'he-yeni'(el) { const ara = el.dataset.nereden === 'pd' ? pAra : el.dataset.nereden === 'od' ? odAra : el.dataset.nereden === 'rb' ? rbAra : '';
+      const sec = el.dataset.nereden === 'pd' && pBolge ? (PBOLGE.find((b) => b[0] === pBolge) || [])[0] : '';
+      heSayfa = { tur: 'yeni', nereden: el.dataset.nereden === 'pd' || el.dataset.nereden === 'od' ? el.dataset.nereden : '', ad0: String(ara || '').trim().replace(/^./, (c) => c.toLocaleUpperCase('tr')).slice(0, 40), kas: { gogus: 'gogus', sirt: 'sirt_kanat', omuz: 'omuz_yan', kalca: 'kalca', karin: 'karin', kondisyon: 'kardiyo', esneme: 'esneme' }[sec] || '', ekipman: [], birim: sec === 'kondisyon' ? 'dk' : sec === 'esneme' ? 'sn' : 'tekrar' };
+      const sY = window.scrollY; render(); window.scrollTo(0, sY); setTimeout(() => { const t = document.getElementById('heAd'); if (t && !t.value) t.focus(); }, 80); },
+    'he-duzen'(el) { const x = (S.kHareket || {})[el.dataset.id]; if (!x) return; heSayfa = { tur: 'duzen', id: x.id, kas: x.kas, ekipman: (x.ekipman || []).slice(), birim: x.birim || 'tekrar', nereden: '' }; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
+    'he-ad'(el) { if (!K.HAREKET[el.dataset.id]) return; heSayfa = { tur: 'ad', id: el.dataset.id }; const sY = window.scrollY; render(); window.scrollTo(0, sY); setTimeout(() => { const t = document.getElementById('heAd'); if (t) { t.focus(); t.select(); } }, 80); },
+    'he-kapat'() { heSayfa = null; const sY = window.scrollY; render(); window.scrollTo(0, sY); },
+    'he-kas'(el) { if (!heSayfa) return; heSayfa.kas = el.dataset.deger; if (heSayfa.kas === 'kardiyo') heSayfa.birim = 'dk'; else if (heSayfa.kas === 'esneme') heSayfa.birim = 'sn';
+      el.parentElement.querySelectorAll('.hap').forEach((b) => b.setAttribute('aria-pressed', String(b === el)));
+      document.querySelectorAll('[data-act="he-birim"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.deger === heSayfa.birim))); },
+    'he-ekip'(el) { if (!heSayfa) return; const e = el.dataset.deger; const l = heSayfa.ekipman;
+      if (l.indexOf(e) >= 0) l.splice(l.indexOf(e), 1); else { if (e === 'vucut') l.length = 0; else if (l.indexOf('vucut') >= 0) l.splice(l.indexOf('vucut'), 1); if (l.length < 4) l.push(e); }
+      el.parentElement.querySelectorAll('.hap').forEach((b) => b.setAttribute('aria-pressed', String(l.indexOf(b.dataset.deger) >= 0))); },
+    'he-birim'(el) { if (!heSayfa) return; heSayfa.birim = el.dataset.deger; el.parentElement.querySelectorAll('.hap').forEach((b) => b.setAttribute('aria-pressed', String(b === el))); },
+    'he-kaydet'() {
+      const s0 = heSayfa; if (!s0 || s0.tur === 'ad') return;
+      const ad = String((document.getElementById('heAd') || {}).value || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      const ipucu = String((document.getElementById('heIpucu') || {}).value || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 200);
+      if (ad.length < 2) { toast('Hareketin adını yaz.'); const t = document.getElementById('heAd'); if (t) t.focus(); return; }
+      if (!s0.kas) { toast('Çalışan kası seç.'); return; }
+      const ayni = Object.keys(K.HAREKET).map((k) => K.HAREKET[k]).find((h) => !h.gizli && h.id !== s0.id && (normal(h.ad).trim() === normal(ad).trim() || (h.asilAd && normal(h.asilAd).trim() === normal(ad).trim())));
+      if (ayni) { toast('Bu adla bir hareket zaten var: ' + ayni.ad + '. Onu ekleyebilirsin.'); return; }
+      const id = s0.tur === 'duzen' ? s0.id : heYeniId();
+      const eski = (S.kHareket || {})[id] || {};
+      const x = { id, ad, kas: s0.kas, ekipman: s0.ekipman.length ? s0.ekipman.slice() : ['vucut'], birim: s0.birim || 'tekrar', ipucu, olusturma: eski.olusturma || Date.now() };
+      S.kHareket = Object.assign({}, S.kHareket || {}, { [id]: x });
+      heTalep('yeni', id, { ad: x.ad, kas: x.kas, ekipman: x.ekipman, birim: x.birim, ipucu: x.ipucu });
+      hareketKatmani(); heSayfa = null;
+      if (s0.tur === 'yeni' && s0.nereden === 'pd' && document.getElementById('pdAra')) { EYLEM['pd-ekle']({ dataset: { id } }); return; }
+      if (s0.tur === 'yeni' && s0.nereden === 'od' && S.seans) { const sY = window.scrollY; render(); window.scrollTo(0, sY); EYLEM['od-ekle-sec']({ dataset: { id } }); return; }
+      const sY = window.scrollY; render(); window.scrollTo(0, sY); toast(s0.tur === 'duzen' ? 'Hareket güncellendi.' : ad + ' eklendi. Antrenmanda ve programda arayınca çıkar.');
+    },
+    'he-sil'() { const s0 = heSayfa; if (!s0 || !S.kHareket || !S.kHareket[s0.id]) return;
+      S.kHareket = Object.assign({}, S.kHareket, { [s0.id]: Object.assign({}, S.kHareket[s0.id], { silindi: true }) });
+      S.hTalep = (S.hTalep || []).filter((t) => t.id !== s0.id); kaydet(true); hareketKatmani(); heSayfa = null;
+      if (location.hash.indexOf('#/hareket/') === 0) location.hash = '#/hareketler'; else render();
+      toast('Hareket listelerden kalktı. Eski kayıtların duruyor.'); },
+    'he-ad-kaydet'() { const s0 = heSayfa; if (!s0 || s0.tur !== 'ad') return; const h = K.HAREKET[s0.id]; if (!h) return;
+      const ad = String((document.getElementById('heAd') || {}).value || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40); const asil = h.asilAd || h.ad;
+      S.hAd = Object.assign({}, S.hAd || {});
+      if (ad.length < 2 || normal(ad).trim() === normal(asil).trim()) delete S.hAd[s0.id]; else { S.hAd[s0.id] = ad; heTalep('ad', s0.id, { ad, asil }); }
+      kaydet(true); hareketKatmani(); heSayfa = null; const sY = window.scrollY; render(); window.scrollTo(0, sY);
+      toast(S.hAd[s0.id] ? 'Artık ' + ad + ' olarak görünür.' : 'Asıl adıyla görünür.'); },
+    'he-ad-sil'() { const s0 = heSayfa; if (!s0) return; S.hAd = Object.assign({}, S.hAd || {}); delete S.hAd[s0.id]; S.hTalep = (S.hTalep || []).filter((t) => !(t.tur === 'ad' && t.id === s0.id));
+      kaydet(true); hareketKatmani(); heSayfa = null; const sY = window.scrollY; render(); window.scrollTo(0, sY); toast('Asıl adıyla görünür.'); },
     // geçmişten antrenman silme (yanlış kayıt): iki basış; gün özeti, hareket geçmişi ve rekor yeniden hesaplanır, sunucuya günün kalan seansları gider
     'gc-sil'(el) {
       const t = el.dataset.t, i = +el.dataset.i; const ciz = () => { const sY = window.scrollY; render(); window.scrollTo(0, sY); };
@@ -8302,6 +8469,11 @@
       }).catch(() => { if (btn) btn.disabled = false; hataG('Bağlantı kurulamadı.'); });
       return;
     }
+    if (f.dataset.form === 'yon-hareket') {
+      const karar = (e.submitter && e.submitter.value) || 'onay';
+      istek('yonetim/hareket', 'POST', { id: +f.dataset.id, karar, veri: { ad: v.ad, kas: v.kas, birim: v.birim, ipucu: v.ipucu } }).then((r) => { toast(r.ok ? (karar === 'onay' ? 'Herkesin listesine eklendi.' : 'Reddedildi.') : (r.j.hata || 'Olmadı. Bir daha dene.')); if (r.ok) { yon.veri = null; yon.sekme = 'hareket'; if (karar === 'onay') hortakCek(true); render(); } });
+      return;
+    }
     if (f.dataset.form === 'yon-premium') {
       const gun = (e.submitter && e.submitter.value) || '30'; const kim0 = String(v.eposta || '').trim(); if (!kim0) { toast('E-posta ya da kullanıcı adı yaz.'); return; }
       istek('yonetim/premium', 'POST', { eposta: kim0, gun: +gun, neden: v.neden || '' }).then((r) => { toast(r.ok ? (r.j.ad || 'Hesap') + ' Premium’da · ' + (r.j.bitis ? premiumTarih(r.j.bitis) + ' tarihine kadar' : 'süresiz') + '.' : (r.j.hata || 'Olmadı. Bir daha dene.')); if (r.ok) { yon.veri = null; yon.sekme = 'premium'; render(); } });
@@ -8734,7 +8906,7 @@
     else if (k === 'ogun') git('#/ekle/foto');
     else if (k === 'su') { git('#/beslenme'); setTimeout(() => { if (EYLEM.su) EYLEM.su({ dataset: { ml: '250' } }); toast('Bir bardak su eklendi.'); }, 400); }
   }
-  hesapYukle().then(render, render).then(kisayolIsle).then(() => { if (sgBagli()) sgEsitle(false); });
+  hesapYukle().then(render, render).then(kisayolIsle).then(() => hortakCek()).then(() => { if (sgBagli()) sgEsitle(false); });
   // cam katmanı (7 Aralık, Liquid Glass UI, MIT; bkz. cam/OKU.md): alt çubuk merceği, büyük düğmeler, kaydırarak bitir. İlk çizimden sonra yüklenir.
   window.cbCam = { bitir() { if (!S.seans) return false; bitirOnay = true; EYLEM.bitir(); return !S.seans; }, bitirOlur() { return !!S.seans && Object.keys(S.seans.setler || {}).some((h) => (S.seans.setler[h] || []).some((x) => x.ok && !x.atla && x.tur !== 'isinma')); } };
   setTimeout(() => { const kok = location.href.split('#')[0].replace(/[^/]*$/, ''); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = kok + 'cam/cam.css?v=14'; document.head.appendChild(l); import(kok + 'cam/cam.js?v=14').then((m) => m.basla()).catch(() => {}); }, 60);

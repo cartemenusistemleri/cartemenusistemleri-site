@@ -16,6 +16,8 @@ import { isimHata } from '../suzgec.js';
 //   POST sil-web { eposta, sifre, neden } → uygulama olmadan, web sayfasından hesap silme (Google Play şartı)
 //   Yönetim (rol admin): GET yonetim/hoca-basvurular · GET yonetim/hoca-belge/<id> · POST yonetim/hoca-karar { id, karar, neden } · GET yonetim/ai · GET yonetim/kullanicilar?q=
 //   Yönetim (rol admin): GET yonetim/ozet · GET yonetim/bekleme · POST yonetim/onay { eposta, durum } · GET yonetim/gorusler · GET yonetim/hatalar · GET yonetim/premium · POST yonetim/premium { eposta (ya da kullanıcı adı), gun (gün, -1 süresiz, 0 kaldır), neden }
+//   Yönetim (rol admin): GET yonetim/hareket · POST yonetim/hareket { id, karar: 'onay'|'takma'|'red', veri? } · POST yonetim/hareket-kaldir { id }
+//   POST hareket-talep { tur: 'yeni'|'ad', id, veri } → kullanıcının eklediği hareket ya da verdiği ad incelemeye düşer · GET hareket-ortak (girişsiz) → onaylanan hareketler ve arama adları
 //   POST /api/comeback/hesap/giris   { eposta, sifre }
 //   POST /api/comeback/hesap/cikis
 //   POST /api/comeback/hesap/sifre-unuttum { eposta }        → (hesap varsa) 30 dk geçerli tek kullanımlık bağlantı e-postayla gider; cevap hep aynı
@@ -150,6 +152,7 @@ function hesapSilAdimlari(db, id) {
     db.prepare('DELETE FROM hatirlat WHERE kullanici_id = ?').bind(id),
     db.prepare('DELETE FROM hoca_basvuru WHERE kullanici_id = ?').bind(id),
     db.prepare('DELETE FROM ai_kullanim WHERE kullanici_id = ?').bind(id),
+    db.prepare('DELETE FROM hareket_talep WHERE kullanici_id = ?').bind(id),
     db.prepare('DELETE FROM kullanicilar WHERE id = ?').bind(id)
   ];
 }
@@ -184,6 +187,10 @@ async function uyelikTablo(db) {
   // hoca belge başvurusu (1 Aralık): belge görseli yalnızca karar verilene kadar tutulur, sonra silinir
   await db.prepare('CREATE TABLE IF NOT EXISTS hoca_basvuru (id INTEGER PRIMARY KEY AUTOINCREMENT, kullanici_id TEXT NOT NULL, tur TEXT NOT NULL, brans TEXT, kademe TEXT, kurum TEXT, belge_no TEXT, belge_ad TEXT, gorsel TEXT, durum TEXT NOT NULL DEFAULT \'bekliyor\', neden TEXT, zaman INTEGER NOT NULL, karar_zaman INTEGER)').run();
   await db.prepare(AI_KULLANIM_SQL).run();
+  // kullanıcı hareketleri (10 Aralık): talep kullanıcıya bağlı (hesap silmede gider); onaylanan hareket ve arama adı ortak içeriktir, kimseye bağlı değil
+  await db.prepare("CREATE TABLE IF NOT EXISTS hareket_talep (id INTEGER PRIMARY KEY AUTOINCREMENT, kullanici_id TEXT NOT NULL, tur TEXT NOT NULL, hareket_id TEXT NOT NULL, veri TEXT NOT NULL, durum TEXT NOT NULL DEFAULT 'bekliyor', zaman INTEGER NOT NULL, karar_zaman INTEGER)").run();
+  await db.prepare('CREATE TABLE IF NOT EXISTS hareket_ortak (id TEXT PRIMARY KEY, veri TEXT NOT NULL, zaman INTEGER NOT NULL)').run();
+  await db.prepare('CREATE TABLE IF NOT EXISTS hareket_takma (hareket_id TEXT NOT NULL, ad TEXT NOT NULL, zaman INTEGER NOT NULL, PRIMARY KEY (hareket_id, ad))').run();
   for (const kol of ['bio TEXT', 'ilgi TEXT', 'vitrin TEXT', 'unvan TEXT', 'acik TEXT', 'kosul_onay INTEGER', 'hoca_belge TEXT', 'ai_onay INTEGER', 'premium_bitis INTEGER', 'premium_not TEXT']) { try { await db.prepare('ALTER TABLE kullanicilar ADD COLUMN ' + kol).run(); } catch (e) { /* zaten var */ } }
   uyelikHazir = true;
 }
@@ -272,6 +279,19 @@ function aiFiyat(env, model) {
   const t = Object.assign({}, AI_FIYAT, ek); const m = String(model || '');
   const k = Object.keys(t).sort((a, b) => b.length - a.length).find((x) => m === x || m.indexOf(x) === 0);
   return k ? t[k] : null;
+}
+// kullanıcı hareketi: istemcideki biçimin aynısı (comeback/app.js → heTam); burada yalnızca süzülür
+const HE_KAS = ['gogus', 'sirt_kanat', 'sirt_orta', 'omuz_on', 'omuz_yan', 'omuz_arka', 'rotator', 'biceps', 'triceps', 'onkol', 'on_bacak', 'arka_bacak', 'kalca', 'kalca_yan', 'adduktor', 'baldir', 'karin', 'yan_karin', 'bel', 'boyun', 'trapez', 'kardiyo', 'esneme'];
+const HE_EKIP = ['barbell', 'dambil', 'kablo', 'makine', 'bench', 'barfiks', 'paralel', 'kutu', 'bant', 'kettlebell', 'top', 'alan', 'vucut'];
+const HE_ID = /^u_[a-z0-9]{6,16}$/;
+const heYazi = (v, n) => String(v || '').replace(/[<>\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+function heSuz(v, id) {
+  const ad = heYazi(v && v.ad, 40); if (ad.length < 2) return null;
+  if (isimHata(ad) === 'Bu ifade kullanılamaz.') return null;
+  const kas = HE_KAS.indexOf(v.kas) >= 0 ? v.kas : null; if (!kas) return null;
+  const ekipman = (Array.isArray(v.ekipman) ? v.ekipman : []).filter((e, i, a) => HE_EKIP.indexOf(e) >= 0 && a.indexOf(e) === i).slice(0, 4);
+  const ipucu = heYazi(v.ipucu, 200); if (ipucu && isimHata(ipucu) === 'Bu ifade kullanılamaz.') return null;
+  return { id, ad, kas, ekipman: ekipman.length ? ekipman : ['vucut'], birim: ['tekrar', 'sn', 'dk'].indexOf(v.birim) >= 0 ? v.birim : 'tekrar', ipucu };
 }
 const EPOSTA = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
 
@@ -522,6 +542,7 @@ async function onRequestIc(ctx, R) {
           gorus: await say('SELECT COUNT(*) n FROM gorusler WHERE zaman > ?', hafta),
           hata: await say('SELECT COUNT(*) n FROM hatalar WHERE zaman > ?', hafta),
           hocaBasvuru: await say("SELECT COUNT(*) n FROM hoca_basvuru WHERE durum = 'bekliyor'"),
+          hareketTalep: await say("SELECT COUNT(*) n FROM hareket_talep WHERE durum = 'bekliyor'"),
           // ikinci hafta dönüşü: 7–28 gün önce kayıt olanlardan, kayıttan 7 gün sonra hâlâ veri yazanlar
           donusAday: await say('SELECT COUNT(*) n FROM kullanicilar WHERE olusturma < ? AND olusturma > ?', hafta, Date.now() - 28 * 864e5),
           donus: await say('SELECT COUNT(*) n FROM kullanicilar k JOIN veriler v ON v.kullanici_id = k.id WHERE k.olusturma < ? AND k.olusturma > ? AND v.guncelleme > k.olusturma + 7 * 86400000', hafta, Date.now() - 28 * 864e5),
@@ -564,6 +585,44 @@ async function onRequestIc(ctx, R) {
         return json({ ok: true });
       }
       // Premium hediye (yönetici atar). Mağaza satın alması gelince ikisi birlikte okunur; hediye olan satın almayı ezmez.
+      if (alt === 'hareket' && m === 'GET') {
+        const r = await db.prepare("SELECT t.id, t.tur, t.hareket_id, t.veri, t.zaman, k.ad, k.kullanici_adi FROM hareket_talep t LEFT JOIN kullanicilar k ON k.id = t.kullanici_id WHERE t.durum = 'bekliyor' ORDER BY t.zaman DESC LIMIT 200").all();
+        const o = await db.prepare('SELECT id, veri, zaman FROM hareket_ortak ORDER BY zaman DESC LIMIT 300').all();
+        const tk = await db.prepare('SELECT hareket_id, ad, zaman FROM hareket_takma ORDER BY zaman DESC LIMIT 300').all();
+        return json({ liste: (r.results || []).map((x) => Object.assign(x, { veri: jsonOku(x.veri, {}) })), ortak: (o.results || []).map((x) => Object.assign(jsonOku(x.veri, {}), { zaman: x.zaman })), takma: tk.results || [] });
+      }
+      if (alt === 'hareket' && m === 'POST') {
+        const g = await govde(req); if (!g) return hata('Geçersiz istek.', 400);
+        const t = await db.prepare('SELECT * FROM hareket_talep WHERE id = ?').bind(Number(g.id) || 0).first();
+        if (!t) return hata('Talep bulunamadı.', 404);
+        const simdi = Date.now(); const karar = String(g.karar || '');
+        if (karar === 'onay') {
+          if (t.tur !== 'yeni') return hata('Bu talep hareket değil.', 400);
+          const v = heSuz(Object.assign({}, jsonOku(t.veri, {}), g.veri || {}), t.hareket_id); if (!v || !HE_ID.test(t.hareket_id)) return hata('Hareket bilgisi eksik ya da uygunsuz.', 400);
+          await db.batch([
+            db.prepare('INSERT OR REPLACE INTO hareket_ortak (id, veri, zaman) VALUES (?, ?, ?)').bind(t.hareket_id, JSON.stringify(v), simdi),
+            db.prepare("UPDATE hareket_talep SET durum = 'onay', karar_zaman = ? WHERE id = ?").bind(simdi, t.id)
+          ]);
+          return json({ ok: true, hareket: v });
+        }
+        if (karar === 'takma') {
+          if (t.tur !== 'ad') return hata('Bu talep ad değil.', 400);
+          const ad = heYazi((g.veri && g.veri.ad) || jsonOku(t.veri, {}).ad, 40); if (ad.length < 2) return hata('Ad eksik.', 400);
+          await db.batch([
+            db.prepare('INSERT OR IGNORE INTO hareket_takma (hareket_id, ad, zaman) VALUES (?, ?, ?)').bind(t.hareket_id, ad, simdi),
+            db.prepare("UPDATE hareket_talep SET durum = 'onay', karar_zaman = ? WHERE id = ?").bind(simdi, t.id)
+          ]);
+          return json({ ok: true });
+        }
+        if (karar === 'red') { await db.prepare("UPDATE hareket_talep SET durum = 'red', karar_zaman = ? WHERE id = ?").bind(simdi, t.id).run(); return json({ ok: true }); }
+        return hata('Geçersiz karar.', 400);
+      }
+      if (alt === 'hareket-kaldir' && m === 'POST') {
+        const g = await govde(req); if (!g) return hata('Geçersiz istek.', 400);
+        if (g.takma) await db.prepare('DELETE FROM hareket_takma WHERE hareket_id = ? AND ad = ?').bind(String(g.id || ''), String(g.takma)).run();
+        else await db.prepare('DELETE FROM hareket_ortak WHERE id = ?').bind(String(g.id || '')).run();
+        return json({ ok: true });
+      }
       if (alt === 'premium' && m === 'GET') {
         const r = await db.prepare('SELECT ad, eposta, kullanici_adi, premium_bitis bitis, premium_not neden FROM kullanicilar WHERE premium_bitis > ? ORDER BY premium_bitis DESC LIMIT 200').bind(Date.now()).all();
         return json({ liste: (r.results || []).map((x) => Object.assign(x, { bitis: x.bitis >= PREMIUM_SURESIZ ? null : x.bitis })) });
@@ -722,6 +781,30 @@ async function onRequestIc(ctx, R) {
       return json({ ok: true }, 201);
     }
 
+    // onaylanan kullanıcı hareketleri ve arama adları: herkese (girişsiz de) açık, 5 dk önbellek
+    if (yol === 'hareket-ortak' && m === 'GET') {
+      const o = await db.prepare('SELECT veri, zaman FROM hareket_ortak ORDER BY zaman LIMIT 2000').all();
+      const tk = await db.prepare('SELECT hareket_id, ad, zaman FROM hareket_takma ORDER BY zaman LIMIT 5000').all();
+      const takma = {}; let surum = 0;
+      (tk.results || []).forEach((x) => { (takma[x.hareket_id] = takma[x.hareket_id] || []).push(x.ad); surum = Math.max(surum, x.zaman); });
+      const hareketler = (o.results || []).map((x) => { surum = Math.max(surum, x.zaman); return jsonOku(x.veri, null); }).filter(Boolean);
+      return json({ hareketler, takma, surum: surum + hareketler.length + (tk.results || []).length }, 200, { 'cache-control': 'public, max-age=300' });
+    }
+    if (yol === 'hareket-talep' && m === 'POST') {
+      if (!kim) return hata('Giriş yapılmamış.', 401);
+      const g = await govde(req); if (!g) return hata('Geçersiz istek.', 400);
+      const tur = g.tur === 'ad' ? 'ad' : g.tur === 'yeni' ? 'yeni' : ''; const hid = String(g.id || '');
+      if (!tur || !/^[a-z0-9_]{2,40}$/.test(hid)) return hata('Geçersiz.', 400);
+      let veri;
+      if (tur === 'yeni') { if (!HE_ID.test(hid)) return hata('Geçersiz.', 400); veri = heSuz(g.veri || {}, hid); if (!veri) return hata('Hareket adı ya da bilgisi uygun değil.', 400); }
+      else { const ad = heYazi(g.veri && g.veri.ad, 40); if (ad.length < 2 || isimHata(ad) === 'Bu ifade kullanılamaz.') return hata('Bu ad kullanılamaz.', 400); veri = { ad, asil: heYazi(g.veri && g.veri.asil, 60) }; }
+      if (!(await sinir(db, R, 'htalep:' + kim.id, 40, 3600))) return hata('Çok fazla talep. Biraz sonra dene.', 429);
+      // aynı kişinin aynı hareket için bekleyen talebi güncellenir, yenisi açılmaz
+      const var0 = await db.prepare("SELECT id FROM hareket_talep WHERE kullanici_id = ? AND tur = ? AND hareket_id = ? AND durum = 'bekliyor'").bind(kim.id, tur, hid).first();
+      if (var0) await db.prepare('UPDATE hareket_talep SET veri = ?, zaman = ? WHERE id = ?').bind(JSON.stringify(veri), Date.now(), var0.id).run();
+      else await db.prepare('INSERT INTO hareket_talep (kullanici_id, tur, hareket_id, veri, zaman) VALUES (?, ?, ?, ?, ?)').bind(kim.id, tur, hid, JSON.stringify(veri), Date.now()).run();
+      return json({ ok: true }, 201);
+    }
     if (yol === 'ben' && m === 'GET') {
       if (!kim) return hata('Giriş yapılmamış.', 401);
       let ek = {}; try { const p = await db.prepare('SELECT bio, ilgi, vitrin, unvan, ai_onay, hoca_belge, premium_bitis FROM kullanicilar WHERE id = ?').bind(kim.id).first(); if (p) ek = { bio: p.bio || '', ilgi: jsonOku(p.ilgi, []), vitrin: p.vitrin || '', unvan: p.unvan || (kim.rol === 'koc' ? 'koc' : ''), aiOnay: !!p.ai_onay, hocaBelge: jsonOku(p.hoca_belge, null), premium: p.premium_bitis && p.premium_bitis > Date.now() ? { bitis: p.premium_bitis >= PREMIUM_SURESIZ ? null : p.premium_bitis, kaynak: 'hediye' } : null }; } catch (e) { /* sütunlar henüz yok */ }
