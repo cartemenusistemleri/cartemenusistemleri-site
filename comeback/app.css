@@ -721,6 +721,12 @@ fieldset.t>legend+*{clear:both}
 .dogum{display:grid;grid-template-columns:72px minmax(0,1fr) 96px;gap:8px}
 .mini select{width:100%;min-height:44px;border-radius:12px;border:1.5px solid var(--cizgi);padding:0 8px;font:inherit;font-size:16px;font-weight:700;background:#fff;color:var(--murekkep);outline:none}
 .mini select:focus{border-color:var(--kobalt)}
+/* form satırındaki seçim kutusu yanındaki girişlerle aynı kutu: yerel seçici (iPhone'da sistemin kendi seçicisi açılır), oku etiketin köşesinde */
+.mini select{-webkit-appearance:none;appearance:none;padding:0 32px 0 10px;text-overflow:ellipsis}
+.mini:has(>select){position:relative}
+.mini:has(>select)::after{content:"";position:absolute;right:10px;bottom:14px;width:16px;height:16px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235F5D57' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat center/16px 16px}
+body.gece .mini:has(>select)::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A3A098' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
+.mini select:has(option[value=""]:checked){color:color-mix(in srgb,var(--ikincil) 62%,transparent);font-weight:500}
 
 
 /* profil resmi kırpma */
@@ -1074,12 +1080,15 @@ body.kilit{overflow:hidden}
 .hkart.mini .hkart-ad{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ===== karşılama: aile fotoğrafı, tek başlık, altta tek düğme. Zemin temayı izler; kart her temada açık renk (figürler grafit). ===== */
-.kr{min-height:calc(100svh - 28px);display:flex;flex-direction:column;margin:-8px -16px 0;padding:0 16px calc(18px + env(safe-area-inset-bottom,0px))}
+/* Karşılama tek ekrana sığar, kaymaz: .app'in üst ve alt boşluğu güvenli alanları zaten ekliyor; burada yeniden eklenince iPhone'da sayfa güvenli alanlar kadar (93 px) uzuyor ve kayıyordu */
+.kr{min-height:calc(100svh - 28px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;margin:-8px -16px 0;padding:0 16px}
+html:has(.kr),body:has(.kr){overscroll-behavior:none}
 .kr .ust{background:none}
-.kr-ai{position:relative;align-self:stretch;flex:1 1 250px;min-height:250px;margin:4px 0 16px;border-radius:32px;overflow:hidden;background:linear-gradient(180deg,#F4F4F0 0%,#E6E6E1 100%)}
+.kr-ai{position:relative;align-self:stretch;flex:1 1 0;min-height:150px;margin:4px 0 16px;border-radius:32px;overflow:hidden;background:linear-gradient(180deg,#F4F4F0 0%,#E6E6E1 100%)}
 .kr-ai-d{position:absolute;inset:16px 12px auto;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:7px 6px}
 .kr-ai-d span{padding:6px 11px;border-radius:999px;background:#fff;color:#16161A;font-size:12.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 8px 20px -14px rgba(22,22,26,.55);opacity:0;animation:krGir .5s cubic-bezier(.23,1,.32,1) forwards;animation-delay:calc(var(--i) * 90ms + .55s)}
 .kr-ai-d span.tr{background:#2541E8;color:#fff}
+.kr-sahne{position:absolute;left:50%;bottom:0;height:100%;aspect-ratio:1;transform:translateX(-50%)}
 .kr-ai-a,.kr-ai-o{position:absolute;inset:0}
 .kr-ai-a{opacity:.3}
 .kr-ai img{position:absolute;width:auto;opacity:0;animation:krGir .8s cubic-bezier(.23,1,.32,1) forwards}
@@ -1715,7 +1724,9 @@ body.odak-tam .dinlenme.od-yer{min-height:0;padding:0 6px 0 20px;border-radius:3
 @media (prefers-reduced-motion:no-preference){.ac-kutu[open]>:not(summary),.hoca-ac[open]>:not(summary){animation:gir .3s var(--ease) both}}
 /* öğün notu yer tutucusu girilmiş yazı gibi durmasın */
 .foto-not input{font-weight:600}
-.t.alan input::placeholder,.t.alan textarea::placeholder{color:var(--ikincil);font-weight:500;opacity:1}
+/* örnek yazı girilmiş değer gibi durmasın: soluk ve ince */
+.t.alan input::placeholder,.t.alan textarea::placeholder{color:var(--ikincil);font-weight:500;opacity:.5}
+.mini input::placeholder{color:var(--ikincil);font-weight:500;opacity:.5}
 /* rozetler tek satırda beşli */
 .rz-serit{grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:12px 4px}
 /* program düzenleyicide haftanın günleri tek satır */
@@ -3374,6 +3385,10 @@ body.gece .nk-hafta-kutu i{background:rgba(255,255,255,.08)}
 .kr-cam-logo{display:block;text-align:center;padding:12px 0;font-size:30px;font-weight:900;letter-spacing:-.045em;color:#16161A}
 .kr-cam-logo i{font-style:normal;color:#2541E8}
 @media (prefers-reduced-motion:reduce){.kr-akis>div{animation:none}}
+/* Kart kısaysa (iPhone'da güvenli alanlar düşünce ~255 px) kelime bandı incelir: figürlerin başı bandın arkasında kalmasın */
+.kr-ai{container-type:size}
+@container (max-height:400px){.kr-bant{height:79px}.kr-akis:nth-child(3){display:none}}
+@container (max-height:330px){.kr-bant{top:8px;height:56px}.kr-akis{margin-top:11px}.kr-akis:nth-child(n+2){display:none}.kr-cam-logo{padding:9px 0;font-size:26px}}
 
 /* Bu hafta kutusu (Batu, 7 Aralık): haftalık takip + plan; dokununca planlayıcı alttan açılır */
 .hafta-kutu{appearance:none;border:0;font:inherit;text-align:left;cursor:pointer;color:inherit;width:100%}

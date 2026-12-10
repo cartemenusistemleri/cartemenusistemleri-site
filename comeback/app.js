@@ -574,14 +574,16 @@
      Ülke, kullanıcı ya da spor sayısı yazılmaz. Normal kayıt ekranı: "beta" sözü hiçbir yerde geçmez. */
   const KR_DIL = [['en', 'The comeback.'], ['es', 'El regreso.'], ['fr', 'Le retour.'], ['tr', 'Geri dönüş.'], ['de', 'Das Comeback.'], ['ja', 'カムバック。']];
   const KR_AKIS = KR_DIL.concat([['it', 'Il ritorno.'], ['pt', 'O regresso.'], ['pl', 'Powrót.'], ['ru', 'Возвращение.'], ['zh', '回归。'], ['ko', '컴백.'], ['el', 'Η επιστροφή.'], ['ar', 'العودة.'], ['hi', 'वापसी।'], ['fi', 'Paluu.']]);
-  const KR_ARKA = [['basket-b', 'left:-7%;height:66%;bottom:15%'], ['kosu-b', 'left:19%;height:60%;bottom:19%'], ['boks-a', 'left:46%;height:62%;bottom:16%'], ['boks-b', 'left:74%;height:60%;bottom:17%']];
-  const KR_ON = [['kosu-a', 'left:-13%;height:75%;bottom:-9%'], ['basket-a', 'left:50%;height:83%;bottom:-10%'], ['boks-c', 'left:26%;height:67%;bottom:-11%;z-index:2']];
+  // Karşılama ailesi: konumlar kartın değil, kartın ortasına oturan kare sahnenin (.kr-sahne) yüzdesidir. Kartın eni boyu telefona göre değişir;
+  // sahne hep ortada kalır, boksör tam ortada durur (Batu 10 Aralık: "karşılama görseli ortalı durmuyor"). Arka sıra sahnenin dışına taşar, geniş kartı doldurur.
+  const KR_ARKA = [['basket-b', 'left:-22%;height:66%;bottom:15%'], ['kosu-b', 'left:10%;height:60%;bottom:19%'], ['boks-a', 'left:56%;height:62%;bottom:16%'], ['boks-b', 'left:90%;height:60%;bottom:17%']];
+  const KR_ON = [['kosu-a', 'left:-2%;height:78%;bottom:-9%'], ['basket-a', 'left:57.5%;height:86%;bottom:-10%'], ['boks-c', 'left:33.1%;height:70%;bottom:-11%;z-index:2']];
   function ekranKarsilama() {
     const fig = (x) => '<img src="img/aile/' + x[0] + '.webp" alt="" decoding="async" style="' + x[1] + '">';
     // Batu (7 Aralık): "COMEBACK. logosunun altından her dilde geri dönüş anlamına gelen kelimeler geçsin"; kelimeler kitin buzlu cam kartının arkasından akar
     const satir = (l, ters) => '<div class="kr-akis' + (ters ? ' ters' : '') + '"><div>' + l.concat(l).map((x) => '<span lang="' + x[0] + '"' + (x[0] === 'tr' ? ' class="tr"' : '') + '>' + x[1] + '</span>').join('') + '</div></div>';
     const gorsel = '<div class="kr-ai" aria-hidden="true"><div class="kr-bant">' + satir(KR_AKIS.slice(0, 8)) + satir(KR_AKIS.slice(8), 1) + satir(KR_AKIS.slice(4, 12)) + '<div class="kr-cam" data-cam-kart="canli"><span class="kr-cam-logo">COMEBACK<i>.</i></span></div></div>' +
-      '<div class="kr-ai-a">' + KR_ARKA.map(fig).join('') + '</div><div class="kr-ai-o">' + KR_ON.map(fig).join('') + '</div></div>';
+      '<div class="kr-sahne"><div class="kr-ai-a">' + KR_ARKA.map(fig).join('') + '</div><div class="kr-ai-o">' + KR_ON.map(fig).join('') + '</div></div></div>';
     const basvuruVar = S.basvuru && !hesap && !cevrimdisi;
     return '<div class="kr"><header class="ust kr-ust">' + logo + '</header>' + gorsel +
       '<div class="kr-alt"><h1 class="kr-baslik"><span class="mk">Make the</span><span>COMEBACK<span class="nokta">.</span></span></h1>' +
@@ -740,7 +742,7 @@
       kosulKutu + belgeLink +
       '<p class="hata genis" id="formHata" role="alert" hidden></p>' +
       '<button class="btn ana buyuk-btn genis" type="submit" id="formBtn">Hesabımı oluştur' + IK.ok + '</button>' +
-      '<a class="metin-btn genis" href="#/giris" style="text-align:center;color:var(--murekkep)">Zaten hesabım var · <span style="color:var(--kobalt-yazi)">Giriş yap</span></a>' +
+      '<a class="metin-btn genis" href="#/giris" style="text-align:center;color:var(--murekkep)">Zaten hesabım var ·&nbsp;<span style="color:var(--kobalt-yazi)">Giriş yap</span></a>' +
       '</form>';
   }
   function ekranGiris() {
@@ -753,7 +755,7 @@
       '<p class="hata genis" id="formHata" role="alert" hidden></p>' +
       '<button class="btn ana buyuk-btn genis" type="submit" id="formBtn">Giriş yap' + IK.ok + '</button>' +
       '<button type="button" class="metin-btn genis" data-act="sifremi-unuttum" style="color:var(--ikincil)">Şifremi unuttum</button>' +
-      '<a class="metin-btn genis" href="#/kayit" style="text-align:center;color:var(--murekkep)">Hesabın yok mu? <span style="color:var(--kobalt-yazi)">Hesap oluştur</span></a>' +
+      '<a class="metin-btn genis" href="#/kayit" style="text-align:center;color:var(--murekkep)">Hesabın yok mu?&nbsp;<span style="color:var(--kobalt-yazi)">Hesap oluştur</span></a>' +
       '</form>';
   }
 
@@ -842,7 +844,7 @@
         '<label class="t genis alan"><span>Bizi nereden duydun? · isteğe bağlı</span><input name="kaynak" maxlength="60" placeholder="Instagram, arkadaşım, salonum…" value="' + esc(kaynakOn()) + '" style="font-size:17px"></label>' +
         belgeLink : '') +
       '<p class="hata genis" id="kurulumHata" role="alert" hidden></p>' +
-      (basvuru ? '<button class="btn ana buyuk-btn genis" type="submit" id="formBtn">Başvurumu gönder' + IK.ok + '</button><a class="metin-btn genis" href="#/giris" style="text-align:center;color:var(--murekkep)">Zaten hesabım var · <span style="color:var(--kobalt-yazi)">Giriş yap</span></a>' : '') +
+      (basvuru ? '<button class="btn ana buyuk-btn genis" type="submit" id="formBtn">Başvurumu gönder' + IK.ok + '</button><a class="metin-btn genis" href="#/giris" style="text-align:center;color:var(--murekkep)">Zaten hesabım var ·&nbsp;<span style="color:var(--kobalt-yazi)">Giriş yap</span></a>' : '') +
       (basvuru ? '' : duzen
         ? '<div class="genis kurulum-tus"><button class="btn ana buyuk-btn" type="submit" name="tus" value="kaydet">Bilgilerimi kaydet' + IK.tik.replace('<svg', '<svg style="fill:none;stroke:currentColor;stroke-width:2.6"') + '</button>' +
           '<button class="btn cerceve" type="submit" name="tus" value="yeni">Kaydet ve programımı baştan oluştur</button>' +
@@ -8909,6 +8911,6 @@
   hesapYukle().then(render, render).then(kisayolIsle).then(() => hortakCek()).then(() => { if (sgBagli()) sgEsitle(false); });
   // cam katmanı (7 Aralık, Liquid Glass UI, MIT; bkz. cam/OKU.md): alt çubuk merceği, büyük düğmeler, kaydırarak bitir. İlk çizimden sonra yüklenir.
   window.cbCam = { bitir() { if (!S.seans) return false; bitirOnay = true; EYLEM.bitir(); return !S.seans; }, bitirOlur() { return !!S.seans && Object.keys(S.seans.setler || {}).some((h) => (S.seans.setler[h] || []).some((x) => x.ok && !x.atla && x.tur !== 'isinma')); } };
-  setTimeout(() => { const kok = location.href.split('#')[0].replace(/[^/]*$/, ''); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = kok + 'cam/cam.css?v=14'; document.head.appendChild(l); import(kok + 'cam/cam.js?v=14').then((m) => m.basla()).catch(() => {}); }, 60);
+  setTimeout(() => { const kok = location.href.split('#')[0].replace(/[^/]*$/, ''); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = kok + 'cam/cam.css?v=15'; document.head.appendChild(l); import(kok + 'cam/cam.js?v=15').then((m) => m.basla()).catch(() => {}); }, 60);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && sgBagli()) sgEsitle(false); });
 })();

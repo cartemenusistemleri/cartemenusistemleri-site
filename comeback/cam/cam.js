@@ -11218,42 +11218,70 @@ function Vr() {
 		t = !0;
 	}
 	t && Promise.all([import("./glass-button-group-aXYkCFg_.js"), import("./glass-menu-CqS17cfB.js")]).then(([t, n]) => {
-		let { GlassButtonGroup: r, GlassButtonGroupItem: i } = t, { GlassMenu: a, GlassMenuTrigger: o, GlassMenuContent: s, GlassMenuItem: c } = n, l = document.createElement("div");
-		l.className = "cam-cubuk cam-kok", l.dataset.camKok = "cubuk", document.body.appendChild(l), document.body.classList.add("cubuk-2");
-		let u = (e) => /* @__PURE__ */ (0, N.jsx)("svg", {
+		let { GlassButtonGroup: r, GlassButtonGroupItem: i } = t, { GlassMenu: a, GlassMenuTrigger: o, GlassMenuContent: s, GlassMenuItem: l } = n, u = document.createElement("div");
+		u.className = "cam-cubuk cam-kok", u.dataset.camKok = "cubuk", document.body.appendChild(u), document.body.classList.add("cubuk-2");
+		let d = (e) => /* @__PURE__ */ (0, N.jsx)("svg", {
 			viewBox: "0 0 24 24",
 			"aria-hidden": "true",
 			children: /* @__PURE__ */ (0, N.jsx)("path", { d: e })
-		}), d = (e) => {
+		}), f = (e) => {
 			location.hash !== e && (location.hash = e);
-		}, f = () => {
-			let t = Array.from(e.querySelectorAll("a[data-tab]")), n = e.classList.contains("grind-nav"), f = document.getElementById("canli"), p = f && f.querySelector(".canli-sure")?.textContent || "", m = f?.querySelector(".dolu"), h = m && (m.style.strokeDashoffset || getComputedStyle(m).strokeDashoffset) || "100";
-			l.hidden = e.hidden, ur(l, /* @__PURE__ */ (0, N.jsxs)(r, {
-				"aria-label": "Ana menü",
-				size: "lg",
+		}, p = "", m = () => {
+			let t = Array.from(e.querySelectorAll("a[data-tab]")), n = e.classList.contains("grind-nav"), m = document.getElementById("canli"), h = m && m.querySelector(".canli-sure")?.textContent || "", g = m?.querySelector(".dolu"), _ = g && (g.style.strokeDashoffset || getComputedStyle(g).strokeDashoffset) || "100", v = [
+				e.hidden,
+				n,
+				!!m,
+				h,
+				_,
+				t.map((e) => e.dataset.tab + (e.getAttribute("aria-current") === "page" ? "*" : "") + (e.querySelector("svg")?.innerHTML.length || 0)).join(",")
+			].join("|");
+			if (v === p) return;
+			p = v, u.hidden = e.hidden;
+			let y = t.findIndex((e) => e.getAttribute("aria-current") === "page");
+			ur(u, /* @__PURE__ */ (0, N.jsxs)("div", {
 				className: "cam-cubuk-dis",
-				children: [/* @__PURE__ */ (0, N.jsx)(r, {
-					size: "lg",
-					className: "cam-cubuk-sekme bg-white dark:bg-[#1C1C22]",
-					children: t.map((e) => {
-						let t = e.getAttribute("aria-current") === "page";
-						return /* @__PURE__ */ (0, N.jsx)(i, {
-							reveal: e.getAttribute("aria-label") || "",
-							className: t ? f ? "cubuk-aktif" : "[--glass-open:1] cubuk-aktif" : "",
-							"aria-current": t ? "page" : void 0,
-							onClick: () => e.click(),
-							children: /* @__PURE__ */ (0, N.jsx)("span", {
-								style: { display: "contents" },
-								dangerouslySetInnerHTML: { __html: e.querySelector("svg")?.outerHTML || "" }
-							})
-						}, e.dataset.tab);
-					})
-				}), n ? null : f ? /* @__PURE__ */ (0, N.jsx)(r, {
+				role: "navigation",
+				"aria-label": "Ana menü",
+				children: [/* @__PURE__ */ (0, N.jsxs)("div", {
+					"data-glass-host": "",
+					className: "cam-cubuk-sekme inline-flex shrink-0 items-center rounded-full p-1 font-semibold whitespace-nowrap select-none bg-white dark:bg-[#1C1C22]" + (m ? " cubuk-dar" : ""),
+					children: [
+						/* @__PURE__ */ (0, N.jsx)(c, {
+							material: "tinted",
+							swell: !1
+						}),
+						/* @__PURE__ */ (0, N.jsx)("span", {
+							className: "cubuk-secim",
+							"aria-hidden": "true",
+							hidden: y < 0,
+							style: { "--i": Math.max(0, y) }
+						}),
+						t.map((e) => {
+							let t = e.getAttribute("aria-current") === "page", n = e.getAttribute("aria-label") || "";
+							return /* @__PURE__ */ (0, N.jsxs)("button", {
+								type: "button",
+								"aria-label": n,
+								className: "cubuk-oge" + (t ? " cubuk-aktif" : ""),
+								"aria-current": t ? "page" : void 0,
+								onClick: () => e.click(),
+								children: [/* @__PURE__ */ (0, N.jsx)("span", {
+									className: "cubuk-ik",
+									dangerouslySetInnerHTML: { __html: e.querySelector("svg")?.outerHTML || "" }
+								}), m ? null : /* @__PURE__ */ (0, N.jsx)("span", {
+									className: "cubuk-ad",
+									"aria-hidden": "true",
+									children: n
+								})]
+							}, e.dataset.tab);
+						})
+					]
+				}), n ? null : m ? /* @__PURE__ */ (0, N.jsx)(r, {
 					size: "lg",
 					className: "cam-cubuk-canli bg-white dark:bg-[#1C1C22]",
 					children: /* @__PURE__ */ (0, N.jsxs)(i, {
-						"aria-label": "Antrenmana dön, " + p,
-						onClick: () => d("#/antrenman"),
+						"aria-label": "Antrenmana dön, " + h,
+						className: "cubuk-canli-oge",
+						onClick: () => f("#/antrenman"),
 						children: [/* @__PURE__ */ (0, N.jsxs)("svg", {
 							className: "cubuk-halka",
 							viewBox: "0 0 36 36",
@@ -11270,12 +11298,12 @@ function Vr() {
 								className: "dolu",
 								pathLength: 100,
 								strokeDasharray: "100",
-								strokeDashoffset: h,
+								strokeDashoffset: _,
 								transform: "rotate(-90 18 18)"
 							})]
 						}), /* @__PURE__ */ (0, N.jsx)("span", {
 							className: "num cubuk-sure",
-							children: p
+							children: h
 						})]
 					})
 				}) : /* @__PURE__ */ (0, N.jsxs)(a, { children: [/* @__PURE__ */ (0, N.jsx)(r, {
@@ -11285,8 +11313,8 @@ function Vr() {
 						asChild: !0,
 						children: /* @__PURE__ */ (0, N.jsx)(i, {
 							"aria-label": "Hızlı ekle",
-							className: "px-0",
-							children: u("M12 5v14M5 12h14")
+							className: "px-0 cubuk-arti",
+							children: d("M12 5v14M5 12h14")
 						})
 					})
 				}), /* @__PURE__ */ (0, N.jsxs)(s, {
@@ -11294,29 +11322,29 @@ function Vr() {
 					align: "end",
 					className: "cam-cubuk-menu",
 					children: [
-						/* @__PURE__ */ (0, N.jsxs)(c, {
-							onClick: () => d("#/antrenman"),
-							children: [u("M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"), "Antrenmana başla"]
+						/* @__PURE__ */ (0, N.jsxs)(l, {
+							onClick: () => f("#/antrenman"),
+							children: [d("M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"), "Antrenmana başla"]
 						}),
-						/* @__PURE__ */ (0, N.jsxs)(c, {
-							onClick: () => d("#/ekle/foto"),
-							children: [u("M6 3v6a2 2 0 0 0 4 0V3M8 3v18M17 21V3c-2.2 1.4-3 4-3 7 0 1.7.9 3 3 3"), "Öğün ekle"]
+						/* @__PURE__ */ (0, N.jsxs)(l, {
+							onClick: () => f("#/ekle/foto"),
+							children: [d("M6 3v6a2 2 0 0 0 4 0V3M8 3v18M17 21V3c-2.2 1.4-3 4-3 7 0 1.7.9 3 3 3"), "Öğün ekle"]
 						}),
-						/* @__PURE__ */ (0, N.jsxs)(c, {
+						/* @__PURE__ */ (0, N.jsxs)(l, {
 							onClick: () => Br("su", { ml: "250" }),
-							children: [u("M7 3h10l-1.5 18h-7zM7.6 9h8.8"), "+1 bardak su"]
+							children: [d("M7 3h10l-1.5 18h-7zM7.6 9h8.8"), "+1 bardak su"]
 						}),
-						/* @__PURE__ */ (0, N.jsxs)(c, {
+						/* @__PURE__ */ (0, N.jsxs)(l, {
 							onClick: () => {
-								d("#/"), setTimeout(() => Br("tarti-ac"), 350);
+								f("#/"), setTimeout(() => Br("tarti-ac"), 350);
 							},
-							children: [u("M4 6h16v14H4zM9 11h6M12 11l1.5-2"), "Tartıl"]
+							children: [d("M4 6h16v14H4zM9 11h6M12 11l1.5-2"), "Tartıl"]
 						})
 					]
 				})] })]
 			}));
 		};
-		f(), new MutationObserver(f).observe(e, {
+		m(), new MutationObserver(m).observe(e, {
 			attributes: !0,
 			childList: !0,
 			subtree: !0,
@@ -11326,21 +11354,24 @@ function Vr() {
 				"class"
 			]
 		});
-		let p = "";
-		new MutationObserver(() => {
-			let e = document.getElementById("canli"), t = e ? (e.querySelector(".canli-sure")?.textContent || "") + "|" + (e.querySelector(".dolu")?.style.strokeDashoffset || "") : "";
-			t !== p && (p = t, f());
-		}).observe(document.body, {
+		let h = null, g = new MutationObserver(m), _ = () => {
+			let e = document.getElementById("canli");
+			e !== h && (g.disconnect(), h = e, e && g.observe(e, {
+				childList: !0,
+				subtree: !0,
+				characterData: !0,
+				attributes: !0,
+				attributeFilter: ["style"]
+			}), m());
+		};
+		_(), new MutationObserver(_).observe(document.body, {
 			childList: !0,
-			subtree: !0,
-			characterData: !0,
-			attributes: !0,
-			attributeFilter: ["style"]
+			subtree: !0
 		});
 	});
 }
 function Hr(e) {
-	Er(e, "[data-cam-pop]").forEach(Rr), Er(e, ".bes-ekle, [data-cam-grup]").forEach(Or), Er(e, ".uc-kap").forEach(Dr), Er(e, ".ara-kap").forEach(wr), Er(e, ".od-seg[role=\"tablist\"], .pr-seg[role=\"radiogroup\"], [data-cam-seg]").forEach(Tr), Er(e, "select").forEach(br), Er(e, "input[type=\"datetime-local\"]").forEach(Pr), Er(e, "input[type=\"time\"][data-hat]").forEach(Ir), Er(e, "[data-cam-sayi]").forEach(Lr), Er(e, "input[type=\"checkbox\"]").forEach(xr), Er(e, "button[data-act*=\"kaydet\"]").filter(Sr).forEach(Cr), Er(e, ".anahtar").forEach(yr), Er(e, "[data-cam-kart]").forEach(hr), Er(e, "button.buyuk-btn, button.btn, a.btn").forEach(pr);
+	Er(e, "[data-cam-pop]").forEach(Rr), Er(e, ".bes-ekle, [data-cam-grup]").forEach(Or), Er(e, ".uc-kap").forEach(Dr), Er(e, ".ara-kap").forEach(wr), Er(e, ".od-seg[role=\"tablist\"], .pr-seg[role=\"radiogroup\"], [data-cam-seg]").forEach(Tr), Er(e, "select").filter((e) => !e.closest(".mini")).forEach(br), Er(e, "input[type=\"datetime-local\"]").forEach(Pr), Er(e, "input[type=\"time\"][data-hat]").forEach(Ir), Er(e, "[data-cam-sayi]").forEach(Lr), Er(e, "input[type=\"checkbox\"]").forEach(xr), Er(e, "button[data-act*=\"kaydet\"]").filter(Sr).forEach(Cr), Er(e, ".anahtar").forEach(yr), Er(e, "[data-cam-kart]").forEach(hr), Er(e, "button.buyuk-btn, button.btn, a.btn").forEach(pr);
 }
 function Ur() {
 	Vr(), window.cbCam = Object.assign(window.cbCam || {}, {

@@ -1,11 +1,11 @@
 // COMEBACK. cam katmanı (7 Aralık 2026). Batu: "liquid glass'a bayıldım; ordan ekleyebileceğimiz her şeyi ekleyelim."
 // Liquid Glass UI (MIT, Bilal Abdullah Gürşen, github.com/bilalgursen/liquid-glass) bileşenleri birebir kopyalandı (components/liquid-glass).
 // Uygulama React'sız; bu köprü uygulamanın kendi öğelerini yerinde camla giydirir, uygulamanın data-act tıklamaları aynen çalışır.
-import type { ReactElement } from 'react'
+import type { CSSProperties, ReactElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { GlassLens } from './components/liquid-glass/glass-lens'
 import { GlassButton } from './components/liquid-glass/glass-button'
-import { GlassStyles } from './components/liquid-glass/glass-layer'
+import { GlassStyles, GlassLayer } from './components/liquid-glass/glass-layer'
 import { GlassCard } from './components/liquid-glass/glass-card'
 import { GlassToaster, toast as camToast } from './components/liquid-glass/glass-toast'
 import { Switch } from './components/liquid-glass/controls/Switch'
@@ -331,9 +331,11 @@ document.addEventListener('click', (e) => {
   an.onfinish = an.oncancel = () => { if (!acilis) d.open = false; d.style.overflow = ''; ic.forEach((x) => x.getAnimations().forEach((a) => a.cancel())); delete d.dataset.camAk }
 })
 
-// 17) alt çubuk denemesi (Batu 20:36, Button Group): iç içe cam gövdeler. Etkin sekmenin adı açık, ötekiler ikon (reveal);
-// sağda kobalt "+" gövdesi menüye büyür (Antrenmana başla, Öğün ekle, +1 bardak su, Tartıl); antrenman sürerken "+" yerine süre gövdesi.
-// Batu 20:44 "al bakalım canlıya": herkese açık (yalnız telefon genişliğinde; masaüstünde yan çubuk kalır). Eski çubuğa dönmek için adreste ?cubuk=1
+// 17) alt çubuk (Button Group): iç içe cam gövdeler; sağda kobalt "+" gövdesi menüye büyür (Antrenmana başla, Öğün ekle, +1 bardak su, Tartıl);
+// antrenman sürerken "+" yerine süre gövdesi. Yalnız telefon genişliğinde; masaüstünde yan çubuk kalır. Eski çubuğa dönmek için adreste ?cubuk=1
+// Batu 10 Aralık 23:55 "alt çubuk çok yavaş çalışıyor": sekme adını açıp kapatan `reveal` kaldırıldı. O düzen dokunuştan sonra ad 1,2 sn açık kalsın diye
+// camı ~1,6 sn boyunca her karede yeniden çizdiriyordu (ölçüm: sekme başına ~100 kare). Şimdi dört sekme sabit yerinde, adlar ikonun altında (iPhone sekme çubuğu
+// düzeni); seçim kobalt renk + altında CSS ile kayan hap. Sekme değişince camın boyu değişmez, cam yeniden çizilmez.
 const eylem = (act: string, veri: Record<string, string> = {}) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.act = act; Object.assign(b.dataset, veri); b.hidden = true; document.body.appendChild(b); b.click(); b.remove() }
 function cubukKur() {
   const nav = document.getElementById('nav'); if (!nav) return
@@ -345,22 +347,32 @@ function cubukKur() {
     document.body.classList.add('cubuk-2')
     const svg = (yol: string) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={yol} /></svg>
     const git = (h: string) => { if (location.hash !== h) location.hash = h }
+    let sonImza = ''
     const ciz3 = () => {
       const l = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a[data-tab]'))
       const grind = nav.classList.contains('grind-nav')
       const canli = document.getElementById('canli'); const sure = canli ? (canli.querySelector('.canli-sure')?.textContent || '') : ''
       const dolu = canli?.querySelector<SVGCircleElement>('.dolu'); const ofs = dolu ? (dolu.style.strokeDashoffset || getComputedStyle(dolu).strokeDashoffset || '100') : '100'
+      // aynı görüntü için yeniden çizme: gözlemciler aynı değişikliği birkaç kez haber verir
+      const imza = [nav.hidden, grind, !!canli, sure, ofs, l.map((a) => a.dataset.tab + (a.getAttribute('aria-current') === 'page' ? '*' : '') + (a.querySelector('svg')?.innerHTML.length || 0)).join(',')].join('|')
+      if (imza === sonImza) return; sonImza = imza
       yer.hidden = nav.hidden
-      ciz(yer, <GlassButtonGroup aria-label="Ana menü" size="lg" className="cam-cubuk-dis">
-        <GlassButtonGroup size="lg" className="cam-cubuk-sekme bg-white dark:bg-[#1C1C22]">
-          {l.map((a) => { const aktif = a.getAttribute('aria-current') === 'page'; return (
-            <GlassButtonGroupItem key={a.dataset.tab} reveal={a.getAttribute('aria-label') || ''} className={aktif ? (canli ? 'cubuk-aktif' : '[--glass-open:1] cubuk-aktif') : ''} aria-current={aktif ? 'page' : undefined} onClick={() => a.click()}>
-              <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: a.querySelector('svg')?.outerHTML || '' }} />
-            </GlassButtonGroupItem>) })}
-        </GlassButtonGroup>
+      const secili = l.findIndex((a) => a.getAttribute('aria-current') === 'page')
+      // sekme gövdesi: kitin cam katmanı (GlassLayer) durağan çizilir (swell kapalı): dokunuşta şişme, çekilme ve ışık yok, o yüzden dokunuş başına
+      // onlarca kare yeniden çizim de yok. Basma tepkisi CSS'te (ikon küçülür), seçim hapı transform ile kayar.
+      ciz(yer, <div className="cam-cubuk-dis" role="navigation" aria-label="Ana menü">
+        <div data-glass-host="" className={'cam-cubuk-sekme inline-flex shrink-0 items-center rounded-full p-1 font-semibold whitespace-nowrap select-none bg-white dark:bg-[#1C1C22]' + (canli ? ' cubuk-dar' : '')}>
+          <GlassLayer material="tinted" swell={false} />
+          <span className="cubuk-secim" aria-hidden="true" hidden={secili < 0} style={{ '--i': Math.max(0, secili) } as CSSProperties} />
+          {l.map((a) => { const aktif = a.getAttribute('aria-current') === 'page'; const ad = a.getAttribute('aria-label') || ''; return (
+            <button type="button" key={a.dataset.tab} aria-label={ad} className={'cubuk-oge' + (aktif ? ' cubuk-aktif' : '')} aria-current={aktif ? 'page' : undefined} onClick={() => a.click()}>
+              <span className="cubuk-ik" dangerouslySetInnerHTML={{ __html: a.querySelector('svg')?.outerHTML || '' }} />
+              {canli ? null : <span className="cubuk-ad" aria-hidden="true">{ad}</span>}
+            </button>) })}
+        </div>
         {grind ? null : canli ? (
           <GlassButtonGroup size="lg" className="cam-cubuk-canli bg-white dark:bg-[#1C1C22]">
-            <GlassButtonGroupItem aria-label={'Antrenmana dön, ' + sure} onClick={() => git('#/antrenman')}>
+            <GlassButtonGroupItem aria-label={'Antrenmana dön, ' + sure} className="cubuk-canli-oge" onClick={() => git('#/antrenman')}>
               <svg className="cubuk-halka" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" className="iz" /><circle cx="18" cy="18" r="14" className="dolu" pathLength={100} strokeDasharray="100" strokeDashoffset={ofs} transform="rotate(-90 18 18)" /></svg>
               <span className="num cubuk-sure">{sure}</span>
             </GlassButtonGroupItem>
@@ -368,7 +380,7 @@ function cubukKur() {
         ) : (
           <GlassMenu>
             <GlassButtonGroup size="lg" className="bg-[#2541E8] text-white">
-              <GlassMenuTrigger asChild><GlassButtonGroupItem aria-label="Hızlı ekle" className="px-0">{svg('M12 5v14M5 12h14')}</GlassButtonGroupItem></GlassMenuTrigger>
+              <GlassMenuTrigger asChild><GlassButtonGroupItem aria-label="Hızlı ekle" className="px-0 cubuk-arti">{svg('M12 5v14M5 12h14')}</GlassButtonGroupItem></GlassMenuTrigger>
             </GlassButtonGroup>
             <GlassMenuContent side="top" align="end" className="cam-cubuk-menu">
               <GlassMenuItem onClick={() => git('#/antrenman')}>{svg('M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12')}Antrenmana başla</GlassMenuItem>
@@ -378,12 +390,14 @@ function cubukKur() {
             </GlassMenuContent>
           </GlassMenu>
         )}
-      </GlassButtonGroup>)
+      </div>)
     }
     ciz3()
     new MutationObserver(ciz3).observe(nav, { attributes: true, childList: true, subtree: true, attributeFilter: ['aria-current', 'hidden', 'class'] })
-    let sonCanli = ''
-    new MutationObserver(() => { const c = document.getElementById('canli'); const k = c ? (c.querySelector('.canli-sure')?.textContent || '') + '|' + (c.querySelector<SVGCircleElement>('.dolu')?.style.strokeDashoffset || '') : ''; if (k !== sonCanli) { sonCanli = k; ciz3() } }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style'] })
+    // antrenman süre gövdesi: bütün sayfanın stil değişikliklerini dinlemek yerine yalnız #canli izlenir; gelişi ve gidişi için gövdenin çocuk listesi
+    let izlenen: Element | null = null; const canliGoz = new MutationObserver(ciz3)
+    const canliBagla = () => { const c = document.getElementById('canli'); if (c !== izlenen) { canliGoz.disconnect(); izlenen = c; if (c) canliGoz.observe(c, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style'] }); ciz3() } }
+    canliBagla(); new MutationObserver(canliBagla).observe(document.body, { childList: true, subtree: true })
   })
 }
 
@@ -393,7 +407,8 @@ function tara(kok: ParentNode) {
   hepsi<HTMLElement>(kok, '.uc-kap').forEach(ucGiydir)
   hepsi<HTMLElement>(kok, '.ara-kap').forEach(araGiydir)
   hepsi<HTMLElement>(kok, '.od-seg[role="tablist"], .pr-seg[role="radiogroup"], [data-cam-seg]').forEach(segGiydir)
-  hepsi<HTMLSelectElement>(kok, 'select').forEach(secGiydir)
+  // form satırlarındaki küçük seçimler (.mini: doğum ayı, ülke) yerel kalır: yanındaki giriş kutularıyla aynı boy ve biçim, iPhone'da sistemin kendi seçicisi açılır
+  hepsi<HTMLSelectElement>(kok, 'select').filter((s) => !s.closest('.mini')).forEach(secGiydir)
   hepsi<HTMLInputElement>(kok, 'input[type="datetime-local"]').forEach(reelGiydir)
   hepsi<HTMLInputElement>(kok, 'input[type="time"][data-hat]').forEach(saatGiydir)
   hepsi<HTMLElement>(kok, '[data-cam-sayi]').forEach(sayiGiydir)

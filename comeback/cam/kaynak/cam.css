@@ -109,10 +109,30 @@
 @media (max-width:1023px){body.cubuk-2 #nav{visibility:hidden!important}body.cubuk-2 .canli{display:none!important}body.cubuk-2.canli-var .app:not(.tam){padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}}
 @media (min-width:1024px){.cam-cubuk{display:none!important}}
 .cam-cubuk svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.cam-cubuk-sekme{color:#5F5D57}
-.cam-cubuk-sekme .cubuk-aktif{color:#2541E8;font-weight:700}
+/* sekmeler sabit yerinde: ikon üstte, ad altta. Seçim kobalt renk + altında CSS ile kayan hap; sekme değişince camın boyu değişmez, cam yeniden çizilmez (Batu 10 Aralık: "alt çubuk çok yavaş") */
+.cam-cubuk-sekme{color:#5F5D57;position:relative;--w:64px}
+.cam-cubuk-dis{display:inline-flex;align-items:center;gap:8px}
+.cam-cubuk-sekme .cubuk-oge{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:var(--w);min-width:0;height:48px;padding:0;position:relative;z-index:1;border-radius:24px;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:color .2s ease}
+.cam-cubuk-sekme .cubuk-oge svg{transition:transform .14s cubic-bezier(.2,.7,.2,1)}
+.cam-cubuk-sekme .cubuk-oge:active svg{transform:scale(.88)}
+.cam-cubuk-sekme .cubuk-oge:focus-visible{box-shadow:0 0 0 2px #3291FF}
+.cam-cubuk-sekme .cubuk-ik{display:contents}
+/* cam çizilemezse (WebGL2 yok) gövde düz beyaz kalır: ince kenar ve gölgeyle ayrışsın; cam hazır olunca kit bunları kendisi kaldırır */
+.cam-cubuk-sekme:not([data-glass-ready]){box-shadow:0 10px 26px -12px rgba(22,22,26,.28),inset 0 0 0 1px rgba(22,22,26,.06)}
+.gece .cam-cubuk-sekme:not([data-glass-ready]){box-shadow:0 10px 26px -12px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.1)}
+.cam-cubuk-sekme .cubuk-ad{font-size:10.5px;font-weight:600;line-height:1;letter-spacing:-.005em}
+.cam-cubuk-sekme .cubuk-aktif{color:#2541E8}
+.cam-cubuk-sekme .cubuk-aktif .cubuk-ad{font-weight:700}
+.cam-cubuk-sekme .cubuk-secim{position:absolute;left:4px;top:4px;width:var(--w);height:48px;border-radius:24px;background:rgba(37,65,232,.1);pointer-events:none;transform:translateX(calc(var(--i,0) * var(--w)));transition:transform .34s cubic-bezier(.32,1.2,.5,1)}
+.cam-cubuk-sekme .cubuk-secim[hidden]{display:none}
+.cam-cubuk-sekme.cubuk-dar{--w:48px}
+@media (max-width:359px){.cam-cubuk-sekme{--w:56px}.cam-cubuk-sekme.cubuk-dar{--w:44px}.cam-cubuk-sekme .cubuk-ad{font-size:10px}}
+.cam-cubuk .cubuk-arti{width:48px;height:48px}
+.cam-cubuk .cubuk-canli-oge{height:48px}
 .gece .cam-cubuk-sekme{color:#9C9A94}
 .gece .cam-cubuk-sekme .cubuk-aktif{color:#8094FF}
+.gece .cam-cubuk-sekme .cubuk-secim{background:rgba(128,148,255,.16)}
+@media (prefers-reduced-motion:reduce){.cam-cubuk-sekme .cubuk-secim{transition:none}}
 .cam-cubuk-canli .cubuk-halka{width:24px;height:24px}
 .cubuk-halka circle{fill:none;stroke-width:4}
 .cubuk-halka .iz{stroke:rgba(46,75,255,.18)}
