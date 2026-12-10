@@ -549,6 +549,8 @@
   // kalori hedefi tuttu mu: hedefin %90–105'i (limon yalnız bu zafer anında)
   const hedefTamam = (k, hedef) => hedef > 0 && k >= hedef * 0.9 && k <= hedef * 1.05;
   function toplam(liste) {
+    // FatSecret gıdasının değerleri bu cihazda yoksa (yeni cihaz, çevrimdışı) günün kayıtlı toplamı kullanılır (gl[k].top; FatSecret yazılı izni, 11 Aralık)
+    if (liste.some((o) => o && o.fsBekle)) { const gl = S.gunluk || {}; const k = Object.keys(gl).find((x) => gl[x].ogun === liste); if (k && gl[k].top) return Object.assign({}, gl[k].top); }
     return liste.reduce((a, o) => ({ k: a.k + o.k, p: a.p + o.p, kh: a.kh + o.kh, y: a.y + o.y }), { k: 0, p: 0, kh: 0, y: 0 });
   }
   const yuzde = (a, b) => Math.max(0, Math.min(100, b ? Math.round((a / b) * 100) : 0));
@@ -4669,11 +4671,12 @@
     if (!S.profil) return ekranKarsilama();
     const bas = ust(geri('#/beslenme', 'Beslenmeye dön'), '<span class="alt">' + OGUN_AD[ogunTuru()] + ' · ' + saat() + '</span>') + '<h1 class="baslik">Öğün ekle<span class="nokta">.</span></h1>' + ekleSekme(yol);
     if (yol === 'ara') {
-      return bas + '<form data-form="ara" class="t" role="search"><label class="alan"><span>Yemek ya da ürün adı</span><input name="q" id="araQ" autocomplete="off" placeholder="ör. tavuk, ayran" style="font-size:24px" value="' + esc(aramaQ) + '"></label></form>' +
+      return bas + '<form data-form="ara" class="t" role="search"><label class="alan"><span>Yemek ya da ürün adı</span><input name="q" id="araQ" autocomplete="off" placeholder="' + (fsOnde() ? 'ör. chicken breast, greek yogurt' : 'ör. tavuk, ayran') + '" style="font-size:24px" value="' + esc(aramaQ) + '"></label></form>' +
         yemKatHaplar() +
+        (fsOnde() ? '<div id="fsSonuc">' + fsListe() + '</div>' : '') +
         '<div class="t" style="padding:4px 16px"><div class="liste" id="yerelListe">' + yerelListe(aramaQ) + '</div></div>' +
         '<div id="markaSonuc">' + markaListe() + '</div>' +
-        '<div id="fsSonuc">' + fsListe() + '</div>' +
+        (fsOnde() ? '' : '<div id="fsSonuc">' + fsListe() + '</div>') +
         '<p class="not">Liste değerleri 100 g başına ve yaklaşıktır. Temel besinlerin bir kısmı USDA besin veritabanından (SR28), marka ürünleri Open Food Facts açık veritabanından gelir; her ürün kayıtlı olmayabilir.</p>';
     }
     if (yol === 'barkod') { location.replace('#/ekle/foto'); return ''; }
@@ -4712,21 +4715,26 @@
   const yAra = (y) => yemAra[y.ad] || (yemAra[y.ad] = ' ' + normal(y.ad + ' ' + (y.es || '') + ' ' + (y.marka || '')).replace(/\s+/g, ' ') + ' ');
   // son 10 günde yediklerin: ada göre tekil, en yeni önce
   /* --- FatSecret (ABD besin veritabanı) ---
-     Kullanım koşulu: FatSecret içeriği (ad, değerler) en çok 24 saat tutulur; kalıcı yalnız kimlikler.
-     Öğün kaydında kalıcı alanlar: fs { fid, sid, miktar }, g, ogun, saat. Ad ve değerler nesneye sayılamayan
-     (non-enumerable) alan olarak konur: ekranda ve toplamda okunur, JSON'a (yerel kayıt, sunucu) hiç yazılmaz.
+     Kullanım koşulu (FatSecret'in yazılı yanıtı, 11 Aralık): sunucuda ham değerler en çok 24 saat; kimlikler ve gün toplamları süresiz;
+     kullanıcının cihazında ham veri süresiz. Bu yüzden: öğün kaydında (hesapla eşitlenen S) yalnız fs { fid, sid, miktar }, g, ogun, saat;
+     ad ve değerler yalnız cihaz önbelleğinde (comeback:fs, süresiz, en çok FS_ENCOK gıda) ve nesneye sayılamayan (non-enumerable) alan olarak
+     konur, JSON'a hiç yazılmaz. FatSecret gıdası olan günlerde gün toplamı gl[k].top olarak kayda yazılır (hoca paneli, başka cihaz).
      Bu veri yapay zekâ koçuna ve önerilere verilmez (fsHaric). Ayrıntı: claude/comeback-fatsecret-politika.md */
-  const FS_KEY = 'comeback:fs'; const FS_SURE = 24 * 3600e3;
+  const FS_KEY = 'comeback:fs'; const FS_ENCOK = 1500;
   // Atıf: fatsecret'in kendi rozeti, kendi sunucusundan ve değiştirilmeden (platform.fatsecret.com/attribution). Görsel yüklenmezse alt yazı görünür.
   const FS_ROZET = 'https://platform.fatsecret.com/api/static/images/powered_by_fatsecret_horizontal_';
   const FS_ATIF = '<a class="fs-atif" href="https://platform.fatsecret.com" target="_blank" rel="noopener" aria-label="Powered by fatsecret Platform API"><img class="gu" alt="Nutrition information provided by fatsecret Platform API" src="' + FS_ROZET + 'brand.svg" height="18" loading="lazy"><img class="ge" alt="Nutrition information provided by fatsecret Platform API" src="' + FS_ROZET + 'white.png" srcset="' + FS_ROZET + 'white@2x.png 2x" height="18" loading="lazy"></a>';
   let fsAcik = null, fsSonuc = null, fsOn = null; const fsBekleyen = {};
   const fsHaric = (l) => (l || []).filter((o) => !o.fs);
+  // ABD'yi seçen kullanıcıda FatSecret sonuçları aramada en üstte ve yazarken kendiliğinden gelir; diğerlerinde bizim tablomuz önde, FatSecret arayınca altta
+  const fsOnde = () => benUlke() === 'US' && !!hesap;
+  let fsZaman = null;
   function fsOnbellek() { if (fsOn) return fsOn; try { fsOn = JSON.parse(localStorage.getItem(FS_KEY) || '{}') || {}; } catch (e) { fsOn = {}; } return fsOn; }
-  function fsOnYaz() { const c = fsOnbellek(); const sinir = Date.now() - FS_SURE; Object.keys(c).forEach((k) => { if (!c[k] || !(c[k].t > sinir)) delete c[k]; }); try { localStorage.setItem(FS_KEY, JSON.stringify(c)); } catch (e) { /* depolama kapalı */ } }
-  const fsTaze = (fid) => { const x = fsOnbellek()[fid]; return x && Date.now() - x.t < FS_SURE ? x.g : null; };
+  function fsOnYaz() { const c = fsOnbellek(); const l = Object.keys(c).filter((k) => c[k] && c[k].g); Object.keys(c).forEach((k) => { if (!c[k] || !c[k].g) delete c[k]; });
+    if (l.length > FS_ENCOK) l.sort((a, b) => c[a].t - c[b].t).slice(0, l.length - FS_ENCOK).forEach((k) => { delete c[k]; }); try { localStorage.setItem(FS_KEY, JSON.stringify(c)); } catch (e) { /* depolama kapalı */ } }
+  const fsTaze = (fid) => { const x = fsOnbellek()[fid]; return x && x.g ? x.g : null; };
   function fsKoy(gida) { if (gida && gida.fid) fsOnbellek()[gida.fid] = { t: Date.now(), g: gida }; }
-  // kayıttaki FatSecret gıdasına ad ve değerleri önbellekten giydirir; önbellekte yoksa ya da 24 saati geçtiyse yeniden ister
+  // kayıttaki FatSecret gıdasına ad ve değerleri cihaz önbelleğinden giydirir; önbellekte yoksa yeniden ister
   function fsDoldur(o) {
     const g = fsTaze(o.fs.fid); const p = g && g.porsiyon.find((x) => x.sid === o.fs.sid); const m = +o.fs.miktar || 0;
     const v = p ? { ad: g.ad + (g.marka ? ' · ' + g.marka : ''), k: p.k * m, p: p.p * m, kh: p.kh * m, y: p.y * m, fsBekle: false } : { ad: 'ABD veritabanı ürünü', k: 0, p: 0, kh: 0, y: 0, fsBekle: true };
@@ -4734,8 +4742,16 @@
     if (!p) fsCek(o.fs.fid);
   }
   function fsBagla() {
-    const gl = S.gunluk || {};
-    Object.keys(gl).forEach((k) => (gl[k].ogun || []).forEach((o) => { if (o && o.fs && o.fs.fid && (!Object.prototype.hasOwnProperty.call(o, 'k') || o.fsBekle || !fsTaze(o.fs.fid))) fsDoldur(o); }));
+    const gl = S.gunluk || {}; let degisti = false;
+    Object.keys(gl).forEach((k) => { const l = gl[k].ogun || []; let fsVar = false, bekle = false;
+      l.forEach((o) => { if (!o || !o.fs || !o.fs.fid) return; fsVar = true; if (!Object.prototype.hasOwnProperty.call(o, 'k') || o.fsBekle || !fsTaze(o.fs.fid)) fsDoldur(o); if (o.fsBekle) bekle = true; });
+      // gün toplamı: yalnız FatSecret gıdası olan günlerde, bütün değerler eldeyken yazılır
+      if (!fsVar) { if (gl[k].top) { delete gl[k].top; degisti = true; } return; }
+      if (bekle) return;
+      const t = l.reduce((a, o) => ({ k: a.k + (+o.k || 0), p: a.p + (+o.p || 0), kh: a.kh + (+o.kh || 0), y: a.y + (+o.y || 0) }), { k: 0, p: 0, kh: 0, y: 0 });
+      const top = { k: Math.round(t.k), p: Math.round(t.p * 10) / 10, kh: Math.round(t.kh * 10) / 10, y: Math.round(t.y * 10) / 10 };
+      const e = gl[k].top; if (!e || e.k !== top.k || e.p !== top.p || e.kh !== top.kh || e.y !== top.y) { gl[k].top = top; degisti = true; } });
+    if (degisti) kaydet();
   }
   async function fsCek(fid) {
     if (!hesap || (fsBekleyen[fid] && Date.now() - fsBekleyen[fid] < 60000)) return; fsBekleyen[fid] = Date.now();
@@ -8311,6 +8327,7 @@
       document.getElementById('markaSonuc').innerHTML = '';
       // market ürünleri ayrıca düğmeyle aranmaz: yazmayı bırakınca kendiliğinden gelir
       clearTimeout(markaZaman); if (aramaQ.trim().length >= 3) markaZaman = setTimeout(() => markaAra(aramaQ), 650);
+      clearTimeout(fsZaman); if (fsOnde() && aramaQ.trim().length >= 3) fsZaman = setTimeout(() => fsAra(aramaQ), 650);
       return;
     }
     if (el.dataset && el.dataset.in === 'foto-not') { fotoNot = el.value; return; }

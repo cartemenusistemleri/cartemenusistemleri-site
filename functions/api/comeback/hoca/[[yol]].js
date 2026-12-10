@@ -49,7 +49,8 @@ function ogrenciOzet(jsonMetin) {
   const gunler = Object.keys(gunluk).sort();
   const son14 = gunler.filter((k) => k >= new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10));
   const antr = gunler.filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k) && gunluk[k] && gunluk[k].antrenman).map((k) => { const a = gunluk[k].antrenman; return { tarih: k, ad: yazi(a.ad, 80), set: say(a.set, 999), dk: say(a.dk, 1440), hacim: say(a.hacim, 1e7) }; });
-  const kcal = son14.map((k) => (gunluk[k].ogun || []).reduce((a, o) => a + (Number(o.k) || 0), 0)).filter((x) => x > 0);
+  // FatSecret gıdası olan günlerde tek tek değer kayıtta yok; gün toplamı (top) kayıtlı (FatSecret yazılı izni, 11 Aralık)
+  const kcal = son14.map((k) => (gunluk[k].top && Number(gunluk[k].top.k) > 0 ? Number(gunluk[k].top.k) : (gunluk[k].ogun || []).reduce((a, o) => a + (Number(o.k) || 0), 0))).filter((x) => x > 0 && x < 20000);
   const kilo = (Array.isArray(S.kilo) ? S.kilo.slice(-10) : []).map((x) => ({ tarih: yazi(x && x.tarih, 10), kg: say(x && x.kg, 400) }));
   return {
     profil: { ad: yazi(p.ad, 30), cinsiyet: p.cinsiyet === 'k' ? 'k' : 'e', yas: say(p.yas, 120), boy: say(p.boy, 260), hedef: yazi(p.hedef, 12), deneyim: yazi(p.deneyim, 12), gun: Math.min(7, Math.round(say(p.gun, 7))), ortam: yazi(p.ortam, 12), spor: yazi(p.spor, 16), sakatlik: (Array.isArray(p.sakatlik) ? p.sakatlik : []).slice(0, 10).map((x) => yazi(x, 20)) },
