@@ -4,6 +4,33 @@
 
   const D = window.CB_DATA;
   const K = window.CB_KUTUPHANE, M = window.CB_MOTOR;
+  /* mağaza uygulaması (14 Aralık, Apple incelemesi): tarayıcıya özgü üç şey telefonun kendisine bağlanır.
+     1) Paylaşım: navigator.share telefonun paylaşım penceresini açar (Capacitor Share); görseller önce önbelleğe yazılır (Filesystem).
+     2) Yeni sekmede açılan uygulama sayfaları (gizlilik, koşullar) aynı pencerede açılır; pakette olmayan sayfalar ve dış adresler tarayıcıda.
+     3) Satın alma bağlanana kadar Premium'a bağlı süsler herkese açık, "Premium" sözü görünmez (prSatisYok). */
+  const CAP = window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform() ? window.Capacitor : null;
+  const prSatisYok = () => !!CAP;
+  if (CAP && CAP.Plugins && CAP.Plugins.Share) {
+    const P = CAP.Plugins;
+    const b64 = (blob) => new Promise((ok, red) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = red; r.readAsDataURL(blob); });
+    const paylas = async (d) => {
+      d = d || {}; const o = {}; if (d.title) o.title = String(d.title); if (d.text) o.text = String(d.text); if (d.url) o.url = String(d.url);
+      if (d.files && d.files.length && P.Filesystem) { o.files = []; for (const f of d.files) { const ad = String(f.name || 'comeback.png').replace(/[^A-Za-z0-9._-]/g, '_'); const w = await P.Filesystem.writeFile({ path: ad, data: await b64(f), directory: 'CACHE' }); o.files.push(w.uri); } }
+      try { await P.Share.share(o); } catch (e) { const m = String((e && (e.message || e.code)) || e); if (/cancel/i.test(m)) { const x = new Error('Vazgeçildi'); x.name = 'AbortError'; throw x; } throw e; }
+    };
+    try { Object.defineProperty(navigator, 'share', { value: paylas, configurable: true }); Object.defineProperty(navigator, 'canShare', { value: (d) => !(d && d.files && d.files.length && !P.Filesystem), configurable: true }); } catch (e) { /* yok */ }
+  }
+  if (CAP) document.addEventListener('click', (e) => {
+    const a = e.target && e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented) return;
+    let u; try { u = new URL(a.getAttribute('href'), location.href); } catch (er) { return; }
+    if (u.origin === location.origin) {
+      if (a.target !== '_blank') return;
+      e.preventDefault();
+      // pakette olmayan web sayfaları (hesap silme, aktarım) sitede açılır
+      if (/\/(hesap-sil|aktar|basla)\.html$/.test(u.pathname)) { window.open((window.CB_WEB || 'https://cartemenusistemleri.com.tr') + u.pathname + u.search + u.hash, '_blank'); return; }
+      location.href = u.href; return;
+    }
+  }, true);
   // Hareket kütüphanesi: eski kayıtlardaki hareketler (D.HAREKET) korunur, yenileri kütüphaneden gelir
   Object.keys(K.HAREKET).forEach((id) => {
     const h = K.HAREKET[id];
@@ -2180,7 +2207,7 @@
   const nkHafta = (k) => tarihKey(haftaBasi(k + 'T12:00:00'));
   function nkSuHafta() { let h = 0; try { h = suHedef(); } catch (e) { return 0; } if (!(h > 0)) return 0; const w = {}; for (const k in S.gunluk) if ((S.gunluk[k].su || 0) >= h) { const b = nkHafta(k); w[b] = (w[b] || 0) + 1; } return Object.keys(w).filter((b) => w[b] >= 4).length; }
   function nkTkHafta() { const w = {}; for (const k in S.gunluk) { const t = S.gunluk[k].takviye; if (t && Object.keys(t).length) w[nkHafta(k)] = 1; } return Object.keys(w).length; }
-  function nkEsyaVar(kosul) { if (!kosul) return true; if (kosul === 'premium') return premiumMu(); if (kosul === 'su4') return nkSuHafta() >= 4; if (kosul === 'tk8') return nkTkHafta() >= 8; return false; }
+  function nkEsyaVar(kosul) { if (!kosul) return true; if (kosul === 'premium') return premiumMu() || prSatisYok(); if (kosul === 'su4') return nkSuHafta() >= 4; if (kosul === 'tk8') return nkTkHafta() >= 8; return false; }
   function nkEsyaSec(raf) { const e = (S.nokta && S.nokta.esya) || {}; const x = NK_ESYA[raf].find((q) => q[0] === e[raf]); return x && nkEsyaVar(x[2]) ? x[0] : NK_ESYA[raf][0][0]; }
   // Tanışma bir kez sorulur: kurulum bitince ya da antrenman bitince işaretlenir, Bugün'e ilk dönüşte alt sayfa açılır
   function nkTanisIste() { const n = S.nokta || {}; if (n.soruldu || n.acik != null) return; S.nkTanis = 1; }
@@ -2219,7 +2246,7 @@
       haftaKutu(false);
   }
   function nkKazanildi(kosul, rz) {
-    if (!kosul) return true; if (kosul === 'premium') return premiumMu();
+    if (!kosul) return true; if (kosul === 'premium') return premiumMu() || prSatisYok();
     if (kosul === 'grup') return !!((sos.gruplar && sos.gruplar.length) || sos.grupId || (S.nokta && S.nokta.grup));
     const r = (rz || rozetDurum()).find((x) => x.id === kosul); return !!(r && r.var);
   }
@@ -2246,11 +2273,11 @@
       '<div class="nk">' + nkSahne('studyo') +
       '<p class="nk-p">Hareketleri sana o gösterir. İstersen onu yetiştirirsin: antrenman yaptıkça seviyesi artar, kıyafet ve mekân kazanırsın; rengini ve adını sen seçersin.</p>' +
       '<div class="nk-iki"><button class="btn cerceve" data-act="nk-ac">Yetiştir</button><button class="btn cerceve" data-act="nk-hayir">Şimdilik değil</button></div></div>';
-    const rz = rozetDurum(), pr = premiumMu(), sv = nkSeviye(), hb = haftaBasi(), y = haftaYapilan(hb), h = haftaHedefi(hb);
+    const rz = rozetDurum(), pr = premiumMu() || prSatisYok(), sv = nkSeviye(), hb = haftaBasi(), y = haftaYapilan(hb), h = haftaHedefi(hb);
     const kilit = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
     const dolap = NK_KIY.map((k) => { const var_ = nkKazanildi(k[2], rz), sec = (n.kiy || 'o03') === k[0];
       return '<button class="nk-tile" data-act="nk-kiy" data-k="' + k[0] + '" aria-pressed="' + sec + '"' + (var_ ? '' : ' aria-disabled="true"') + '><img src="' + NK_YOL + 'g/' + k[0] + '.webp" alt="" loading="lazy" decoding="async">' +
-        '<b>' + esc(k[1]) + '</b><span class="ik">' + (var_ ? (k[2] === 'premium' ? 'Premium' : k[2] ? 'Kazanıldı' : 'Açık') : esc(NK_KOSUL[k[2]] || '')) + '</span>' + (var_ ? '' : '<i class="nk-kilit">' + kilit + '</i>') + '</button>'; }).join('');
+        '<b>' + esc(k[1]) + '</b><span class="ik">' + (var_ ? (k[2] === 'premium' ? (prSatisYok() ? 'Açık' : 'Premium') : k[2] ? 'Kazanıldı' : 'Açık') : esc(NK_KOSUL[k[2]] || '')) + '</span>' + (var_ ? '' : '<i class="nk-kilit">' + kilit + '</i>') + '</button>'; }).join('');
     const ten = NK_TEN.map((t, i) => { const ac = i < 3 || pr; return '<button class="nk-renk" data-act="nk-ten" data-t="' + t[0] + '" style="background:' + t[1] + '" aria-label="' + NK_AD[t[0]] + (ac ? '' : ', Premium') + '" aria-pressed="' + ((n.ten || 'kobalt') === t[0]) + '"' + (ac ? '' : ' aria-disabled="true"') + '></button>'; }).join('');
     const kr = NK_KRENK.map((t, i) => { const ac = i < 3 || pr; return '<button class="nk-renk" data-act="nk-krenk" data-t="' + t + '" style="background:#' + NK_HEX[t].toString(16).padStart(6, '0') + '" aria-label="' + NK_AD[t] + (ac ? '' : ', Premium') + '" aria-pressed="' + ((n.krenk || 'grafit') === t) + '"' + (ac ? '' : ' aria-disabled="true"') + '></button>'; }).join('');
     const mk = NK_MEKAN.map((m) => { const var_ = nkKazanildi(m[2], rz); return '<button class="nk-mk" data-act="nk-mekan" data-m="' + m[0] + '" aria-pressed="' + ((n.mekan || 'salon') === m[0]) + '"' + (var_ ? '' : ' aria-disabled="true"') + '><img src="' + NK_YOL + 'g/m_' + m[0] + '.webp" alt="" loading="lazy" decoding="async"><b>' + m[1] + '</b><span class="ik">' + (var_ ? (m[2] ? 'Kazanıldı' : 'Açık') : esc(NK_KOSUL[m[2]])) + '</span></button>'; }).join('');
@@ -2260,11 +2287,11 @@
       '<h2 class="nk-bas">Dolap<span class="nokta">.</span></h2><div class="nk-dolap">' + dolap + '</div>' +
       '<h2 class="nk-bas">Eşyalar<span class="nokta">.</span></h2>' + ['su', 'takviye'].map((raf) => '<span class="k nk-raf-ad">' + (raf === 'su' ? 'Su' : 'Takviye') + '</span><div class="nk-dolap nk-raf">' + NK_ESYA[raf].map((e) => { const var_ = nkEsyaVar(e[2]), sec = nkEsyaSec(raf) === e[0];
         return '<button class="nk-tile nk-esya" data-act="nk-esya" data-r="' + raf + '" data-e="' + e[0] + '" aria-pressed="' + sec + '"' + (var_ ? '' : ' aria-disabled="true"') + '><img src="' + NK_YOL + 'g/e_' + e[3] + '.webp" alt="" loading="lazy" decoding="async">' +
-          '<b>' + esc(e[1]) + '</b><span class="ik">' + (var_ ? (e[2] === 'premium' ? 'Premium' : e[2] ? 'Kazanıldı' : 'Açık') : esc(NK_KOSUL[e[2]] || '')) + '</span>' + (var_ ? '' : '<i class="nk-kilit">' + kilit + '</i>') + '</button>'; }).join('') + '</div>').join('') +
+          '<b>' + esc(e[1]) + '</b><span class="ik">' + (var_ ? (e[2] === 'premium' ? (prSatisYok() ? 'Açık' : 'Premium') : e[2] ? 'Kazanıldı' : 'Açık') : esc(NK_KOSUL[e[2]] || '')) + '</span>' + (var_ ? '' : '<i class="nk-kilit">' + kilit + '</i>') + '</button>'; }).join('') + '</div>').join('') +
       '<div class="t genis nk-blok"><button class="nk-anahtar" data-act="nk-anlar" aria-pressed="' + (n.anlar !== false) + '"><span>Nokta anları</span><i></i></button><span class="ik">Su, öğün ya da takviye yazınca Nokta da yapar: içer, yer, shaker’ını sallar. Altta birkaç saniye görünür.</span></div>' +
       '<h2 class="nk-bas">Renk<span class="nokta">.</span></h2><div class="t genis nk-blok"><span class="k">Nokta</span><div class="nk-renkler">' + ten + '</div>' +
         '<button class="nk-anahtar" data-act="nk-kafa" aria-pressed="' + (n.kafaKobalt !== false) + '"><span>Kafa kobalt kalsın</span><i></i></button>' +
-        '<span class="k">Kıyafet</span><div class="nk-renkler">' + kr + '</div><span class="ik">Açık takımlara uygulanır. İlk üç ton açık, hepsi Premium’da.</span></div>' +
+        '<span class="k">Kıyafet</span><div class="nk-renkler">' + kr + '</div><span class="ik">Açık takımlara uygulanır.' + (prSatisYok() ? '' : ' İlk üç ton açık, hepsi Premium’da.') + '</span></div>' +
       '<h2 class="nk-bas">Mekân<span class="nokta">.</span></h2><div class="nk-mekan">' + mk + '</div>' +
       '<h2 class="nk-bas">Adı<span class="nokta">.</span></h2><div class="t genis nk-blok"><label class="k" for="nk-ad">Ad</label><div class="nk-ad"><input id="nk-ad" maxlength="16" autocomplete="off" value="' + esc(n.ad || 'Nokta') + '"><button class="btn cerceve" data-act="nk-ad">Kaydet</button></div><span class="ik">2–16 harf.</span></div>' +
       '<button class="metin-btn kucuk-metin nk-kapat" data-act="nk-kapat">Yetiştirmeyi kapat</button><p class="ik nk-not">Kapatınca hiçbir şey silinmez; Nokta hareketleri yine gösterir.</p></div>';
@@ -2805,6 +2832,39 @@
   const HAT_VAR = { su: false, suAralik: 120, suBas: '09:00', suBit: '21:00', takviye: false, sabah: '08:30', ogle: '13:00', aksam: '20:00', antrenman: false, antrenmanSaat: '18:00' };
   const hatAyar = () => Object.assign({}, HAT_VAR, (S.ayar || {}).hat || {});
   const pushVar = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  /* mağaza uygulaması (14 Aralık): Web Push yok; hatırlatıcılar ve dinlenme bildirimi telefonun yerel bildirimiyle (Capacitor LocalNotifications).
+     Plan aynı (hatPlan), metinler sunucudakiyle aynı; hiçbir şey sunucuya gitmez. Kimlikler: 1000–1999 hatırlatıcı, 9001 dinlenme. */
+  const YB = () => (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) || null;
+  let ybIzinD = 'default';
+  const ybIzinCevir = (r) => (r && r.display === 'granted' ? 'granted' : r && r.display === 'denied' ? 'denied' : 'default');
+  if (YB()) { YB().checkPermissions().then((r) => { ybIzinD = ybIzinCevir(r); }).catch(() => {}); YB().addListener('localNotificationActionPerformed', (a) => { const u = String((a && a.notification && a.notification.extra && a.notification.extra.url) || ''); const h = u.indexOf('#') >= 0 ? u.slice(u.indexOf('#')) : '#/'; if (location.hash !== h) location.hash = h; }).catch(() => {}); }
+  const hatVar = () => !!YB() || pushVar();
+  const izinDurum = () => (YB() ? ybIzinD : ('Notification' in window ? Notification.permission : 'denied'));
+  async function izinIste() {
+    const L = YB(); if (!L) return 'Notification' in window ? Notification.requestPermission() : 'denied';
+    try { ybIzinD = ybIzinCevir(await L.requestPermissions()); } catch (e) { /* yok */ }
+    return ybIzinD;
+  }
+  async function ybHatKur(plan) {
+    const L = YB(); if (!L) return;
+    try { const p = await L.getPending(); const eski = ((p && p.notifications) || []).filter((n) => n.id >= 1000 && n.id < 2000).map((n) => ({ id: n.id })); if (eski.length) await L.cancel({ notifications: eski }); } catch (e) { /* yok */ }
+    if (!plan || izinDurum() !== 'granted') return;
+    const dk = (x) => { const m = /^(\d{1,2}):(\d{2})$/.exec(x || ''); return m ? +m[1] * 60 + +m[2] : null; };
+    const hm = (d) => String(Math.floor(d / 60)).padStart(2, '0') + ':' + String(d % 60).padStart(2, '0');
+    const gunluk = {}, tarihli = {}; const ekle = (o, k, x) => { (o[k] = o[k] || []).push(x); };
+    if (plan.su) { const b = dk(plan.su.bas), e = dk(plan.su.bit), ar = Math.max(30, Math.min(360, +plan.su.aralik || 120)); const hd = +plan.su.hedef > 0 ? (Math.round(+plan.su.hedef / 100) / 10).toFixed(1).replace('.', ',') : '';
+      if (b != null && e != null) for (let d = b; d <= e; d += ar) ekle(gunluk, hm(d), { baslik: 'Su.', metin: 'Bir bardak iç.' + (hd ? ' Günlük hedef ' + hd + ' L.' : ''), url: '#/' }); }
+    (plan.takviye || []).forEach((t) => { const doz = String(t.doz || '').trim().slice(0, 24); const x = { baslik: String(t.ad || 'Takviye').slice(0, 40) + '.', metin: (doz ? doz + '. ' : '') + 'Bugünkü doz bekliyor.', url: '#/takviye' };
+      if (Array.isArray(t.gunler)) t.gunler.forEach((g) => ekle(tarihli, g + ' ' + t.saat, x)); else ekle(gunluk, t.saat, x); });
+    if (plan.antrenman) Object.keys(plan.antrenman.gunler || {}).forEach((g) => ekle(tarihli, g + ' ' + plan.antrenman.saat, { baslik: 'Bugün ' + String(plan.antrenman.gunler[g]).slice(0, 40) + '.', metin: 'Hazır olduğunda başla.', url: '#/antrenman' }));
+    const birles = (l) => (l.length === 1 ? l[0] : { baslik: l.slice(0, 3).map((x) => x.baslik).join(' '), metin: l.length === 2 ? 'İkisi de bekliyor.' : 'Hepsi bekliyor.', url: l[0].url });
+    const l = []; let id = 1000;
+    Object.keys(gunluk).sort().forEach((k) => { const b = birles(gunluk[k]); const m = /^(\d{1,2}):(\d{2})$/.exec(k); if (m) l.push({ id: id++, title: b.baslik, body: b.metin, extra: { url: b.url }, schedule: { on: { hour: +m[1], minute: +m[2] }, allowWhileIdle: true } }); });
+    const simdi = Date.now() + 60000;
+    Object.keys(tarihli).sort().forEach((k) => { const p = k.split(' '); const t = new Date(p[0] + 'T' + p[1] + ':00'); if (!(t.getTime() > simdi)) return; const b = birles(tarihli[k]); l.push({ id: id++, title: b.baslik, body: b.metin, extra: { url: b.url }, schedule: { at: t, allowWhileIdle: true } }); });
+    // iPhone en çok 64 bekleyen bildirim tutar; dinlenme bildirimine yer kalsın
+    if (l.length) await L.schedule({ notifications: l.slice(0, 60) });
+  }
   const iosTarayici = () => iosMu() && !(window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches);
   const saatEkle = (hhmm, dk) => { const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm || '18:00'); const t = ((+m[1] * 60 + +m[2] + dk) % 1440 + 1440) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
   function hatPlan() {
@@ -2832,10 +2892,16 @@
     return ab;
   }
   async function hatEsitle(zorla) {
+    if (YB()) {
+      if (!hesap || hesap.rol === 'demo') return;
+      try { const plan = hatAcikMi() ? hatPlan() : null; const imza = izinDurum() + JSON.stringify(plan); if (!zorla && imza === hatSon) return; await ybHatKur(plan); hatSon = imza; hatDurum = ''; }
+      catch (e) { hatDurum = 'Hatırlatıcılar kurulamadı. Telefonun ayarlarından COMEBACK. için bildirimlere izin ver.'; }
+      return;
+    }
     if (!pushVar() || !hesap || hesap.rol === 'demo') return;
     try {
       if (!hatAcikMi()) { const ab = await hatAbonelik(false); if (ab) { await fetch('/api/comeback/hatirlat/cik', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ uc: ab.endpoint }) }); await ab.unsubscribe(); } hatSon = ''; return; }
-      if (Notification.permission !== 'granted') return;
+      if (izinDurum() !== 'granted') return;
       const plan = hatPlan(); const ab = await hatAbonelik(true); const imza = ab.endpoint + JSON.stringify(plan);
       if (!zorla && imza === hatSon) return;
       const r = await fetch('/api/comeback/hatirlat/abone', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ abonelik: ab.toJSON(), plan }) });
@@ -2847,9 +2913,9 @@
   const hatSaat = (alan, deger, etiket) => '<label class="mini hat-saat"><span>' + etiket + '</span><input type="time" data-hat="' + alan + '" value="' + esc(deger) + '" step="300"></label>';
   function hatirlatKutu() {
     const a = hatAyar();
-    if (!pushVar()) return '<div class="t genis" style="gap:6px"><span class="k">Hatırlatıcılar</span><span class="ik">' + (iosMu() ? 'iPhone’da hatırlatıcılar için COMEBACK.’ı ana ekrana ekle (Paylaş → Ana Ekrana Ekle), sonra oradan aç.' : 'Bu tarayıcı bildirimleri desteklemiyor.') + '</span></div>';
+    if (!hatVar()) return '<div class="t genis" style="gap:6px"><span class="k">Hatırlatıcılar</span><span class="ik">' + (iosMu() ? 'iPhone’da hatırlatıcılar için COMEBACK.’ı ana ekrana ekle (Paylaş → Ana Ekrana Ekle), sonra oradan aç.' : 'Bu tarayıcı bildirimleri desteklemiyor.') + '</span></div>';
     if (!hesap || hesap.rol === 'demo') return '<div class="t genis" style="gap:6px"><span class="k">Hatırlatıcılar</span><span class="ik">Hatırlatıcılar için hesabınla giriş yap.</span></div>';
-    const izinYok = Notification.permission === 'denied';
+    const izinYok = izinDurum() === 'denied';
     return '<div class="t genis hat-kutu" style="gap:0"><span class="k" style="padding-bottom:4px">Hatırlatıcılar</span>' +
       '<span class="ik" style="padding-bottom:8px">İstediğini aç, istediğin an kapat. Uygulama kapalıyken de gelir.</span>' +
       (izinYok ? '<span class="hata" style="padding:8px 0">Bildirim izni kapalı. Telefonun ayarlarından COMEBACK. için bildirimlere izin ver.</span>' : '') +
@@ -2859,17 +2925,17 @@
       (a.takviye ? '<div class="hat-ayar"><div class="hat-saatler">' + hatSaat('sabah', a.sabah, 'Sabah') + hatSaat('ogle', a.ogle, 'Öğle') + hatSaat('aksam', a.aksam, 'Akşam') + '</div><span class="ik">Antrenman öncesi olanlar antrenmandan 30 dk önce, sonrası olanlar 1,5 saat sonra gelir.</span>' + ((S.takviye || []).length ? '' : '<a class="metin-btn" href="#/takviye" style="color:var(--kobalt-yazi);padding:6px 0">Takviyelerimi ekle →</a>') + '</div>' : '') +
       hatSatir('antrenman', 'Antrenman', 'Yalnızca planladığın günlerde.') +
       (a.antrenman ? '<div class="hat-ayar"><div class="hat-saatler">' + hatSaat('antrenmanSaat', a.antrenmanSaat, 'Saat') + '</div></div>' : '') +
-      (hatAcikMi() && Notification.permission === 'granted' ? '<button class="metin-btn" data-act="hat-dene" style="color:var(--kobalt-yazi);padding:12px 0 2px;text-align:left">Deneme bildirimi gönder</button>' : '') +
+      (hatAcikMi() && izinDurum() === 'granted' ? '<button class="metin-btn" data-act="hat-dene" style="color:var(--kobalt-yazi);padding:12px 0 2px;text-align:left">Deneme bildirimi gönder</button>' : '') +
       (hatDurum ? '<span class="ik" style="padding-top:6px">' + esc(hatDurum) + '</span>' : '') + '</div>';
   }
   // takviye hatırlatıcısı: takviye kutusunun başlığındaki "Hatırlat" düğmesi cam açılır pencerede açılır (cam yoksa Ayarlar › Hatırlatıcılar'a gider)
   function tkHatPop() {
     const a = hatAyar(); const acik = !!a.takviye; let ic;
-    if (!pushVar()) ic = '<b>Takviye hatırlatıcısı</b><span class="ik">' + (iosMu() ? 'iPhone’da hatırlatıcılar için COMEBACK.’ı ana ekrana ekle (Paylaş → Ana Ekrana Ekle), sonra oradan aç.' : 'Bu tarayıcı bildirimleri desteklemiyor.') + '</span>';
+    if (!hatVar()) ic = '<b>Takviye hatırlatıcısı</b><span class="ik">' + (iosMu() ? 'iPhone’da hatırlatıcılar için COMEBACK.’ı ana ekrana ekle (Paylaş → Ana Ekrana Ekle), sonra oradan aç.' : 'Bu tarayıcı bildirimleri desteklemiyor.') + '</span>';
     else if (!hesap || hesap.rol === 'demo') ic = '<b>Takviye hatırlatıcısı</b><span class="ik">Hatırlatıcılar için hesabınla giriş yap.</span>';
     else ic = '<button class="ayar-satir tk-pop-ac" data-act="tk-hat" aria-pressed="' + acik + '"><span class="yigin" style="min-width:0"><b>Takviye hatırlatıcısı</b><span class="ik">Seçtiğin saatte gelir, uygulama kapalıyken de.</span></span><span class="anahtar" aria-hidden="true"><i></i></span></button>' +
       '<div class="hat-saatler"' + (acik ? '' : ' hidden') + '>' + hatSaat('sabah', a.sabah, 'Sabah') + hatSaat('ogle', a.ogle, 'Öğle') + hatSaat('aksam', a.aksam, 'Akşam') + '</div>' +
-      (Notification.permission === 'denied' ? '<span class="hata">Bildirim izni kapalı. Telefonun ayarlarından COMEBACK. için bildirimlere izin ver.</span>' : '');
+      (izinDurum() === 'denied' ? '<span class="hata">Bildirim izni kapalı. Telefonun ayarlarından COMEBACK. için bildirimlere izin ver.</span>' : '');
     return '<a class="metin-btn kucuk-metin tk-hat-tus" href="#/ayar/hatirlat" data-cam-pop="tkHatPop">Hatırlat</a><template id="tkHatPop">' + ic + '</template>';
   }
   const TAKVIYE_ZAMAN = [['sabah', 'Sabah'], ['ogle', 'Öğle'], ['aksam', 'Akşam'], ['once', 'Antrenman öncesi'], ['sonra', 'Antrenman sonrası']];
@@ -4315,12 +4381,18 @@
     } catch (e) { /* ses yok */ }
   }
   // uygulama arka plandayken dinlenme bitince bildirim (izin verildiyse)
-  const bildirimVar = () => 'Notification' in window && 'serviceWorker' in navigator;
+  const bildirimVar = () => !!YB() || ('Notification' in window && 'serviceWorker' in navigator);
   // uygulama arka plandayken dinlenme bitince tek bildirim; uygulama açıkken asla (servis çalışanı süreyi tutar, geri dönünce iptal)
-  const dinBildirimAcik = () => bildirimVar() && Notification.permission === 'granted' && (S.ayar || {}).dinBildirim !== false;
+  const dinBildirimAcik = () => bildirimVar() && izinDurum() === 'granted' && (S.ayar || {}).dinBildirim !== false;
   // bildirimde "Sırada …": sıradaki bitmemiş hareketin adı; bulunamazsa boş (bildirim "Bir set daha." der)
   function dinSirada() { try { const s = S.seans; if (!s) return ''; const hl = seansHareket(s); const ks = seansAnahtar({ hareketler: hl }); const h = hl[odakAdimNo(s, hl, ks)]; return h ? ((D.HAREKET[h.id] || {}).ad || '') : ''; } catch (e) { return ''; } }
   function dinArkaPlan() {
+    const L = YB();
+    if (L) { // mağaza uygulaması: yerel bildirim, uygulamaya dönünce iptal
+      if (document.visibilityState === 'hidden' && dinlenme && dinlenme.bitis > Date.now() + 1500 && dinBildirimAcik()) { const sr = dinSirada(); L.schedule({ notifications: [{ id: 9001, title: 'Dinlenme bitti.', body: sr ? 'Sırada ' + String(sr).slice(0, 60) + '.' : 'Bir set daha.', extra: { url: '#/antrenman' }, schedule: { at: new Date(dinlenme.bitis), allowWhileIdle: true } }] }).catch(() => {}); }
+      else L.cancel({ notifications: [{ id: 9001 }] }).catch(() => {});
+      return;
+    }
     const sw = navigator.serviceWorker && navigator.serviceWorker.controller; if (!sw) return;
     if (document.visibilityState === 'hidden' && dinlenme && dinlenme.bitis > Date.now() + 1500 && dinBildirimAcik()) sw.postMessage({ tur: 'dinlenme', bitis: dinlenme.bitis, sirada: dinSirada() });
     else sw.postMessage({ tur: 'dinlenme-iptal' });
@@ -4380,6 +4452,7 @@
     if (document.documentElement.getAttribute('data-simge') !== simgeAyar()) document.documentElement.setAttribute('data-simge', simgeAyar());
   }
   function simgeSecici() {
+    if (CAP) return '';
     const s = simgeAyar();
     return '<div class="t genis" style="gap:10px"><span class="k">Uygulama simgesi</span>' +
       '<div class="simge-sec" role="radiogroup" aria-label="Uygulama simgesi">' +
@@ -6170,7 +6243,7 @@
       mSatir('#/ayar/gorunum', 'gorunum', 'Görünüm', 'Tema, uygulama simgesi, animasyonlar'),
       mSatir('#/ayar/hatirlat', 'zil', 'Hatırlatıcılar', 'Su, takviye, antrenman'),
       mSatir('#/nokta', 'nokta', 'Nokta', nkAcikMi() ? 'Seviye ' + nkSeviye() + ' · dolap, renk, mekân' : 'Yetiştir: kıyafet, renk, mekân'),
-      premiumMu() ? mSatir('#/premium', 'yildiz', 'Premium', 'Hediye üyelik · ' + premiumAlt()) : '',
+      premiumMu() && !prSatisYok() ? mSatir('#/premium', 'yildiz', 'Premium', 'Hediye üyelik · ' + premiumAlt()) : '',
       sgGorunur() ? mSatir('#/saglik', 'hedef', 'Sağlık uygulamaları', sgBagli() ? sgAd() + ' bağlı · adım, koşu, kilo' : 'Apple Sağlık, Health Connect: adım, koşu, kilo') : '',
       mSatir('#/ayar/hesap', 'veri', 'Hesap ve veriler', hesap ? esc(hesap.eposta) : 'Cihazı sıfırla')
     ]);
@@ -6757,7 +6830,7 @@
     else if (parca[0] === 'gecmis') { html = ekranGecmis(parca[1]); sekme = 'ilerleme'; }
     else if (parca[0] === 'bgecmis') { html = ekranBesGecmis(parca[1]); sekme = 'beslenme'; }
     else if (parca[0] === 'kisi' && parca[1]) { if (parca[2] === 'onizle' && sonRota !== parca.join('/')) delete kisiOnbellek[decodeURIComponent(parca[1])]; html = ekranKisi(decodeURIComponent(parca[1]), parca[2] === 'onizle'); sekme = 'profil'; }
-    else if (parca[0] === 'premium') html = ekranPremium();
+    else if (parca[0] === 'premium') { if (prSatisYok()) { location.replace('#/'); return; } html = ekranPremium(); }
     else if (parca[0] === 'nokta') { html = ekranNokta(); sekme = 'profil'; }
     else if (parca[0] === 'koc') { html = ekranKoc(); sekme = 'bugun'; }
     else if (parca[0] === 'hoca-ol') { if (sonRota !== 'hoca-ol') { hb.veri = null; hb.yeniden = false; } html = ekranHocaOl(); sekme = 'profil'; }
@@ -7220,8 +7293,8 @@
       S.ayar = S.ayar || {};
       if (dinBildirimAcik()) { S.ayar.dinBildirim = false; kaydet(true); anahtarCevir(el, false); return; }
       S.ayar.dinBildirim = true; kaydet(true);
-      if (Notification.permission === 'granted') { anahtarCevir(el, true); return; }
-      Notification.requestPermission().then((d) => { anahtarCevir(el, d === 'granted'); toast(d === 'granted' ? 'Dinlenme bitince bildirim gelecek.' : 'Bildirim izni verilmedi. Telefonun ayarlarından açabilirsin.'); });
+      if (izinDurum() === 'granted') { anahtarCevir(el, true); return; }
+      izinIste().then((d) => { anahtarCevir(el, d === 'granted'); toast(d === 'granted' ? 'Dinlenme bitince bildirim gelecek.' : 'Bildirim izni verilmedi. Telefonun ayarlarından açabilirsin.'); });
     },
     'ekran-acik'(el) { S.ayar = S.ayar || {}; S.ayar.ekranAcik = !ekranAcikAyar(); kaydet(true); ekranKilit(); anahtarCevir(el, S.ayar.ekranAcik); },
     'takip-sec'(el) { S.ayar = S.ayar || {}; if (el.dataset.deger) S.ayar.takip = el.dataset.deger; else delete S.ayar.takip; kaydet(true); const sY = window.scrollY; render(); window.scrollTo(0, sY); },
@@ -7408,6 +7481,7 @@
       // bu cihazın bildirim aboneliği bu hesapla birlikte kapanır: sonraki kullanıcıya eski hatırlatmalar gelmesin
       try { if ('serviceWorker' in navigator && 'PushManager' in window) { const rg = await navigator.serviceWorker.getRegistration(); const ab = rg && await rg.pushManager.getSubscription(); if (ab) { await fetch('/api/comeback/hatirlat/cik', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ uc: ab.endpoint }) }).catch(() => {}); await ab.unsubscribe().catch(() => {}); } } } catch (e) { /* yine de çık */ }
       try { hatSon = ''; } catch (e) { /* yok */ }
+      try { if (YB()) await ybHatKur(null); } catch (e) { /* yok */ }
       try { await istek('cikis', 'POST', {}); } catch (e) { /* yine de çık */ }
       hesap = null; S = bos(); try { localStorage.removeItem(ANAHTAR); localStorage.removeItem('cb-sira-ozet'); localStorage.removeItem(GKEY); G = null; localStorage.removeItem(FS_KEY); fsOn = null; } catch (e) { /* yok */ } sgKes();
       toast('Çıkış yapıldı.'); git('#/');
@@ -7500,7 +7574,7 @@
     },
     async 'tk-hat'(el) {
       S.ayar = S.ayar || {}; const a = hatAyar(); const ac = !a.takviye;
-      if (ac && Notification.permission !== 'granted') { const d = await Notification.requestPermission(); if (d !== 'granted') { toast('Bildirim izni verilmedi. Ayarlardan açabilirsin.'); return; } }
+      if (ac && izinDurum() !== 'granted') { const d = await izinIste(); if (d !== 'granted') { toast('Bildirim izni verilmedi. Ayarlardan açabilirsin.'); return; } }
       a.takviye = ac; S.ayar.hat = a; kaydet(true);
       el.setAttribute('aria-pressed', String(ac)); const sa = el.parentElement && el.parentElement.querySelector('.hat-saatler'); if (sa) sa.hidden = !ac;
       await hatEsitle(true);
@@ -7553,16 +7627,18 @@
     },
     'hp-gec'() { S.ayar = S.ayar || {}; S.ayar.hpGec = tarihKey(planHaftasi()); kaydet(); const sY = window.scrollY; render(); window.scrollTo(0, sY); },
     'ses-seviye'(el) { S.ayar = S.ayar || {}; S.ayar.sesSeviye = el.dataset.deger; kaydet(true); sesHazirla(); bip(); const sY = window.scrollY; render(); window.scrollTo(0, sY); },
-    'bildirim-izin'() { if (!bildirimVar()) return; Notification.requestPermission().then((d) => { toast(d === 'granted' ? 'Bildirimler açık.' : 'Bildirim izni verilmedi.'); S.ayar = S.ayar || {}; S.ayar.bildirimSoruldu = 1; kaydet(); const sY = window.scrollY; render(); window.scrollTo(0, sY); }); },
+    'bildirim-izin'() { if (!bildirimVar()) return; izinIste().then((d) => { toast(d === 'granted' ? 'Bildirimler açık.' : 'Bildirim izni verilmedi.'); S.ayar = S.ayar || {}; S.ayar.bildirimSoruldu = 1; kaydet(); const sY = window.scrollY; render(); window.scrollTo(0, sY); }); },
     async 'hat-ac'(el) {
       const tur = el.dataset.tur; S.ayar = S.ayar || {}; const a = hatAyar(); const ac = !a[tur];
-      if (ac && Notification.permission !== 'granted') { const d = await Notification.requestPermission(); if (d !== 'granted') { toast('Bildirim izni verilmedi. Ayarlardan açabilirsin.'); const sY = window.scrollY; render(); window.scrollTo(0, sY); return; } }
+      if (ac && izinDurum() !== 'granted') { const d = await izinIste(); if (d !== 'granted') { toast('Bildirim izni verilmedi. Ayarlardan açabilirsin.'); const sY = window.scrollY; render(); window.scrollTo(0, sY); return; } }
       a[tur] = ac; S.ayar.hat = a; kaydet(true); const sY = window.scrollY; render(); window.scrollTo(0, sY);
       await hatEsitle(true); if (hatDurum) { const y = window.scrollY; render(); window.scrollTo(0, y); }
       toast(({ su: 'Su', takviye: 'Takviye', antrenman: 'Antrenman' })[tur] + ' hatırlatıcısı ' + (ac ? 'açık.' : 'kapalı.'));
     },
     'hat-aralik'(el) { S.ayar = S.ayar || {}; const a = hatAyar(); a.suAralik = +el.dataset.deger; S.ayar.hat = a; kaydet(true); const sY = window.scrollY; render(); window.scrollTo(0, sY); hatEsitle(true); },
     async 'hat-dene'() {
+      const L = YB();
+      if (L) { if (izinDurum() !== 'granted') { toast('Önce bildirimlere izin ver.'); return; } try { await L.schedule({ notifications: [{ id: 1999, title: 'Deneme.', body: 'Hatırlatıcılar bu telefonda çalışıyor.', schedule: { at: new Date(Date.now() + 5000) } }] }); toast('Deneme bildirimi 5 saniye sonra gelir. Uygulamadan çıkarsan görürsün.'); } catch (e) { toast('Bildirim kurulamadı.'); } return; }
       try { const ab = await hatAbonelik(false); if (!ab) { await hatEsitle(true); } const ab2 = await hatAbonelik(false); if (!ab2) { toast('Önce bir hatırlatıcı aç.'); return; }
         const r = await fetch('/api/comeback/hatirlat/dene', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ uc: ab2.endpoint }) });
         toast(r.ok ? 'Deneme bildirimi gönderildi. Birkaç saniye içinde gelir.' : 'Bildirim gönderilemedi. Biraz sonra tekrar dene.');
