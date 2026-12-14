@@ -8,7 +8,7 @@
 <title>Make the COMEBACK.</title>
 <meta property="og:title" content="Make the COMEBACK.">
 <meta property="og:description" content="Bıraktığın yerden başla. Make the COMEBACK.">
-<meta property="og:image" content="https://cartemenusistemleri.com.tr/comeback-marka/img/og.jpg?v=1">
+<meta property="og:image" content="https://comebackglobal.com/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -22,9 +22,10 @@ a{color:#A9A69E;font-weight:600;font-size:15px}
 </style>
 </head>
 <body>
-<!-- Salon afişindeki ve davet mesajındaki bağlantı buraya gelir: kaynağı not eder, başvuru formuna geçer.
-     ?k=afis (salon afişi QR), ?k=wa (WhatsApp daveti), yoksa genel. -->
-<p><b>COMEBACK<i>.</i></b><a href="/comeback/#/basvuru" id="git">Başvuru formuna geç</a></p>
+<!-- Salon afişindeki ve davet mesajındaki bağlantı buraya gelir: kaynağı not eder, siteye geçer.
+     ?k=afis (salon afişi QR), ?k=wa (WhatsApp daveti), yoksa genel.
+     Web sürümü 14 Aralık 2026'da kapandı; başvuru formu yerine comebackglobal.com açılır. -->
+<p><b>COMEBACK<i>.</i></b><a href="https://comebackglobal.com/" id="git">comebackglobal.com</a></p>
 <script>
 (function () {
   var k = new URLSearchParams(location.search).get('k') || '';
@@ -34,7 +35,7 @@ a{color:#A9A69E;font-weight:600;font-size:15px}
   try {
     fetch('/api/comeback/hesap/olay', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ olay: OLAY[k] || 'giris_qr' }), keepalive: true, credentials: 'same-origin' }).catch(function () {});
   } catch (e) { /* yok */ }
-  location.replace('/comeback/#/basvuru');
+  location.replace('https://comebackglobal.com/');
 })();
 </script>
 </body>
