@@ -53,7 +53,8 @@ function sayfa(t, dil) {
   const gorsel = (ad, w) => { KULLANILAN.add(`${ad}-${dil}-${w}.webp`); return `${kok}img/${ad}-${dil}-${w}.webp`; };
   const resim = (e, i, boyut, onem) => `<img${i === 0 ? ' class="aktif"' : ''} src="${gorsel(e.ad, 804)}" srcset="${gorsel(e.ad, 804)} 804w, ${gorsel(e.ad, 1206)} 1206w" sizes="${boyut}" width="804" height="1748" alt="${esc(e.alt)}" data-ton="${e.ton}"${onem && i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
   const tel = (ekranlar, { cls = '', boyut = '(max-width:900px) 60vw, 338px', onem = false } = {}) => `<div class="tel${cls ? ' ' + cls : ''}" data-ton="${ekranlar[0].ton}"><div class="tel-govde"><div class="tel-ekran">${ekranlar.map((e, i) => resim(e, i, boyut, onem)).join('')}<i class="tel-ada"></i><div class="tel-durum" aria-hidden="true"><span>${esc(t.tel.saat)}</span>${DURUM}</div><i class="tel-cubuk"></i></div></div><i class="tel-tus s1"></i><i class="tel-tus s2"></i><i class="tel-tus s3"></i><i class="tel-tus s4"></i></div>`;
-  const liste = (no, sinif) => `<div class="liste${sinif ? ' ' + sinif : ''}"><form novalidate data-uc="${esc(UC)}" data-kaynak="site-${dil}" data-tamam="${esc(t.form.tamam)}" data-tamam-sira="${esc(t.form.tamamSira)}" data-gecersiz="${esc(t.form.gecersiz)}" data-hata="${esc(t.form.hata)}" data-cok="${esc(t.form.cok)}"><label class="gizli" for="eposta-${no}">${esc(t.form.etiket)}</label><input id="eposta-${no}" name="eposta" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="${esc(t.form.yer)}" required><button class="btn btn-m" type="submit">${esc(t.eylem)}${OK}</button></form><p class="liste-durum" role="status" aria-live="polite"></p><p class="liste-not">${esc(t.form.not)} <a href="${tr ? UYG + 'gizlilik.html' : kok + 'privacy' + UZANTI}">${esc(t.form.gizlilik)}</a></p></div>`;
+  // bekleme formu kaldırıldı (14 Aralık): mağaza bağlantıları belli olunca bu kutu App Store / Google Play düğmelerine döner
+  const liste = (no, sinif) => `<div class="liste magaza${sinif ? ' ' + sinif : ''}"><p class="magaza-yakin">${esc(t.magaza.yakin)}<i class="nk">.</i></p>${no === 2 ? `<p class="liste-not">${esc(t.magaza.not)} <a href="mailto:${esc(t.alt.eposta)}">${esc(t.alt.eposta)}</a></p>` : ''}</div>`;
   const kelime = (s) => s.split(' ').map((k) => `<span class="k">${esc(k).replace('COMEBACK.', 'COMEBACK<i class="nk">.</i>')}</span>`).join(' ');
   const yil = yilVerisi();
   const NAV = [['app', t.nav.uyg], ['coach', t.nav.koc], ['weeks', t.nav.hafta], ['grind', t.nav.grind], ['pricing', t.nav.fiyat], ['questions', t.nav.soru]];
@@ -192,7 +193,7 @@ ${liste(2)}
 
 // ---- yasal sayfalar (yalnız İngilizce; Türkçe asıl metinler uygulamada: comeback/gizlilik.html, comeback/kosullar.html) ----
 const YASAL = [
-  { dosya: 'privacy', kaynak: 'privacy.en.html', baslik: 'Privacy notice', ust: 'Under the Turkish Personal Data Protection Law no. 6698 (KVKK) · Last updated 3 December 2026', asil: 'gizlilik.html', aciklama: 'How COMEBACK. processes your personal data: what is stored, why, who sees it and how to delete it.' },
+  { dosya: 'privacy', kaynak: 'privacy.en.html', baslik: 'Privacy notice', ust: 'Under the Turkish Personal Data Protection Law no. 6698 (KVKK) · Last updated 14 December 2026', asil: 'gizlilik.html', aciklama: 'How COMEBACK. processes your personal data: what is stored, why, who sees it and how to delete it.' },
   { dosya: 'terms', kaynak: 'terms.en.html', baslik: 'Terms of use', ust: 'Last updated 26 November 2026 · Closed beta', asil: 'kosullar.html', aciklama: 'The terms for using COMEBACK.: who can use it, the health notice, community rules, trainers and your rights.' }
 ];
 function yasalSayfa(y, t) {
