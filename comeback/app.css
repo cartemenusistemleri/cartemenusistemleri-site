@@ -1578,11 +1578,28 @@ a.t:active,button.t:active{transform:scale(.985)}
 .ap-bitir:active svg{transform:scale(1.15)}
 body.az-hareket .gec .od-kart>*,body.az-hareket .gec .mGrup,body.az-hareket .gec .haplar{animation:none}
 
-/* açılış: simgeden perdeye */
-.acilis2{position:fixed;inset:0;z-index:80;background:var(--ac-zemin);cursor:pointer}
-.ac-kat{position:absolute;inset:0;display:grid;place-items:center;background:var(--ac-bg)}
-.ac-logo{display:flex;flex-direction:column;font-family:var(--font);font-weight:900;font-size:clamp(60px,18vw,104px);line-height:.82;letter-spacing:-.025em;color:var(--ac-fg)}
-.ac-logo i{font-style:normal;display:inline-block;color:var(--ac-nk);margin-left:.02em}
+/* açılış (11 Aralık): ilk kare yerel açılış ekranıyla aynı resim: gece zemin, köşeden kobalt ışık, ortada COME / BACK. (index.html'deki #acilis).
+   Ölçü tek kaynaktan: zemin karesi ekranın uzun kenarı kadar (--ac-s), simge karesi onun 0,375'i; yerel açılış görseli de bu katmanın 2732 px'lik çekimi.
+   Harfler fontun kendi çizgileri, harf aralığı üst başlıktakiyle aynı: logo başlığa oturduğunda başlıktaki yazıyla üst üste gelir.
+   Uygulama hazır olunca app.js acilisCiz(): nokta zıplar, logo başlıktaki yerine gider, perde kalkar. */
+#acilis{position:fixed;inset:0;z-index:90;overflow:hidden;--ac-s:max(100vw,100vh);--ac-fg:#fff;--ac-nk:#3D5BFF;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html.ac-yok #acilis{display:none}
+.ac-perde,.ac-karsi{position:absolute;inset:0}
+.ac-perde{overflow:hidden;background:var(--ac-z,#09090C);box-shadow:0 14px 44px rgba(0,0,0,.3)}
+.ac-zemin{position:absolute;left:50%;top:50%;width:var(--ac-s);height:var(--ac-s);margin:calc(var(--ac-s)/-2) 0 0 calc(var(--ac-s)/-2);background:var(--ac-z,radial-gradient(circle calc(var(--ac-s)*.6) at 0 100%,rgba(46,75,255,.18),rgba(46,75,255,0)),radial-gradient(circle calc(var(--ac-s)*1.05) at 100% 0,rgba(46,75,255,.82),rgba(46,75,255,.262) 55%,rgba(46,75,255,0)),linear-gradient(#15151B,#09090C))}
+.ac-kare{position:absolute;left:50%;top:50%;width:calc(var(--ac-s)*.375);height:calc(var(--ac-s)*.375);margin:calc(var(--ac-s)*-.1875) 0 0 calc(var(--ac-s)*-.1875);pointer-events:none}
+.ac-kare>*{position:absolute;display:block;transform-origin:0 0}
+.ac-kare svg{fill:var(--ac-fg);overflow:visible}
+.ac-c{left:20.1557%;top:34.4663%;width:58.276%;height:14.6117%}
+.ac-b{left:20.8687%;top:50.922%;width:55.2482%;height:14.6117%}
+.ac-n{left:77.3167%;top:60.4619%;width:5.0391%;height:5.0391%}
+.ac-n i{display:block;width:100%;height:100%;border-radius:50%;background:var(--ac-nk)}
+/* web'de başka simge seçilmişse açılış onun renginde (mağaza uygulamasında yerel açılış ekranı hep gece: html.ac-yerel) */
+html:not(.ac-yerel)[data-simge="kobalt"] #acilis{--ac-z:#2B48FF;--ac-nk:#D8F53F}
+html:not(.ac-yerel)[data-simge="krom"] #acilis,html:not(.ac-yerel)[data-simge="tekrar"] #acilis{--ac-z:#000;--ac-fg:#EDEDF0;--ac-nk:#3D5CFF}
+html:not(.ac-yerel)[data-simge="gunduz"] #acilis{--ac-z:#ECECE8;--ac-fg:#16161A;--ac-nk:#2B48FF}
+html:not(.ac-yerel)[data-simge="beyaz"] #acilis{--ac-z:#fff;--ac-fg:#2B48FF;--ac-nk:#16161A}
+html:not(.ac-yerel)[data-simge="limon"] #acilis{--ac-z:#D8F53F;--ac-fg:#16161A;--ac-nk:#2B48FF}
 
 /* ince halka: boş nokta yalnızca kılcal çerçeve, dolu nokta tam kobalt */
 :root{--halka:1px}
@@ -1597,9 +1614,6 @@ body.az-hareket .gec .od-kart>*,body.az-hareket .gec .mGrup,body.az-hareket .gec
 .od-mn{box-shadow:inset 0 0 0 var(--halka) var(--kobalt)}
 .od-mn.bitti{box-shadow:none}
 .od-set.su{box-shadow:inset 0 0 0 1.5px var(--kobalt)}
-.acilis2{background:transparent}
-.ac-m{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
-.ac-m>span{display:inline-block}
 .kr-kural{margin:0;font-size:14px;line-height:1.45;color:var(--ikincil);max-width:36ch;text-wrap:pretty}
 .kr-kural b{color:var(--murekkep);font-weight:800}
 

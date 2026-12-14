@@ -6465,32 +6465,92 @@
     zaman.push(setTimeout(kapat, 3350));
   }
 
-  /* ---------- açılış: kobalt perde, yazı maskeden yükselir, nokta düşer, perde yukarı çekilir (oturumda bir kez, dokununca geçer) ---------- */
-  const AC_RENK = { kobalt: ['#2B48FF', '#FFFFFF', '#D8F53F'], gece: ['#0C0C10', '#FFFFFF', '#3D5BFF'], krom: ['#000000', '#E6E6EA', '#3D5CFF'], gunduz: ['#ECECE8', '#16161A', '#2B48FF'], beyaz: ['#FFFFFF', '#2B48FF', '#16161A'], limon: ['#D8F53F', '#16161A', '#2B48FF'], tekrar: ['#000000', '#F3F1EC', '#3D5CFF'] };
-  function acilisCiz() {
-    try { if (sessionStorage.getItem('cb-acilis')) return; sessionStorage.setItem('cb-acilis', '1'); } catch (e) { return; }
-    if (azHareket || !document.body.animate) return;
-    let sg = 'gece'; try { sg = localStorage.getItem('comeback:simge') || 'gece'; } catch (e) { /* yok */ } // 8 Aralık: varsayılan simge gece
-    const r = AC_RENK[sg] || AC_RENK.gece;
-    const el = document.createElement('div'); el.id = 'acilis'; el.className = 'acilis2'; el.setAttribute('aria-hidden', 'true');
-    el.style.cssText = '--ac-bg:' + r[0] + ';--ac-fg:' + r[1] + ';--ac-nk:' + r[2];
-    el.innerHTML = '<div class="ac-kat"><div class="ac-logo"><span class="ac-m"><span>COME</span></span><span class="ac-m"><span>BACK<i>.</i></span></span></div></div>';
-    document.body.appendChild(el);
-    const kat = el.querySelector('.ac-kat'); const logo = el.querySelector('.ac-logo'); const sp = el.querySelectorAll('.ac-m>span'); const nk = logo.querySelector('i');
-    const E = { cik: 'cubic-bezier(.23,1,.32,1)', gec: 'cubic-bezier(.77,0,.175,1)', yay: 'cubic-bezier(.34,1.56,.64,1)' };
-    const an = (x, kf, o) => x.animate(kf, Object.assign({ fill: 'both', easing: E.cik }, o));
-    const tum = [];
-    tum.push(an(sp[0], [{ transform: 'translateY(110%)' }, { transform: 'none' }], { duration: 640, delay: 120 }));
-    tum.push(an(sp[1], [{ transform: 'translateY(110%)' }, { transform: 'none' }], { duration: 640, delay: 220 }));
-    tum.push(an(nk, [{ transform: 'translateY(-1.3em)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: 700, easing: E.yay }));
-    tum.push(an(logo, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-64px)', opacity: 0 }], { duration: 560, delay: 1450, easing: E.gec, fill: 'forwards' }));
-    tum.push(an(kat, [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 100% 0)' }], { duration: 680, delay: 1450, easing: E.gec, fill: 'forwards' }));
-    const ic = document.getElementById('app');
-    if (ic) ic.animate([{ transform: 'translateY(28px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 640, delay: 1600, easing: E.cik, fill: 'backwards' });
-    let bitti = false;
-    const kaldir = () => { if (bitti) return; bitti = true; el.remove(); };
-    el.addEventListener('click', () => { if (bitti) return; tum.forEach((x) => x.pause()); el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-out', fill: 'forwards' }).onfinish = kaldir; if (ic) ic.getAnimations().forEach((x) => x.finish()); });
-    setTimeout(kaldir, 2250);
+  /* ---------- açılış (11 Aralık): ilk kare yerel açılış ekranıyla aynı resim (index.html'deki #acilis; ölçüler app.css'te).
+     Uygulama hazır olunca: nokta küçük bir zıplama yapar, logo üst başlıktaki yerine gider (iki satır tek satıra açılır), perde yukarı kalkar.
+     Logo perdenin üstünde beyaz gider; perdenin kenarı başlıktan geçerken altından başlıktaki asıl logo çıkar. Oturumda bir kez; dokununca geçer.
+     Yalnız transform ve opacity kullanılır: açılışta ana iş parçacığı meşgulken de akıcı kalır. ---------- */
+  // Üst başlıktaki "COMEBACK." yazısının mürekkep sınırları, em cinsinden (Schibsted Grotesk 900, harf aralığı -0,045 em; fontun kendisinden HarfBuzz ile ölçüldü)
+  const AC_EM = { cap: 0.70312, come: [0.02539, 2.93873], back: [2.99285, 5.75482], nokta: [5.75377, 5.99596, 0.22852] };
+  // Katmandaki çizim (1024'lük simge karesi): harf yüksekliği ve taban çizgisinin satır kutusunun üst kenarına uzaklığı
+  const AC_CIZ = { cap: 144.02, taban: 146.82 };
+  // Sade geçiş (adreste ?ac=sade): logo yerine gitmez, perdeyle birlikte kalkar. Başlıkta logo yoksa (geniş ekran) da bu kullanılır.
+  const AC_TUR = /[?&]ac=sade\b/.test(location.search) ? 'sade' : 'perde';
+  // cubic-bezier eğrisi: zaman → ilerleme (ileri) ve ilerleme → zaman (geri)
+  const acEgri = (x1, y1, x2, y2) => { const f = (a, b, t) => 3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t;
+    const coz = (a, b, v) => { let lo = 0, hi = 1; for (let i = 0; i < 26; i++) { const t = (lo + hi) / 2; if (f(a, b, t) < v) lo = t; else hi = t; } return (lo + hi) / 2; };
+    return { ileri: (z) => f(y1, y2, coz(x1, x2, z)), geri: (p) => f(x1, x2, coz(y1, y2, p)) }; };
+  function acilisCiz(hazir) {
+    const el = document.getElementById('acilis'); if (!el) return;
+    const kok = document.documentElement; const ic = document.getElementById('app'); let bitti = false; const tum = [];
+    const kaldir = () => { if (bitti) return; bitti = true; if (ic) ic.style.transformOrigin = ''; el.remove(); };
+    if (kok.classList.contains('ac-yok')) { kaldir(); return; }
+    el._bas = 1; // index.html'deki bekçi: app.js devraldıysa karışmaz
+    try { sessionStorage.setItem('cb-acilis', '1'); } catch (e) { /* yok */ }
+    if (!document.body.animate) { kaldir(); return; }
+    const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+    const kare = () => new Promise((r) => { requestAnimationFrame(() => r()); setTimeout(r, 120); }); // kare gelmezse de (sayfa arka plandaysa, çizim durduysa) bekleyip kalmaz
+    // hazır: ilk ekran çizildi + yazı tipi geldi + alt çubuğun camı çizildi + ilk ekrandaki görseller çözüldü (+ mağaza uygulamasında yerel açılış ekranı kapandı). Hiçbiri sonsuza kadar bekletmez.
+    const yazi = () => (document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, bekle(700)]) : Promise.resolve());
+    const cam = () => new Promise((r) => { const t0 = performance.now(); (function bak() { const nav = document.getElementById('nav');
+      if (!nav || nav.hidden || window.innerWidth >= 1024 || !window.WebGL2RenderingContext || document.querySelector('.cam-cubuk [data-glass-ready]') || performance.now() - t0 > 900) r(); else setTimeout(bak, 40); })(); });
+    const resim = () => Promise.race([Promise.all([].slice.call(document.querySelectorAll('#app img')).filter((g) => { const r = g.getBoundingClientRect(); return r.width && r.top < window.innerHeight && r.bottom > 0; }).slice(0, 12).map((g) => (g.decode ? g.decode().catch(() => {}) : 0))), bekle(700)]); // ilk ekrandaki görseller çizime hazır
+    const yerel = () => new Promise((r) => { const a = window.CB_ACILIS; if (!a || a.kapandi) { r(); return; } document.addEventListener('cb-yerel-acilis', () => r(), { once: true }); setTimeout(r, 2000); });
+    // başlıktaki logonun yeri: yazının başladığı x, taban çizgisi, punto
+    const acHedef = () => {
+      try {
+        const a = document.querySelector('#app .ust .logo'); if (!a) return null;
+        const c0 = getComputedStyle(a); if (c0.visibility === 'hidden' || c0.display === 'none') return null;
+        const sp = a.querySelector('span') || a; const t = sp.firstChild; if (!t || t.nodeType !== 3) return null;
+        const r = document.createRange(); r.setStart(t, 0); r.setEnd(t, t.length); const kutu = r.getClientRects()[0];
+        if (!kutu || !kutu.width || kutu.top < 0 || kutu.top > window.innerHeight * 0.4) return null;
+        const f = parseFloat(getComputedStyle(sp).fontSize) || 19;
+        const iz = document.createElement('b'); iz.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; sp.appendChild(iz); const taban = iz.getBoundingClientRect().bottom; iz.remove();
+        return { x: kutu.left, taban, f };
+      } catch (e) { return null; }
+    };
+    function oynat() {
+      if (bitti) return;
+      const perde = el.querySelector('.ac-perde'); const karsi = el.querySelector('.ac-karsi'); const logo = el.querySelector('.ac-kare');
+      const an = (x, kf, o) => { const a = x.animate(kf, Object.assign({ fill: 'both' }, o)); tum.push(a); return a; };
+      if (azHareket) { an(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-out' }).onfinish = kaldir; setTimeout(kaldir, 600); return; }
+      const ZIP = 340, BAS = 300, UCUS = 460, PERDE = 620; const GEC = [0.77, 0, 0.175, 1]; const CIK = 'cubic-bezier(.23,1,.32,1)';
+      const ek = el.getBoundingClientRect(); const H = ek.height + 64; // perde gölgesiyle birlikte ekranın dışına çıkar
+      const kalk = (bas) => { // perde kalkar, uygulama altından hafifçe yükselir
+        const o = { duration: PERDE, delay: bas, easing: 'cubic-bezier(' + GEC.join(',') + ')' };
+        an(perde, [{ transform: 'translateY(0px)' }, { transform: 'translateY(' + (-H) + 'px)' }], o).onfinish = kaldir;
+        if (ic) an(ic, [{ transform: 'translateY(18px)' }, { transform: 'none' }], { duration: 420, delay: bas, easing: CIK, fill: 'backwards' });
+        setTimeout(kaldir, bas + PERDE + 700); return o; };
+      // 1) nokta: küçük bir zıplama
+      const nk = logo.querySelector('.ac-n'); const cap = nk.getBoundingClientRect().width;
+      an(nk.firstElementChild, [{ transform: 'translateY(0)', easing: 'cubic-bezier(.2,.7,.3,1)' }, { offset: 0.4, transform: 'translateY(' + (-cap * 1.1) + 'px)', easing: 'cubic-bezier(.6,0,.8,.3)' }, { offset: 0.8, transform: 'translateY(0)', easing: 'ease-out' }, { offset: 0.9, transform: 'translateY(' + (-cap * 0.13) + 'px)', easing: 'ease-in' }, { transform: 'translateY(0)' }], { duration: ZIP, delay: 40 });
+      const hedef = AC_TUR === 'perde' ? acHedef() : null;
+      if (!hedef) { kalk(BAS); return; } // sade: logo perdenin içinde, onunla birlikte gider
+      // 2) logo başlıktaki yerine gider. COME düz gider; BACK önce sağa açılıp sonra yukarı çıkar (iki satır üst üste binmeden tek satıra döner); nokta BACK'i izler.
+      //    Ara kareler eğrinin üzerinden örneklenir (zamanlama doğrusal): her tarayıcıda bileşik katmanda, ana iş parçacığından bağımsız oynar.
+      const u = logo.getBoundingClientRect().width / 1024; const C = logo.querySelector('.ac-c'), B = logo.querySelector('.ac-b');
+      const rc = C.getBoundingClientRect(), rb = B.getBoundingClientRect(), rn = nk.getBoundingClientRect();
+      const s1 = AC_EM.cap * hedef.f / (AC_CIZ.cap * u); const tepe = hedef.taban - s1 * AC_CIZ.taban * u;
+      const c1 = [hedef.x + AC_EM.come[0] * hedef.f, tepe], b1 = [hedef.x + AC_EM.back[0] * hedef.f, tepe];
+      const n1 = [hedef.x + AC_EM.nokta[0] * hedef.f, hedef.taban - AC_EM.nokta[2] * hedef.f]; const sn1 = (AC_EM.nokta[1] - AC_EM.nokta[0]) * hedef.f / rn.width;
+      const L0 = [rb.left - rc.left, rb.top - rc.top], L1x = (b1[0] - c1[0]) / s1; // BACK'in COME'a göre yeri (COME'un ölçeksiz biriminde)
+      const M0 = [rn.left - rb.left, rn.top - rb.top], M1 = [(n1[0] - b1[0]) / s1, (n1[1] - b1[1]) / s1]; // noktanın BACK'e göre yeri
+      const kC = [], kB = [], kN = []; const ucus = acEgri(0.66, 0, 0.2, 1); const ADIM = 24;
+      const yaz = (z, x, y, s) => ({ offset: z, transform: 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) scale(' + s.toFixed(4) + ')' });
+      for (let i = 0; i <= ADIM; i++) { const z = i / ADIM, p = i === ADIM ? 1 : ucus.ileri(z), q = 1 - p, s = 1 + (s1 - 1) * p;
+        const cx = rc.left + (c1[0] - rc.left) * p, cy = rc.top + (c1[1] - rc.top) * p;
+        const bx = cx + s * (L0[0] + (L1x - L0[0]) * (1 - q * q * q)), by = cy + s * L0[1] * (1 - p * p * p);
+        const nx = bx + s * (M0[0] + (M1[0] - M0[0]) * p), ny = by + s * (M0[1] + (M1[1] - M0[1]) * p);
+        kC.push(yaz(z, cx - rc.left, cy - rc.top, s)); kB.push(yaz(z, bx - rb.left, by - rb.top, s)); kN.push(yaz(z, nx - rn.left, ny - rn.top, 1 + (sn1 - 1) * p)); }
+      const oU = { duration: UCUS, delay: BAS, easing: 'linear' };
+      an(C, kC, oU); an(B, kB, oU); an(nk, kN, oU);
+      // 3) perde kalkar; içindeki logo perdenin tersine kayar, yani ekranda yerinde kalır ve perdenin kenarıyla kesilir: kenarın altından başlıktaki asıl logo çıkar.
+      //    Perdenin başlangıcı, kenarı logonun altına logo oturduktan hemen sonra varacak biçimde ayarlanır.
+      const varis = acEgri(GEC[0], GEC[1], GEC[2], GEC[3]).geri(Math.min(0.98, Math.max(0.5, (ek.height - (hedef.taban + 4)) / H)));
+      const oP = kalk(Math.max(BAS + 40, Math.round(BAS + UCUS + 12 - varis * PERDE)));
+      an(karsi, [{ transform: 'translateY(0px)' }, { transform: 'translateY(' + H + 'px)' }], oP);
+    }
+    el.addEventListener('click', () => { if (bitti) return; tum.forEach((a) => { try { a.finish(); } catch (e) { /* yok */ } }); kaldir(); });
+    Promise.race([Promise.resolve(hazir).then(() => Promise.all([yazi(), cam(), yerel(), resim()])), bekle(2600)]).then(kare).then(kare).then(oynat).catch(kaldir);
   }
 
   /* ---------- kas haritası: bu hafta hangi kas ne kadar çalıştı (birincil 1 set, ikincil 0,5) ---------- */
@@ -8913,7 +8973,7 @@
   }
 
   app.innerHTML = '<header class="ust"><span class="logo">COMEBACK<i>.</i></span></header>';
-  acilisCiz();
+  let acHazir = () => {}; acilisCiz(new Promise((r) => { acHazir = r; })); // açılış, ilk ekran çizilince başlar
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('kapanis')) EYLEM['kapanis-kapat'](); });
   gocEt();
   // ana ekran simgesine basılı tutunca çıkan kısayollar
@@ -8925,7 +8985,8 @@
     else if (k === 'ogun') git('#/ekle/foto');
     else if (k === 'su') { git('#/beslenme'); setTimeout(() => { if (EYLEM.su) EYLEM.su({ dataset: { ml: '250' } }); toast('Bir bardak su eklendi.'); }, 400); }
   }
-  hesapYukle().then(render, render).then(kisayolIsle).then(() => hortakCek()).then(() => { if (sgBagli()) sgEsitle(false); });
+  const ilkCizim = hesapYukle().then(render, render); ilkCizim.then(acHazir, acHazir);
+  ilkCizim.then(kisayolIsle).then(() => hortakCek()).then(() => { if (sgBagli()) sgEsitle(false); });
   // cam katmanı (7 Aralık, Liquid Glass UI, MIT; bkz. cam/OKU.md): alt çubuk merceği, büyük düğmeler, kaydırarak bitir. İlk çizimden sonra yüklenir.
   window.cbCam = { bitir() { if (!S.seans) return false; bitirOnay = true; EYLEM.bitir(); return !S.seans; }, bitirOlur() { return !!S.seans && Object.keys(S.seans.setler || {}).some((h) => (S.seans.setler[h] || []).some((x) => x.ok && !x.atla && x.tur !== 'isinma')); } };
   setTimeout(() => { const kok = location.href.split('#')[0].replace(/[^/]*$/, ''); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = kok + 'cam/cam.css?v=15'; document.head.appendChild(l); import(kok + 'cam/cam.js?v=15').then((m) => m.basla()).catch(() => {}); }, 60);
