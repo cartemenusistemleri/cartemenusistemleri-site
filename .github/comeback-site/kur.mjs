@@ -194,7 +194,7 @@ ${liste(2)}
 // ---- yasal sayfalar (yalnız İngilizce; Türkçe asıl metinler uygulamada: comeback/gizlilik.html, comeback/kosullar.html) ----
 const YASAL = [
   { dosya: 'privacy', kaynak: 'privacy.en.html', baslik: 'Privacy notice', ust: 'Under the Turkish Personal Data Protection Law no. 6698 (KVKK) · Last updated 14 December 2026', asil: 'gizlilik.html', aciklama: 'How COMEBACK. processes your personal data: what is stored, why, who sees it and how to delete it.' },
-  { dosya: 'terms', kaynak: 'terms.en.html', baslik: 'Terms of use', ust: 'Last updated 26 November 2026 · Closed beta', asil: 'kosullar.html', aciklama: 'The terms for using COMEBACK.: who can use it, the health notice, community rules, trainers and your rights.' }
+  { dosya: 'terms', kaynak: 'terms.en.html', baslik: 'Terms of use', ust: 'Last updated 6 December 2026', asil: 'kosullar.html', aciklama: 'The terms for using COMEBACK.: who can use it, the health notice, community rules, trainers and your rights.' }
 ];
 function yasalSayfa(y, t) {
   const govde = fs.readFileSync(path.join(SRC, 'yasal', y.kaynak), 'utf8').replace(/<!--[\s\S]*?-->\s*/, '').replace(/%SIL%/g, UYG + 'hesap-sil.html').replace(/%GIZLILIK%/g, 'privacy' + UZANTI);
