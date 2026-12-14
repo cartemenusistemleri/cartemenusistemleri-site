@@ -1025,9 +1025,11 @@ export function tarifler({ L, R, KAFA, BOYUN, OMUZ }) {
     // rekor: çömelir, kollar havada iki kez zıplar, yumrukla sevinir
     const yukari = (dx, dy, dz) => (c) => [c.omuz[0] + dx, c.omuz[1] + dy, oz + dz];
     const C = { kalca: [0.01, hipY - 0.085], govde: 12, kolIk: elSark(-0.1), kolIkUzak: elSark(-0.1), surat: 'mutlu', kafa: -4 };
-    const J = { kalca: [0, hipY + 0.005], govde: -2, kok: K({ y: [0, 0.1, 0] }), ayakAci: 68, ayakAciU: 72, kolIk: yukari(0.06, kol * 0.88, 0.2), kolIkUzak: yukari(0.06, kol * 0.88, 0.2), dirsekYon: [0.2, 1], dirsekYonUzak: [0.2, 1], surat: 'mutlu', kafa: -10 };
-    const V = Object.assign({}, J, { kalca: [0, hipY], govde: 0, kok: K(), ayakAci: 90, ayakAciU: 90, kafa: -6 }), V2 = Object.assign({}, V, { kolIk: yukari(0.05, kol * 0.66, 0.26), kolIkUzak: yukari(0.05, kol * 0.66, 0.26), kafaEgim: 5 });
-    T.kutla = an('Rekor', [kal(I0, 0.4), gec(I0, 0.3), gec(C, 0.21, 'yavasla'), gec(J, 0.21, 'hizlan'), gec(C, 0.21, 'yavasla'), gec(J, 0.21, 'hizlan'), gec(C, 0.3), gec(V, 0.17), gec(V2, 0.17), gec(V, 0.17), gec(V2, 0.17), kal(V, 0.3), gec(V, 0.5)], { keskin: 1 });
+    const J = { kalca: [0, hipY + 0.005], govde: -2, kok: K({ y: [0, 0.1, 0] }), ayakAci: 68, ayakAciU: 72, kolIk: yukari(0.06, kol * 0.72, 0.32), kolIkUzak: yukari(0.06, kol * 0.72, 0.32), dirsekYon: [0.2, 1], dirsekYonUzak: [0.2, 1], surat: 'mutlu', kafa: -10 };
+    const V = Object.assign({}, J, { kalca: [0, hipY], govde: 0, kok: K(), ayakAci: 90, ayakAciU: 90, kafa: -6 }), V2 = Object.assign({}, V, { kolIk: yukari(0.05, kol * 0.62, 0.3), kolIkUzak: yukari(0.05, kol * 0.62, 0.3), kafaEgim: 5 });
+    // inerken kollar önce yana açılır (dirsek aşağı), sonra yanlara iner: baş üstünden doğrudan inişte dirsek bir karede dönüyordu (tani, 14 Aralık)
+    const ARA = Object.assign({}, V, { kolIk: (c) => [c.omuz[0] + 0.05, c.omuz[1] - 0.02, oz + kol * 0.62], kolIkUzak: (c) => [c.omuz[0] + 0.05, c.omuz[1] - 0.02, oz + kol * 0.62], dirsekYon: [0.1, -1], dirsekYonUzak: [0.1, -1], kafaEgim: 0 });
+    T.kutla = an('Rekor', [kal(I0, 0.4), gec(I0, 0.3), gec(C, 0.21, 'yavasla'), gec(J, 0.21, 'hizlan'), gec(C, 0.21, 'yavasla'), gec(J, 0.21, 'hizlan'), gec(C, 0.3), gec(V, 0.17), gec(V2, 0.17), gec(V, 0.17), gec(V2, 0.17), kal(V, 0.3), gec(ARA, 0.42), gec(I0, 0.38)], { keskin: 1 });
 
     // bekliyor (Batu, 7 Aralık: "boş oturduğu hali çok garip, kolları bi garip"): yerde rahat oturur, bacaklar önde uzanır, eller arkada yere dayanır, gövde hafif geride;
     // ayak uçlarını oynatır, etrafa bakar (uzak kalındığında Nokta küsmez, bekler)

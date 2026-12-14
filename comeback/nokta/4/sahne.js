@@ -5,7 +5,7 @@
 // Figür seçenekleri: data-nk-stil (JSON: kiyafet, ten, kafaRenk, elde, seffaf, yuk), data-nk-mekan, data-nk-ifade, data-nk-oda (mekân çerçevesi).
 // 8 Aralık: Nokta'nın salonu. data-nk-yonet ('kart' ana sayfa kartı | 'oda' Nokta'nın sayfası) olan figürde Nokta boş durmaz: yönetmen aşağıda.
 import { sahneKur, toplamSure, olcu, bedenSec, yukKademe } from './motor.js?v=10';
-import { tarifler } from './hareketler.js?v=10';
+import { tarifler } from './hareketler.js?v=11';
 
 bedenSec('nokta');
 const T = tarifler(olcu());

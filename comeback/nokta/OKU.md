@@ -59,3 +59,7 @@ Batu: "nokta boş durmasın, sürekli hareketler yapsın … noktanın odasına 
   - Yönetmen (`sahne.js`): her karede pencere Nokta'ya yumuşakça kayar (`takip`); kartta dikeyde de izler, Nokta etiketin altında kalsın diye biraz aşağıda. Nokta'nın sayfasında parmakla yatay kaydırılır (`panSurukle`), bırakınca 2,6 sn sonra Nokta'ya döner. Kartta sürükleme yok (dokunuş sayfayı açar).
   - Panoramada duruş yerleri salonun boyunca (`YERLER_PANO`), sağ öndeki koşu bantlarından uzak. Sorgular: `sahne.js?v=6`, `motor.js?v=8`, `hareketler.js?v=8`.
 - **Bütün mekânlar panorama (8 Aralık, gece):** ev, park ve stüdyo fotoğrafları da Dreamina "Genişlet" ile 16:9 yapıldı (mekân başı 8 kredi), 1600×900; gece kopyaları her mekânın eski gündüz→gece dönüşümüyle (kanal başına doğrusal) üretildi. `FOTO.ev/park/studyo`: `pan: true, oran: 1.778, v: 2`. Yerlerin yayılımı mekâna göre (`OLCEK`: salon 1, park 1, stüdyo 0,8, ev 0,55; evde mobilyaya girmesin). `g/m_*.webp` yeniden çekildi. Sorgular: `sahne.js?v=7`, `motor.js?v=9`, `hareketler.js?v=9`.
+
+## 4/ güncellemesi (14 Aralık): kutlama düzeltmesi, tek kaynak
+- `hareketler.js`: `kutla` dirsek dönmesi giderildi (çarpışma taraması). Sorgular: `hareketler.js?v=11` (sahne.js), `sahne.js?v=9` (app.js).
+- `.github/comeback-hareket/motor.js` ve `hareketler.js` artık bu klasördekiyle aynı (yalnız içe aktarma yolları farklı). Motor işi orada yapılır ve buraya kopyalanır; yoldaş eki ayrıca yeniden uygulanmaz.

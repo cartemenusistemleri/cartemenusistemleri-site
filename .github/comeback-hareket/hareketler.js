@@ -956,7 +956,89 @@ export function tarifler({ L, R, KAFA, BOYUN, OMUZ }) {
   const dur = { ayakSabit: [0, ayakY], ayakAci: 90, ayakAcik: 0.19, govde: 0, uyluk: 0, baldir: 0, dirsekAcik: 0.05, dirsekYon: [-1, 0.2] };
   const sabit = (ortak, ek) => Object.assign({ ekipman: [], kamera: [0.8, 0.14, 1], doluluk: 0.9, ortak, adim: [{ poz: {}, sure: 1, bekle: true }, { poz: {}, sure: 1 }] }, ek);
   T.durus = sabit(Object.assign({ bakis: 38, pazu: 2, onkol: 5, elAcik: 0.06 }, dur), { ad: 'Duruş' });
-  T.selam = sabit(Object.assign({ bakis: 38, kolIk: ({ omuz }) => [omuz[0] + 0.1, omuz[1] + kol * 0.78, oz + kol * 0.62], kolIkUzak: ({ omuz }) => [omuz[0] + 0.03, omuz[1] - kol * 0.97, oz + 0.07], dirsekYonUzak: [-1, 0.2] }, dur, { dirsekYon: [0.3, -1] }), { ad: 'Selam' });
+
+  // =================== yoldaş anları (Nokta yoldaş; 7 Aralık: canlı) ===================
+  // Batu (7 Aralık): "el sallasın yürüsün canlı gibi olsun, şuan robot". Her an küçük bir öykü: başlar, olur, biter; Nokta yine ayakta durur, döngünün dikişi görünmez.
+  // Ayakta duruş yürüyüşle aynı dilde kurulur (kalça + ayak hedefi), böylece duruştan yürüyüşe ve geri geçiş kesintisiz. Yüz adım adım değişir ('surat': normal | mutlu); göz kırpma ve nefes motorda (sec.canli, h.nefes).
+  {
+    const yg = adimla(Object.assign({}, YURU, { sure: 0.92, k: 0.5, kol: false, don: 5, govde: 3, zipla: 0.012, yol: false }));
+    const hipY = ayakY + Math.sqrt((bacak * 0.975) ** 2 - 0.0004);
+    const K = ({ d = 0, x = 0, y = [0, 0, 0], e = 0 } = {}) => ({ don: [x, d, 0], yer: y, egim: e });
+    const elSark = (dx = 0.02, dz = 0.06) => (c) => { const r = kol * 0.965; return [c.omuz[0] + dx, c.omuz[1] - Math.sqrt(Math.max(0.02, r * r - dx * dx)), oz + dz]; };
+    const AYAK = Object.assign({}, yg.ortak, { kalca: [0, hipY], bacakIk: [0.012, ayakY], bacakIkU: [-0.012, ayakY], ayakAci: 90, ayakAciU: 90, don: 0, govde: 0, ayakAcik: 0.15 });
+    const B = Object.assign({}, AYAK, { bakis: 38, kafa: 0, kafaEgim: 0, kok: K(), surat: 'normal', kolIk: elSark(), dirsekYon: [-1, 0.2], dirsekAcik: 0.05, kolIkUzak: elSark(), dirsekYonUzak: [-1, 0.2] });
+    const kal = (poz, sure) => ({ poz, sure, bekle: true }), gec = (poz, sure, egri) => (egri ? { poz, sure, egri } : { poz, sure }), an0 = (poz) => ({ poz, sure: 0.001, bekle: true });
+    const an = (ad, adim, ek = {}) => Object.assign({ ad, ekipman: [], kamera: [0.8, 0.14, 1], doluluk: 0.9, ortak: B, adim, nefes: true, duraksa: 1 }, ek);
+    const agiz = (c) => { const b = rad(38); return [c.kafa[0] + KAFA * 0.78 * Math.cos(b), c.kafa[1] - KAFA * 0.3, KAFA * 0.78 * Math.sin(b)]; };
+    // elde şişe: el ağızdan uzakken dik durur, ağza yaklaştıkça ağzını ağza çevirir
+    const sise = (k) => { const m = agiz(k), e = k.kollar[1].el, v = [m[0] - e[0] - 0.02, m[1] - e[1] + 0.12, m[2] - e[2]], d = Math.hypot(v[0], v[1], v[2]) || 1, w = Math.max(0, Math.min(1, (0.44 - d) / 0.18)); return [v[0] / d * w, v[1] / d * w + (1 - w), v[2] / d * w]; };
+
+    // boşta: ağırlık bir yana, baş eğilir, etrafa bakar
+    const I0 = {}, I1 = { kok: K({ x: 1.2 }), kafaEgim: 6, bakis: 28 }, I2 = { kok: K({ x: -0.9 }), kafaEgim: -4, bakis: 48, kafa: -3 };
+    const BOS = [kal(I0, 0.5), gec(I0, 1.1), kal(I1, 0.7), gec(I1, 1.2), kal(I2, 0.6), gec(I2, 1.0)];
+    T.bekle = an('Bekliyor', BOS);
+
+    // el sallama: kol kalkar, el izleyene doğru sağa sola sallanır (dirsek yerinde), baş hafif yana, yüz güler
+    const W = (s) => (c) => [c.omuz[0] + 0.12 + s * 0.04, c.omuz[1] + kol * 0.64 - Math.abs(s) * 0.015, oz + kol * 0.68 - s * 0.07];
+    const Wp = { kolIk: W(1), dirsekYon: [0.3, -1], surat: 'mutlu', kafaEgim: 7, bakis: 34, kok: K({ x: 1 }) }, Wn = Object.assign({}, Wp, { kolIk: W(-0.45), kafaEgim: 4 });
+    const YAN = { kolIk: (c) => [c.omuz[0] + 0.06, c.omuz[1] + 0.03, oz + kol * 0.86], dirsekYon: [0.3, -1], surat: 'mutlu', kafaEgim: 4 }, YAN45 = { kolIk: (c) => [c.omuz[0] + 0.04, c.omuz[1] - kol * 0.66, oz + kol * 0.66], dirsekYon: [-0.2, -1] };
+    const SELAM = [gec(I0, 0.16), gec(YAN45, 0.16), gec(YAN, 0.2), an0(Object.assign({}, Wp, { kolIk: W(0) })), gec(Object.assign({}, Wp, { kolIk: W(0) }), 0.12), gec(Wp, 0.22), gec(Wn, 0.22), gec(Wp, 0.22), gec(Wn, 0.22), gec(Wp, 0.2), an0(Object.assign({}, Wp, { kolIk: W(0.3) })), gec(Object.assign({}, Wp, { kolIk: W(0.3) }), 0.22), gec(YAN, 0.2), gec(Object.assign({}, YAN45, { surat: 'mutlu' }), 0.2), kal({ surat: 'mutlu', kafaEgim: 4 }, 0.45), gec({ surat: 'mutlu', kafaEgim: 4 }, 0.4)];
+    T.selam = an('Selam', [kal(I0, 0.4)].concat(SELAM, BOS.slice(0, 4), [gec(I1, 0.9)]));
+
+    // yürüyüş: kök yönü d derece, başlangıç noktası a; adım başına zemin üstünde kaymadan ilerler
+    const yuru = (d, a, n, bk) => { const L_ = [], N = 12, h = [cs(d), 0, -sn(d)];
+      for (let c = 0; c < n; c++) for (let i = 0; i < N; i++) { const f = i / N, u = c + f, cf = Math.cos(2 * Math.PI * f);
+        L_.push({ poz: Object.assign(yg.P(f), { kok: K({ d, y: [a[0] + h[0] * yg.D * u, 0, a[2] + h[2] * yg.D * u] }), kolIk: elSark(-0.085 * cf), kolIkUzak: elSark(0.085 * cf), bakis: bk != null ? bk : d > 0 ? 66 : -66, kafaEgim: 0, kafa: 0, surat: 'normal' }), sure: yg.adim[0].sure * N / N, egri: 'dogrusal' }); }
+      return { adim: L_, son: [a[0] + h[0] * yg.D * n, 0, a[2] + h[2] * yg.D * n] }; };
+    const DS = 45, A = [-0.25, 0, 0.3], y1 = yuru(DS, A, 2), y2 = yuru(DS - 180, y1.son, 2);
+    const dur_ = (y, o = {}) => Object.assign({ kok: K({ y }) }, o);
+    const YURU_ = [kal(dur_(A), 0.5), gec(dur_(A), 0.35)].concat(y1.adim, [gec(dur_(y1.son, { kok: K({ y: y1.son }), bakis: 30, surat: 'mutlu', kafaEgim: 5 }), 0.4), kal(dur_(y1.son, { bakis: 30, surat: 'mutlu', kafaEgim: 5 }), 0.7), gec(dur_(y1.son, { bakis: 44, kafaEgim: -3 }), 0.35)], y2.adim, [gec(dur_(A, { kafaEgim: 3 }), 0.4)]);
+    T.yuru = an('Yürüyüş', YURU_, { kamera: [0.9, 0.18, 1] });
+    // salon yürüyüşü (8 Aralık, Batu: "nokta isterse gezsin orayı hareketleri yapsın sürekli"): sahne.js'deki yönetmen Nokta'yı istasyondan istasyona yürütür.
+    // n adım döngüsü, yerel +x yönünde; bk: başın izleyene dönük açısı. son: yürüyüşün bittiği nokta (yerel). Sayılmaz (enumerable değil): hareket listelerine girmez.
+    Object.defineProperty(T, 'yuruYap', { enumerable: false, value: (n, bk = 40) => { const O = [0, 0, 0], y = yuru(0, O, n, bk), D = Object.assign({ bakis: bk, kafaEgim: 0 });
+      return Object.assign(an('Yürüyüş', [gec(dur_(O, D), 0.22)].concat(y.adim, [gec(dur_(y.son, D), 0.32)]), { nefes: false }), { son: y.son }); } });
+
+    // yaşam (Nokta'nın sayfası): boşta durur, el sallar, odada iki adım gidip gelir
+    T.yasam = an('Nokta', [kal(dur_(A), 0.6), gec(dur_(A), 0.4)].concat(SELAM.map((x) => Object.assign({}, x, { poz: Object.assign({ kok: K({ y: A }) }, x.poz, x.poz.kok ? { kok: K({ x: 1, y: A }) } : {}) })), [kal(dur_(A, { kafaEgim: 5, bakis: 30 }), 0.8), gec(dur_(A, { kafaEgim: 5, bakis: 30 }), 0.4)], YURU_.slice(1)));
+
+    // su: matarayı kaldırır, başını geriye atıp iki yudum içer, indirir, "oh" der gibi güler
+    const ALT = { kolIk: elSark(0.05) }, GOGUS = { kolIk: (c) => [c.omuz[0] + 0.2, c.omuz[1] - 0.12, oz + 0.05], dirsekYon: [0.2, -1], bakis: 36 };
+    const AG = (u) => (c) => { const m = agiz(c); return [m[0] + 0.19 - u * 0.02, m[1] + 0.03 + u * 0.035, m[2] + 0.1]; };
+    const M1 = { kolIk: AG(0), kafa: -14, surat: 'mutlu', dirsekYon: [0.2, -1], dirsekAcik: 0.16, bakis: 34 }, M2 = Object.assign({}, M1, { kolIk: AG(1), kafa: -19 });
+    const ICME = (tur) => [kal(ALT, 0.6), gec(ALT, 0.5), gec(GOGUS, 0.35), an0(M1), gec(M1, 0.4), gec(M2, 0.4), gec(M1, 0.4), gec(M2, 0.4), an0(M1), gec(M1, 0.45), kal(Object.assign({}, GOGUS, { surat: 'mutlu', kafa: 4, kafaEgim: 6, kok: K({ y: [0, 0.006, 0] }) }), 0.55), gec(Object.assign({}, GOGUS, { surat: 'mutlu', kafa: 2, kafaEgim: 4 }), 0.5)];
+    T.ic = an('Su', ICME(), { elde: { tur: 'matara', yon: sise } });
+
+    // takviye: shaker'ı göğüs hizasında çalkalar, sonra bir yudum alır
+    const SG = (u) => ({ kolIk: (c) => [c.omuz[0] + 0.2, c.omuz[1] - 0.1 + u * 0.07, oz + 0.05], dirsekYon: [-1, -0.3], bakis: 36, kok: K({ y: [0, u * 0.005, 0] }), kafaEgim: u * 2 });
+    const salla = []; for (let i = 0; i < 8; i++) salla.push(gec(Object.assign(SG(i % 2 ? -1 : 1), { surat: i > 3 ? 'mutlu' : 'normal' }), 0.11));
+    T.shaker = an('Takviye', [kal(ALT, 0.5), gec(ALT, 0.45), an0(SG(0))].concat(salla, [an0(Object.assign(SG(0), { surat: 'mutlu' })), kal(Object.assign(SG(0), { surat: 'mutlu' }), 0.35)], ICME().slice(2)), { elde: { tur: 'shaker', yon: sise } });
+
+    // öğün: iki elde kase; kaseyi ağza yaklaştırır, başını eğip yer, çiğner, mutlu olur
+    const KS = (u, o, z = 0.11) => (c) => [c.kalca[0] + sn(c.t) * u + cs(c.t) * o, c.kalca[1] + cs(c.t) * u - sn(c.t) * o, z];
+    const K0 = { kolIk: KS(gov * 0.48, gd + 0.13), kolIkUzak: KS(gov * 0.48, gd + 0.13), dirsekYon: [-0.5, -1], dirsekYonUzak: [-0.5, -1], dirsekAcik: 0.14, bakis: 34, kafa: 6 };
+    const K1 = Object.assign({}, K0, { kolIk: KS(gov * 0.66, gd + 0.12), kolIkUzak: KS(gov * 0.66, gd + 0.12), kafa: 17, surat: 'mutlu' }), K1b = Object.assign({}, K1, { kafa: 11, kok: K({ y: [0, 0.004, 0] }) });
+    const cig = []; for (let i = 0; i < 6; i++) cig.push(gec(i % 2 ? K1b : K1, 0.17));
+    const K2 = Object.assign({}, K0, { surat: 'mutlu', kafa: -4, kafaEgim: 7 });
+    T.kase = an('Öğün', [kal(K0, 0.6), gec(K0, 0.45), an0(K1)].concat(cig, [an0(K1), gec(K1, 0.45), kal(K2, 0.6), gec(K2, 0.5)]), { elde: { tur: 'kase' }, kamera: [0.95, 0.3, 0.75], ortak: Object.assign({}, B, K0) });
+
+    // rekor: çömelir, kollar havada iki kez zıplar, yumrukla sevinir
+    const yukari = (dx, dy, dz) => (c) => [c.omuz[0] + dx, c.omuz[1] + dy, oz + dz];
+    const C = { kalca: [0.01, hipY - 0.085], govde: 12, kolIk: elSark(-0.1), kolIkUzak: elSark(-0.1), surat: 'mutlu', kafa: -4 };
+    const J = { kalca: [0, hipY + 0.005], govde: -2, kok: K({ y: [0, 0.1, 0] }), ayakAci: 68, ayakAciU: 72, kolIk: yukari(0.06, kol * 0.72, 0.32), kolIkUzak: yukari(0.06, kol * 0.72, 0.32), dirsekYon: [0.2, 1], dirsekYonUzak: [0.2, 1], surat: 'mutlu', kafa: -10 };
+    const V = Object.assign({}, J, { kalca: [0, hipY], govde: 0, kok: K(), ayakAci: 90, ayakAciU: 90, kafa: -6 }), V2 = Object.assign({}, V, { kolIk: yukari(0.05, kol * 0.62, 0.3), kolIkUzak: yukari(0.05, kol * 0.62, 0.3), kafaEgim: 5 });
+    // inerken kollar önce yana açılır (dirsek aşağı), sonra yanlara iner: baş üstünden doğrudan inişte dirsek bir karede dönüyordu (tani, 14 Aralık)
+    const ARA = Object.assign({}, V, { kolIk: (c) => [c.omuz[0] + 0.05, c.omuz[1] - 0.02, oz + kol * 0.62], kolIkUzak: (c) => [c.omuz[0] + 0.05, c.omuz[1] - 0.02, oz + kol * 0.62], dirsekYon: [0.1, -1], dirsekYonUzak: [0.1, -1], kafaEgim: 0 });
+    T.kutla = an('Rekor', [kal(I0, 0.4), gec(I0, 0.3), gec(C, 0.21, 'yavasla'), gec(J, 0.21, 'hizlan'), gec(C, 0.21, 'yavasla'), gec(J, 0.21, 'hizlan'), gec(C, 0.3), gec(V, 0.17), gec(V2, 0.17), gec(V, 0.17), gec(V2, 0.17), kal(V, 0.3), gec(ARA, 0.42), gec(I0, 0.38)], { keskin: 1 });
+
+    // bekliyor (Batu, 7 Aralık: "boş oturduğu hali çok garip, kolları bi garip"): yerde rahat oturur, bacaklar önde uzanır, eller arkada yere dayanır, gövde hafif geride;
+    // ayak uçlarını oynatır, etrafa bakar (uzak kalındığında Nokta küsmez, bekler)
+    { const kY = R.uyluk[0] + 0.006, el = (c) => [c.kalca[0] - 0.16, R.el + 0.004, oz + 0.08];
+      const O = { kalca: [0, kY], govde: -17, uyluk: 84, baldir: 96, ayakAci: 152, ayakAcik: 0.15, bakis: 42, kafa: 8, kafaEgim: 0, surat: 'normal', kolIk: el, kolIkUzak: el, dirsekYon: [-1, -0.2], dirsekYonUzak: [-1, -0.2], dirsekAcik: 0.04 };
+      const A1 = { ayakAci: 140, ayakAciU: 160, uyluk: 82 }, A2 = { ayakAci: 162, ayakAciU: 142, uyluk: 85 };
+      T.otur = { ad: 'Bekliyor', ekipman: [], kamera: [0.85, 0.2, 1], doluluk: 0.9, ortak: O, nefes: true, duraksa: 1,
+        adim: [kal({}, 1.2), gec({}, 0.35), gec(A1, 0.35), gec(A2, 0.35), gec(A1, 0.35), gec({}, 0.6), kal({ bakis: 24, kafaEgim: 7, govde: -15 }, 0.9), gec({ bakis: 24, kafaEgim: 7, govde: -15 }, 1.1), kal({ bakis: 55, kafaEgim: -5, kafa: 12, surat: 'mutlu' }, 1.0), gec({ bakis: 55, kafaEgim: -5, kafa: 12, surat: 'mutlu' }, 1.0)] }; }
+  }
   delete T._egimli;
   // Akıcı eğri sıçramalara, inişlere, fırlatmalara ve adımlara uygulanmaz: yere değme ve bırakma anı keskin kalmalı (motor.js kosuKur)
   for (const [ad, h] of Object.entries(T)) if (['squat_jump', 'pogo', 'box_jump', 'drop_landing', 'broad_jump', 'burpee', 'lateral_bound', 'jumping_jack', 'mb_rot_throw', 'mb_slam', 'mb_chest_pass', 'mountain_climber', 'shadow_box'].includes(ad) || h.adim.some((x) => x.poz && (x.poz.yol != null || x.poz.bsm != null))) h.keskin = 1;

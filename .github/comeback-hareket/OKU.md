@@ -86,3 +86,8 @@ Her parça [başta, sonda] yarıçapla tanımlıdır ve bir sonraki aynı yarı�
 ## Temas gölgesi (6 Aralık)
 - Figürün altında yumuşak koyu leke (`temas`): kalçanın zemindeki izdüşümünü izler, her sahnede açıktır. Kamera çerçevelemesine katılmaz.
 - Denenip bırakılanlar (Batu: "gölge güzel, kalanına gerek yok"): eriyen aydınlık zemin, soluk ızgara, göz kırpma, nefes.
+
+## Tek kaynak (14 Aralık)
+- `motor.js` ve `hareketler.js` artık uygulamadaki motorla aynı (`comeback/nokta/4/`: yoldaş anları, canlı yüz, mekân fotoğrafı, panorama, taşınabilir kök `KG`, `yuruYap`); farkı yalnız three.js içe aktarma yolları (`three` ↔ `./three.module.min.js`, `./RoundedBoxGeometry.js`, `./RoomEnvironment.js`).
+- Motor değişikliği burada yapılır, `node denetle.mjs` ve `node tani.mjs` temizse `comeback/nokta/4/` içine kopyalanır (içe aktarma yolları çevrilerek) ve `sahne.js` içindeki `?v=` sorguları artırılır. Böylece kontrol araçları kullanıcının gördüğü motoru sınar.
+- Bu turda: `kutla` (rekor anı) dirseklerin bir karede dönmesi giderildi (eller biraz daha yanda ve kollar tam gerilmiyor; inişte kollar önce yana açılıp sonra iner).
